@@ -25,6 +25,14 @@ s{\b((?:[NnDdAa]|[Pp]el)?[Oo]) Luxis\b(?!\@)}{$1 sistema}g
 #    (noreply@luxis.com.br, @luxis.dev, @luxis.local, @luxis.test, @luxis.com)
 s{\@luxis\.(com\.br|dev|local|test|com)\b}{\@preciosas.$1}gi
 
+# 6b. Identificadores compostos: a marca encostada em letra, dígito, "-" ou "_" não pode ganhar
+#     espaço (cabeçalho HTTP, Sid de IAM, nomes). Específicas primeiro; depois uma genérica que
+#     troca por "Preciosas" (sem espaço). "\nLuxis" (quebra de linha em string) não conta.
+#     A varredura final do rebrand.sh falha se sobrar "Preciosas Semijoias" encostada assim.
+s{\bX-Luxis-}{X-Preciosas-}g
+s{IdentidadesDoLuxis}{IdentidadesDaPreciosas}g
+s{(?:(?<=[A-Za-z0-9_-])(?<!\\[nrt]))Luxis|Luxis(?=[A-Za-z0-9_-])}{Preciosas}g
+
 # 7. Genéricas. "luxis" minúsculo preserva o nome do repo GitHub (Preciosas-Semijoias/luxis)
 #    e o diretório do clone ("cd luxis").
 s{LUXIS}{PRECIOSAS}g

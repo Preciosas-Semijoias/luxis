@@ -38,6 +38,18 @@ hasnt README.md 'Gabriel-Aguiar-Reis'
 has README.md 'cd luxis'
 has README.md '/preciosas-light.png'
 
+# identificadores compostos não ganham espaço
+C=backend/compostos.ts
+has $C "'X-Preciosas-Client'"
+has $C "req.headers['x-preciosas-client']"
+has $C 'Só com X-Preciosas-Client: bearer'
+has $C "'EnviarPelasIdentidadesDaPreciosas'"
+has $C "'PreciosasApp'"
+has $C "'my_Preciosas'"
+has $C "'\\nPreciosas Semijoias em desenvolvimento\\n'"
+hasnt $C 'Preciosas Semijoias-'
+hasnt $C 'Preciosas Semijoias:'
+
 # linhas que passaram de 80 colunas quebram como o biome (saída conferida com biome format)
 diff -u "$HERE/expected/largura.tsx" "$T/frontend/src/fmt/largura.tsx" >"$E/fmt.diff" \
   && ok "quebra de linha igual à do biome" || bad "quebra de linha difere do biome: $(cat "$E/fmt.diff")"
@@ -86,5 +98,29 @@ grep -qF 'SECRET=luxis' "$G/real/.env" && ok ".env ignorado intacto" || bad ".en
 grep -qF 'Luxis build' "$G/real/dist/out.js" && ok "dist/ ignorado intacto" || bad "dist/ ignorado foi reescrito"
 grep -qF 'Preciosas-Semijoias/luxis.git' "$G/real/README.md" && ok "rastreado reescrito via symlink" || bad "rastreado não reescrito via symlink"
 rm -rf "$G"
+
+# guarda: marca com espaço dentro de identificador faz a varredura falhar
+W="$(mktemp -d)"; cp -R "$HERE/fixtures/." "$W/"
+printf "const h = 'X-Preciosas Semijoias-Client'\n" > "$W/guarda.ts"
+bash "$RB" "$W" >/dev/null 2>"$E/e4" && bad "guarda deveria falhar com identificador com espaço" \
+  || { grep -q 'identificador com espaço: guarda.ts:1' "$E/e4" && ok "guarda dispara (guarda.ts:1)" || bad "guarda falhou sem apontar o arquivo: $(cat "$E/e4")"; }
+printf "const h = 'Preciosas Semijoias_x'\n" > "$W/guarda.ts"
+bash "$RB" "$W" >/dev/null 2>&1 && bad "guarda deveria falhar com marca antes de _" || ok "guarda dispara com marca antes de _"
+rm -f "$W/guarda.ts"
+bash "$RB" "$W" >/dev/null 2>"$E/e5" && ok "sem identificador com espaço a varredura passa (\\n não conta)" || bad "varredura falhou sem motivo: $(cat "$E/e5")"
+rm -rf "$W"
+
+# symlink não é seguido nem reescrito; lista vazia falha alto
+K="$(mktemp -d)"; cp -R "$HERE/fixtures/." "$K/"
+O="$(mktemp -d)"; printf 'Luxis fora da árvore\n' > "$O/fora.txt"
+ln -s "$O/fora.txt" "$K/link.txt"
+bash "$RB" "$K" >/dev/null 2>&1
+grep -qF 'Luxis fora da árvore' "$O/fora.txt" && ok "alvo do symlink intacto" || bad "symlink foi seguido e o alvo reescrito"
+[ -L "$K/link.txt" ] && ok "symlink continua symlink" || bad "symlink virou arquivo"
+rm -rf "$K" "$O"
+V="$(mktemp -d)"
+bash "$RB" "$V" >/dev/null 2>"$E/e6" && bad "alvo vazio deveria falhar" \
+  || { grep -q 'nenhum arquivo listado' "$E/e6" && ok "alvo vazio falha alto" || bad "alvo vazio falhou por outro motivo: $(cat "$E/e6")"; }
+rm -rf "$V"
 
 [ "$FAIL" -eq 0 ] && echo "TODOS OS TESTES PASSARAM" || { echo "HÁ FALHAS"; exit 1; }

@@ -34,17 +34,22 @@ list_files() {
 
 # Arquivos de texto não excluídos.
 TEXT_FILES=()
+LIST_TMP="$(mktemp)"; trap 'rm -f "$LIST_TMP"' EXIT
 collect() {
   TEXT_FILES=()
   local f
+  # Lista num arquivo (não em process substitution) para que falha do git/find derrube o script.
+  list_files > "$LIST_TMP" || { echo "ERRO: não consegui listar os arquivos de $TARGET" >&2; exit 1; }
+  [ -s "$LIST_TMP" ] || { echo "ERRO: nenhum arquivo listado em $TARGET" >&2; exit 1; }
   while IFS= read -r -d '' f; do
     f="${f#./}"
+    [ -L "$f" ] && continue
     [ -f "$f" ] || continue
     is_excluded "$f" && continue
     [ -s "$f" ] || continue
     grep -Iq . "$f" 2>/dev/null || continue
     TEXT_FILES+=("$f")
-  done < <(list_files)
+  done < "$LIST_TMP"
 }
 
 # 1. Regras de conteúdo.
@@ -126,6 +131,11 @@ if [ "${#TEXT_FILES[@]}" -gt 0 ]; then
         (my $t = $l) =~ s{Preciosas-Semijoias/luxis}{}gi;
         $t =~ s{cd luxis\b}{}g;
         if ($t =~ /luxis/i) { print STDERR "sobrou luxis: $path:$n\n"; $bad++; }
+        # Guarda: marca com espaço dentro de identificador (X-Preciosas Semijoias-Client).
+        # "\nPreciosas Semijoias" (quebra de linha em string) não conta.
+        if ($l =~ /(?<!\\)[-_A-Za-z0-9]Preciosas Semijoias|Preciosas Semijoias[-_A-Za-z0-9]/) {
+          print STDERR "identificador com espaço: $path:$n\n"; $bad++;
+        }
       }
     }
     exit($bad ? 1 : 0);
@@ -137,4 +147,4 @@ while IFS= read -r -d '' p; do
 done < <(find . -iname '*luxis*' -not -path './.git/*' -not -path '*/node_modules/*' -print0)
 
 echo "rebrand: $CHANGED arquivos reescritos, $RENAMED renomeados" >&2
-[ "$LEFT" -eq 0 ] || { echo "rebrand: FALHOU, sobrou 'luxis'" >&2; exit 1; }
+[ "$LEFT" -eq 0 ] || { echo "rebrand: FALHOU, sobrou 'luxis' ou identificador com espaço" >&2; exit 1; }
