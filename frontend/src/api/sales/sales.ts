@@ -45,6 +45,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -133,9 +153,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmSaleMutationError = ErrorType<unknown>
     export type ConfirmSaleMutationVariables = {id: string}
 
-    /**
- * @summary Confirm a sale
- */
+    /** @summary Confirm a sale */
 export const useConfirmSale = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmSale>>, TError,ConfirmSaleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -225,6 +243,7 @@ export type GetSalesSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetSalesSummaryQueryError = ErrorType<void>
 
 
+/** @summary Sales aggregated by month, status and reseller (for KPIs) */
 export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSummary>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -235,6 +254,7 @@ export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSum
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Sales aggregated by month, status and reseller (for KPIs) */
 export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSummary>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -245,14 +265,12 @@ export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSum
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Sales aggregated by month, status and reseller (for KPIs) */
 export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSummary>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Sales aggregated by month, status and reseller (for KPIs)
- */
-
+/** @summary Sales aggregated by month, status and reseller (for KPIs) */
 export function useGetSalesSummary<TData = Awaited<ReturnType<typeof getSalesSummary>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -349,6 +367,7 @@ export type GetCustomerPurchaseFactsQueryResult = NonNullable<Awaited<ReturnType
 export type GetCustomerPurchaseFactsQueryError = ErrorType<void>
 
 
+/** @summary Purchase facts per customer and buyers per month (for KPIs) */
 export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -359,6 +378,7 @@ export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Purchase facts per customer and buyers per month (for KPIs) */
 export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -369,14 +389,12 @@ export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Purchase facts per customer and buyers per month (for KPIs) */
 export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Purchase facts per customer and buyers per month (for KPIs)
- */
-
+/** @summary Purchase facts per customer and buyers per month (for KPIs) */
 export function useGetCustomerPurchaseFacts<TData = Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomerPurchaseFacts>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -493,6 +511,7 @@ export type GetSalesPageQueryResult = NonNullable<Awaited<ReturnType<typeof getS
 export type GetSalesPageQueryError = ErrorType<void>
 
 
+/** @summary Get a page of sales (search, filters and sorting in the database) */
 export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>, TError = ErrorType<void>>(
  params: undefined |  GetSalesPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesPage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -503,6 +522,7 @@ export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of sales (search, filters and sorting in the database) */
 export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>, TError = ErrorType<void>>(
  params?: GetSalesPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesPage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -513,14 +533,12 @@ export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of sales (search, filters and sorting in the database) */
 export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>, TError = ErrorType<void>>(
  params?: GetSalesPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a page of sales (search, filters and sorting in the database)
- */
-
+/** @summary Get a page of sales (search, filters and sorting in the database) */
 export function useGetSalesPage<TData = Awaited<ReturnType<typeof getSalesPage>>, TError = ErrorType<void>>(
  params?: GetSalesPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSalesPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -617,6 +635,7 @@ export type GetAvailableProductsToSellQueryResult = NonNullable<Awaited<ReturnTy
 export type GetAvailableProductsToSellQueryError = ErrorType<void>
 
 
+/** @summary Get available products to sell */
 export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -627,6 +646,7 @@ export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof 
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get available products to sell */
 export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -637,14 +657,12 @@ export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof 
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get available products to sell */
 export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get available products to sell
- */
-
+/** @summary Get available products to sell */
 export function useGetAvailableProductsToSell<TData = Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableProductsToSell>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -746,6 +764,7 @@ export type GetOneSaleQueryResult = NonNullable<Awaited<ReturnType<typeof getOne
 export type GetOneSaleQueryError = ErrorType<void>
 
 
+/** @summary Get a specific sale */
 export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSale>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -756,6 +775,7 @@ export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TE
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific sale */
 export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSale>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -766,14 +786,12 @@ export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TE
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific sale */
 export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSale>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a specific sale
- */
-
+/** @summary Get a specific sale */
 export function useGetOneSale<TData = Awaited<ReturnType<typeof getOneSale>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSale>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -829,25 +847,11 @@ export const getUpdateSaleUrl = (id: string,) => {
 export const updateSale = async (id: string,
     updateSaleDto: UpdateSaleDto, options?: Parameters<typeof customInstance>[1]): Promise<updateSaleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateSaleResponse>(getUpdateSaleUrl(id),
+  return customInstance<updateSaleResponse>(getUpdateSaleUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSaleDto)
   }
 );}
@@ -890,9 +894,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateSaleMutationError = ErrorType<void>
     export type UpdateSaleMutationVariables = {id: string;data: UpdateSaleDto}
 
-    /**
- * @summary Update a sale
- */
+    /** @summary Update a sale */
 export const useUpdateSale = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSale>>, TError,UpdateSaleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -987,9 +989,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteSaleMutationError = ErrorType<void>
     export type DeleteSaleMutationVariables = {id: string}
 
-    /**
- * @summary Delete a sale
- */
+    /** @summary Delete a sale */
 export const useDeleteSale = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSale>>, TError,DeleteSaleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1037,25 +1037,11 @@ export const getCreateSaleUrl = () => {
  */
 export const createSale = async (createSaleDto: CreateSaleDto, options?: Parameters<typeof customInstance>[1]): Promise<createSaleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createSaleResponse>(getCreateSaleUrl(),
+  return customInstance<createSaleResponse>(getCreateSaleUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createSaleDto)
   }
 );}
@@ -1098,9 +1084,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateSaleMutationError = ErrorType<void>
     export type CreateSaleMutationVariables = {data: CreateSaleDto}
 
-    /**
- * @summary Create a new sale
- */
+    /** @summary Create a new sale */
 export const useCreateSale = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSale>>, TError,CreateSaleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1149,25 +1133,11 @@ export const getMarkInstallmentPaidUrl = (id: string,) => {
 export const markInstallmentPaid = async (id: string,
     markInstallmentPaidDto: MarkInstallmentPaidDto, options?: Parameters<typeof customInstance>[1]): Promise<markInstallmentPaidResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<markInstallmentPaidResponse>(getMarkInstallmentPaidUrl(id),
+  return customInstance<markInstallmentPaidResponse>(getMarkInstallmentPaidUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(markInstallmentPaidDto)
   }
 );}
@@ -1210,9 +1180,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MarkInstallmentPaidMutationError = ErrorType<void>
     export type MarkInstallmentPaidMutationVariables = {id: string;data: MarkInstallmentPaidDto}
 
-    /**
- * @summary Mark installment as paid
- */
+    /** @summary Mark installment as paid */
 export const useMarkInstallmentPaid = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markInstallmentPaid>>, TError,MarkInstallmentPaidMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1261,25 +1229,11 @@ export const getUpdateSaleStatusUrl = (id: string,) => {
 export const updateSaleStatus = async (id: string,
     updateSaleStatusDto: UpdateSaleStatusDto, options?: Parameters<typeof customInstance>[1]): Promise<updateSaleStatusResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateSaleStatusResponse>(getUpdateSaleStatusUrl(id),
+  return customInstance<updateSaleStatusResponse>(getUpdateSaleStatusUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSaleStatusDto)
   }
 );}
@@ -1322,9 +1276,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateSaleStatusMutationError = ErrorType<void>
     export type UpdateSaleStatusMutationVariables = {id: string;data: UpdateSaleStatusDto}
 
-    /**
- * @summary Update sale status
- */
+    /** @summary Update sale status */
 export const useUpdateSaleStatus = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSaleStatus>>, TError,UpdateSaleStatusMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

@@ -95,7 +95,7 @@ describe('ProductPageQueryDto', () => {
     ['página zero', { page: '0' }],
     ['ordenação fora da lista branca', { sort: 'password:asc' }],
     ['direção inválida', { sort: 'salePrice:up' }],
-    ['status desconhecido', { status: 'LOST' }],
+    ['status desconhecido', { status: 'DESCONHECIDO' }],
     ['id que não é UUID', { modelId: 'abc' }]
   ])('rejeita %s', async (_name, plain) => {
     expect((await validate(parse(plain))).length).toBeGreaterThan(0)

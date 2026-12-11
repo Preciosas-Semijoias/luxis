@@ -1,9 +1,10 @@
 import type { DataTableServerQuery } from '@/components/data-table/data-table'
 import type { GetProductsPageParams } from '@/api/model'
+import { PRODUCT_STATUSES } from '@/lib/quality'
 
 type Status = NonNullable<GetProductsPageParams['status']>[number]
 
-const STATUSES: Status[] = ['IN_STOCK', 'ASSIGNED', 'SOLD']
+const STATUSES: Status[] = [...PRODUCT_STATUSES]
 
 /** id da coluna na tabela → campo aceito pelo `sort` da API. */
 export const PRODUCT_SORT_MAP: Record<string, string> = {

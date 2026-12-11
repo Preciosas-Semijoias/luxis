@@ -5,6 +5,7 @@ import {
   House,
   Package,
   Users,
+  Inbox,
   ShoppingBag,
   RotateCcw,
   Repeat,
@@ -19,9 +20,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -30,7 +28,7 @@ import {
   useSidebar
 } from '@/components/ui/sidebar'
 import { attentionSignals } from '@/components/dashboard/attention'
-import { SidebarSignals } from '@/components/dashboard/attention-ui'
+import { SidebarNavGroup } from '@/components/layout/sidebar-nav-group'
 import { useAttention } from '@/hooks/use-attention'
 import { Button } from './ui/button'
 import { toast } from 'sonner'
@@ -49,6 +47,7 @@ export function ResellerSidebar({
   const tReturns = useTranslations('Returns')
   const tTransfers = useTranslations('Transfers')
   const tShipments = useTranslations('Shipments')
+  const tOrders = useTranslations('MyOrders')
   const tHelp = useTranslations('Help')
   const tResize = useTranslations('SidebarResize')
   const tGroups = useTranslations('ResellerSidebar')
@@ -111,6 +110,13 @@ export function ResellerSidebar({
       isActive: pathname.includes('/transfers')
     },
     {
+      title: tOrders('title'),
+      routeKey: 'orders',
+      url: '/my-space/orders',
+      icon: Inbox,
+      isActive: pathname.includes('/orders')
+    },
+    {
       title: tShipments('title'),
       routeKey: 'shipments',
       url: '/my-space/shipments',
@@ -133,7 +139,7 @@ export function ResellerSidebar({
     {
       key: 'sales',
       label: tGroups('groupSales'),
-      items: byKey('sales', 'customers')
+      items: byKey('sales', 'customers', 'orders')
     }
   ]
 
@@ -160,36 +166,16 @@ export function ResellerSidebar({
       </SidebarHeader>
       <SidebarContent>
         {groups.map((group) => (
-          <SidebarGroup key={group.key} className="py-1">
-            {group.label && (
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={item.isActive}
-                      className="min-h-11 md:min-h-8"
-                    >
-                      <Link
-                        href={item.url}
-                        onClick={closeMobileMenu}
-                        className="flex justify-between"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <item.icon className="size-4 shrink-0" />
-                          <span className="truncate">{item.title}</span>
-                        </span>
-                        <SidebarSignals signals={signals[item.routeKey]} />
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <SidebarNavGroup
+            key={group.key}
+            id={`reseller:${group.key}`}
+            label={group.label}
+            items={group.items.map((item) => ({
+              ...item,
+              signals: signals[item.routeKey]
+            }))}
+            onNavigate={closeMobileMenu}
+          />
         ))}
       </SidebarContent>
       <SidebarFooter>

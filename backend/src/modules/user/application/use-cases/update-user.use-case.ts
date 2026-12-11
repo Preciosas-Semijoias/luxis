@@ -9,6 +9,7 @@ import { PhoneNumber } from '@/modules/user/domain/value-objects/phone-number.vo
 import { PostalCode } from '@/modules/user/domain/value-objects/postal-code.vo'
 import { Residence } from '@/modules/user/domain/value-objects/residence.vo'
 import { UpdateUserDto } from '@/modules/user/application/dtos/update-user.dto'
+import { UserLocationService } from '@/modules/user/application/services/user-location.service'
 import { Email } from '@/shared/common/value-object/email.vo'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import {
@@ -23,7 +24,8 @@ import { UUID } from 'crypto'
 export class UpdateUserUseCase {
   constructor(
     @Inject('UserRepository')
-    private readonly userRepo: UserRepository
+    private readonly userRepo: UserRepository,
+    private readonly locationService: UserLocationService
   ) {}
 
   async execute(
@@ -56,6 +58,24 @@ export class UpdateUserUseCase {
     )
 
     const residence = new Residence(address)
+
+    // CEP novo: as coordenadas antigas não valem mais. Revendedora é
+    // geocodificada (falha não bloqueia: ficam nulas); os demais perfis não
+    // guardam localização. Sem mudança de CEP, preserva (inclusive o ajuste
+    // manual da administração).
+    const postalChanged =
+      address.postalCode.getValue() !==
+      userData.residence.address.postalCode.getValue()
+    let lat = userData.lat ?? null
+    let lng = userData.lng ?? null
+    if (postalChanged) {
+      const resolved =
+        userData.role === Role.RESELLER
+          ? await this.locationService.resolve(address.postalCode)
+          : { lat: null, lng: null }
+      lat = resolved.lat
+      lng = resolved.lng
+    }
     userData! = new User(
       id,
       input.name ? new Name(input.name) : userData.name,
@@ -67,7 +87,11 @@ export class UpdateUserUseCase {
         : userData.passwordHash,
       userData.role,
       residence ?? userData.residence,
-      userData.status
+      userData.status,
+      userData.ordersOptIn ?? false,
+      lat,
+      lng,
+      userData.lastOrderAt ?? null
     )
     return await this.userRepo.update(userData)
   }

@@ -27,6 +27,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 export type resellerReturnKpiGetReturnsMadeByResellerResponse200 = {
   data: number
@@ -65,25 +85,11 @@ export const getResellerReturnKpiGetReturnsMadeByResellerUrl = () => {
  */
 export const resellerReturnKpiGetReturnsMadeByReseller = async (paramsDto: ParamsDto, options?: Parameters<typeof customInstance>[1]): Promise<resellerReturnKpiGetReturnsMadeByResellerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<resellerReturnKpiGetReturnsMadeByResellerResponse>(getResellerReturnKpiGetReturnsMadeByResellerUrl(),
+  return customInstance<resellerReturnKpiGetReturnsMadeByResellerResponse>(getResellerReturnKpiGetReturnsMadeByResellerUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -126,9 +132,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResellerReturnKpiGetReturnsMadeByResellerMutationError = ErrorType<void>
     export type ResellerReturnKpiGetReturnsMadeByResellerMutationVariables = {data: ParamsDto}
 
-    /**
- * @summary Get number of returns made by a reseller
- */
+    /** @summary Get number of returns made by a reseller */
 export const useResellerReturnKpiGetReturnsMadeByReseller = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resellerReturnKpiGetReturnsMadeByReseller>>, TError,ResellerReturnKpiGetReturnsMadeByResellerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -176,25 +180,11 @@ export const getResellerReturnKpiGetReturnsValueMadeByResellerUrl = () => {
  */
 export const resellerReturnKpiGetReturnsValueMadeByReseller = async (paramsDto: ParamsDto, options?: Parameters<typeof customInstance>[1]): Promise<resellerReturnKpiGetReturnsValueMadeByResellerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<resellerReturnKpiGetReturnsValueMadeByResellerResponse>(getResellerReturnKpiGetReturnsValueMadeByResellerUrl(),
+  return customInstance<resellerReturnKpiGetReturnsValueMadeByResellerResponse>(getResellerReturnKpiGetReturnsValueMadeByResellerUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -237,9 +227,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResellerReturnKpiGetReturnsValueMadeByResellerMutationError = ErrorType<void>
     export type ResellerReturnKpiGetReturnsValueMadeByResellerMutationVariables = {data: ParamsDto}
 
-    /**
- * @summary Get the total value (R$) of the pieces returned by a reseller
- */
+    /** @summary Get the total value (R$) of the pieces returned by a reseller */
 export const useResellerReturnKpiGetReturnsValueMadeByReseller = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resellerReturnKpiGetReturnsValueMadeByReseller>>, TError,ResellerReturnKpiGetReturnsValueMadeByResellerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

@@ -1,3 +1,4 @@
+import { createEmailSender } from '@/modules/auth/application/services/email/email-sender.factory'
 import { EmailService } from '@/modules/auth/application/services/email.service'
 import { AppConfigService } from '@/shared/config/app-config.service'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -13,9 +14,10 @@ const makeService = (env: Record<string, string | undefined>) => {
     getMailersendApiKey: () => env.MAILERSEND_API_KEY,
     getMailersendApiUrl: () => env.MAILERSEND_API_URL,
     getEmailResetPasswordUrl: () => env.EMAIL_RESET_PASSWORD_URL,
-    getEmailFrom: () => env.EMAIL_FROM
+    getEmailFrom: () => env.EMAIL_FROM,
+    getEmailProvider: () => env.EMAIL_PROVIDER
   } as unknown as AppConfigService
-  return new EmailService(config, logger)
+  return new EmailService(createEmailSender(config, logger), config, logger)
 }
 
 describe('EmailService', () => {

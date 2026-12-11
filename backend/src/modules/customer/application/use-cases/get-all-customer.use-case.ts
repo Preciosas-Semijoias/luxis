@@ -5,6 +5,8 @@ import { CustomerPortfolioService } from '@/modules/customer-portfolio/applicati
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import { Role } from '@/modules/user/domain/enums/user-role.enum'
 
+import { toCustomerViews } from '@/modules/customer/application/mappers/customer-view.mapper'
+
 @Injectable()
 export class GetAllCustomerUseCase {
   constructor(
@@ -24,9 +26,12 @@ export class GetAllCustomerUseCase {
         throw new NotFoundException('Portfolio not found')
       }
 
-      return await this.customerRepository.findAllByIds(portfolio.customers)
+      return toCustomerViews(
+        await this.customerRepository.findAllByIds(portfolio.customers),
+        user.role
+      )
     }
 
-    return await this.customerRepository.findAll()
+    return toCustomerViews(await this.customerRepository.findAll(), user.role)
   }
 }

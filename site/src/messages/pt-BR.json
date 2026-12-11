@@ -1,0 +1,469 @@
+{
+  "Home": {
+    "title": "Em construção",
+    "description": "Nosso site está sendo preparado. Enquanto isso, acompanhe as novidades no Instagram.",
+    "metaTitle": "Semijoias para o seu brilho de todo dia",
+    "metaDescription": "Conheça as semijoias da Preciosas: pulseiras, colares, anéis e brincos. Veja os destaques e fale com a gente pelo WhatsApp.",
+    "seeCatalog": "Ver o catálogo",
+    "talkOnWhatsapp": "Falar no WhatsApp",
+    "featuredTitle": "Destaques do catálogo",
+    "featuredAll": "Ver todo o catálogo",
+    "featuredEmpty": "Os destaques aparecem aqui assim que forem publicados. Enquanto isso, veja as novidades no Instagram.",
+    "featuredListLabel": "Peças em destaque",
+    "aboutTitle": "Sobre a marca",
+    "aboutMore": "Conheça a nossa história",
+    "testimonialsTitle": "Quem já escolheu",
+    "testimonialsDraft": "Depoimentos de exemplo, a serem substituídos por relatos reais.",
+    "resellerTitle": "Seja revendedora",
+    "resellerCta": "Quero ser revendedora",
+    "resellerLearn": "Saiba como funciona",
+    "socialTitle": "Acompanhe e converse com a gente",
+    "socialText": "Veja as novidades no Instagram e tire dúvidas pelo WhatsApp.",
+    "instagramCta": "Seguir no Instagram"
+  },
+  "Common": {
+    "skipToContent": "Pular para o conteúdo",
+    "loading": "Carregando",
+    "close": "Fechar"
+  },
+  "Nav": {
+    "label": "Navegação principal",
+    "home": "Início",
+    "catalog": "Catálogo",
+    "about": "Sobre",
+    "reseller": "Seja revendedora",
+    "contact": "Contato",
+    "login": "Entrar",
+    "account": "Minha conta",
+    "cart": "Carrinho",
+    "cartCount": "Carrinho, {count, plural, one {# peça} other {# peças}}",
+    "favorites": "Favoritos",
+    "favoritesCount": "Favoritos, {count, plural, one {# peça} other {# peças}}"
+  },
+  "Header": {
+    "homeLabel": "Ir para o início",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "menuTitle": "Menu"
+  },
+  "Footer": {
+    "tagline": "Semijoias para o seu brilho de todo dia.",
+    "contactTitle": "Fale com a gente",
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "legalTitle": "Informações",
+    "privacy": "Política de privacidade",
+    "terms": "Termos de uso",
+    "rights": "Todos os direitos reservados."
+  },
+  "Gallery": {
+    "label": "Galeria de fotos",
+    "previous": "Foto anterior",
+    "next": "Próxima foto",
+    "thumbnail": "Ver foto {index} de {total}",
+    "position": "Foto {index} de {total}"
+  },
+  "Category": {
+    "listLabel": "Categorias"
+  },
+  "About": {
+    "metaTitle": "Sobre",
+    "metaDescription": "Conheça a história e os valores da Preciosas Semijoias.",
+    "title": "Sobre a marca",
+    "valuesTitle": "O que nos guia",
+    "storyTitle": "Nossa história",
+    "ctaCatalog": "Ver o catálogo",
+    "ctaContact": "Fale com a gente"
+  },
+  "Contact": {
+    "metaTitle": "Contato",
+    "metaDescription": "Fale com a Preciosas Semijoias pelo WhatsApp ou pelo Instagram.",
+    "title": "Contato",
+    "whatsappTitle": "WhatsApp",
+    "whatsappText": "A forma mais rápida de tirar dúvidas e escolher as peças.",
+    "whatsappCta": "Chamar no WhatsApp",
+    "whatsappMessage": "Olá! Vim pelo site e gostaria de saber mais sobre as semijoias.",
+    "whatsappUnavailable": "O WhatsApp está indisponível no momento. Fale com a gente pelo Instagram.",
+    "instagramTitle": "Instagram",
+    "instagramText": "Novidades, lançamentos e inspirações.",
+    "instagramCta": "Abrir o Instagram",
+    "hoursTitle": "Horário de atendimento"
+  },
+  "Reseller": {
+    "metaTitle": "Seja revendedora",
+    "metaDescription": "Venda semijoias com o apoio da Preciosas. Veja como funciona e faça o seu cadastro.",
+    "title": "Seja revendedora",
+    "benefitsTitle": "Por que vender com a gente",
+    "stepsTitle": "Como funciona",
+    "signupCta": "Fazer meu cadastro",
+    "whatsappCta": "Tirar dúvidas no WhatsApp",
+    "whatsappMessage": "Olá! Tenho interesse em ser revendedora."
+  },
+  "Legal": {
+    "draftBadge": "Rascunho",
+    "draftTitle": "Rascunho — pendente de revisão por profissional habilitado (H4); não constitui aconselhamento jurídico",
+    "draftText": "Este texto ainda não foi revisado por advogado(a) e pode mudar. Os trechos entre colchetes, como [A PREENCHER: ...], são informações que a marca ainda vai fornecer. Ele será substituído pela versão oficial antes da divulgação do site.",
+    "backHome": "Voltar ao início"
+  },
+  "Privacy": {
+    "metaTitle": "Política de privacidade (rascunho)",
+    "metaDescription": "Rascunho da política de privacidade da Preciosas Semijoias, ainda sem revisão jurídica.",
+    "title": "Política de privacidade"
+  },
+  "Terms": {
+    "metaTitle": "Termos de uso (rascunho)",
+    "metaDescription": "Rascunho dos termos de uso do site da Preciosas Semijoias, ainda sem revisão jurídica.",
+    "title": "Termos de uso"
+  },
+  "NotFound": {
+    "metaTitle": "Página não encontrada",
+    "title": "Página não encontrada",
+    "text": "O endereço que você tentou abrir não existe ou mudou de lugar.",
+    "backHome": "Voltar ao início",
+    "seeCatalog": "Ver o catálogo"
+  },
+  "Catalog": {
+    "metaTitle": "Catálogo",
+    "metaDescription": "Veja as semijoias da Preciosas: colares, pulseiras, anéis e brincos. Filtre por categoria ou busque pelo nome.",
+    "title": "Catálogo",
+    "lead": "Escolha sua próxima semijoia. Toque em uma peça para ver as fotos e os detalhes.",
+    "allCategories": "Todas",
+    "searchLabel": "Buscar peça",
+    "searchPlaceholder": "Buscar por nome ou descrição",
+    "searchSubmit": "Buscar",
+    "clearFilters": "Limpar filtros",
+    "listLabel": "Peças do catálogo",
+    "resultCount": "{count, plural, =0 {Nenhuma peça} one {# peça} other {# peças}}",
+    "emptyTitle": "Nenhuma peça encontrada",
+    "emptyText": "Tente outra busca ou outra categoria. Você também pode ver as novidades no Instagram.",
+    "errorTitle": "Não conseguimos carregar o catálogo agora",
+    "errorText": "Estamos com uma instabilidade. Tente novamente em alguns instantes ou fale com a gente pelo Instagram.",
+    "instagramCta": "Ver no Instagram",
+    "paginationLabel": "Paginação do catálogo",
+    "previousPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "pageOf": "Página {page} de {total}",
+    "loadingLabel": "Carregando o catálogo"
+  },
+  "Product": {
+    "metaTitleFallback": "Peça",
+    "metaDescriptionFallback": "{name} ({category}), no catálogo da Preciosas Semijoias.",
+    "backToCatalog": "Voltar ao catálogo",
+    "category": "Categoria",
+    "available": "Disponível",
+    "talkDirect": "Falar direto com a loja",
+    "buyInstagram": "Pedir pelo Instagram",
+    "descriptionTitle": "Sobre a peça",
+    "errorTitle": "Não conseguimos carregar esta peça agora",
+    "errorText": "Tente novamente em alguns instantes ou volte ao catálogo.",
+    "noImage": "Sem foto",
+    "addToCart": {
+      "cta": "Adicionar ao carrinho",
+      "added": "No carrinho",
+      "viewCart": "Ver carrinho",
+      "full": "O carrinho está cheio (máximo de 20 peças diferentes).",
+      "cardCta": "Adicionar",
+      "cardLabel": "Adicionar {name} ao carrinho",
+      "details": "Detalhes",
+      "detailsLabel": "Detalhes de {name}",
+      "update": "Atualizar quantidade",
+      "drawerTitle": "Adicionar ao carrinho",
+      "drawerTitleUpdate": "Quantidade no carrinho",
+      "inCartHint": "Esta peça já está no carrinho.",
+      "quantity": "Quantidade",
+      "decrease": "Diminuir quantidade",
+      "increase": "Aumentar quantidade",
+      "maxQuantity": "Máximo de 20 unidades por peça.",
+      "addedTitle": "Peça adicionada ao carrinho",
+      "updatedTitle": "Quantidade atualizada",
+      "continue": "Continuar vendo"
+    }
+  },
+  "Account": {
+    "pages": {
+      "create": {
+        "metaTitle": "Criar conta",
+        "title": "Criar conta",
+        "lead": "Com a conta você pede peças pelo catálogo e acompanha seus pedidos."
+      },
+      "login": {
+        "metaTitle": "Entrar",
+        "title": "Entrar",
+        "lead": "Use o e-mail e a senha da sua conta."
+      },
+      "recover": {
+        "metaTitle": "Recuperar senha",
+        "title": "Recuperar senha",
+        "lead": "Enviamos um código por e-mail para você criar uma nova senha."
+      },
+      "area": {
+        "metaTitle": "Minha conta",
+        "title": "Minha conta",
+        "lead": "Seus dados, seus consentimentos e suas opções de privacidade."
+      }
+    },
+    "fields": {
+      "showPassword": "Mostrar",
+      "hidePassword": "Ocultar"
+    },
+    "policy": {
+      "title": "A senha precisa ter:",
+      "length": "de 10 a 128 caracteres",
+      "lower": "uma letra minúscula",
+      "upper": "uma letra maiúscula",
+      "number": "um número",
+      "met": " (atendido)",
+      "pending": " (falta)"
+    },
+    "signUp": {
+      "progressLabel": "Etapas do cadastro",
+      "progressStep": "Etapa {number}",
+      "steps": {
+        "credentials": "Acesso",
+        "code": "Código",
+        "profile": "Seus dados"
+      },
+      "titles": {
+        "credentials": "E-mail e senha",
+        "code": "Confirme seu e-mail",
+        "profile": "Complete seu cadastro"
+      },
+      "email": "E-mail",
+      "password": "Senha",
+      "continue": "Continuar",
+      "sending": "Enviando...",
+      "haveAccount": "Já tem conta?",
+      "login": "Entrar",
+      "codeSent": "Enviamos um código para o e-mail informado, se ele puder ser cadastrado.",
+      "codeResent": "Se o e-mail puder receber, enviamos um novo código.",
+      "code": "Código de 6 dígitos",
+      "codeHint": "Confira também a caixa de spam.",
+      "confirm": "Confirmar",
+      "confirming": "Confirmando...",
+      "resend": "Reenviar código",
+      "resendWait": "Reenviar em {seconds} s",
+      "changeEmail": "Corrigir o e-mail",
+      "errors": {
+        "email": "Informe um e-mail válido.",
+        "password": "A senha precisa ter de 10 a 128 caracteres, com letra minúscula, letra maiúscula e número.",
+        "codeFormat": "O código tem 6 números.",
+        "code": "Código inválido ou expirado. Confira o código ou peça um novo.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "network": "Sem conexão com o servidor. Verifique a internet e tente de novo.",
+        "generic": "Não foi possível continuar agora. Tente de novo em instantes."
+      }
+    },
+    "profile": {
+      "name": "Nome completo",
+      "phone": "Telefone com DDD",
+      "phoneHint": "Usado só para o atendimento do seu pedido.",
+      "cep": "CEP",
+      "cepHint": "Para indicar a revendedora mais perto de você.",
+      "cpf": "CPF",
+      "cpfHint": "Guardado com proteção. Só aparece mascarado na sua conta.",
+      "consentTitle": "Termos e consentimentos",
+      "submit": "Concluir cadastro",
+      "saving": "Salvando...",
+      "errors": {
+        "name": "Informe o seu nome.",
+        "phone": "Informe o telefone com DDD, como (11) 98765-4321.",
+        "cep": "O CEP tem 8 números.",
+        "cpf": "Confira o CPF: os números não formam um CPF válido.",
+        "conflict": "Não foi possível concluir o cadastro. Verifique os dados ou fale com o suporte.",
+        "invalid": "Confira os dados informados e tente de novo.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "network": "Sem conexão com o servidor. Verifique a internet e tente de novo.",
+        "generic": "Não foi possível salvar agora. Tente de novo em instantes."
+      }
+    },
+    "login": {
+      "email": "E-mail",
+      "password": "Senha",
+      "submit": "Entrar",
+      "submitting": "Entrando...",
+      "forgot": "Esqueci a senha",
+      "noCode": "Não recebeu o código?",
+      "resending": "Enviando...",
+      "codeResent": "Se houver uma conta aguardando confirmação para este e-mail, enviamos um novo código. Para confirmar, use Criar conta com o mesmo e-mail e informe o código.",
+      "noAccount": "Ainda não tem conta?",
+      "create": "Criar conta",
+      "errors": {
+        "required": "Informe o e-mail e a senha.",
+        "emailForCode": "Informe o e-mail para reenviar o código.",
+        "invalid": "E-mail ou senha incorretos.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "network": "Sem conexão com o servidor. Verifique a internet e tente de novo."
+      }
+    },
+    "recover": {
+      "email": "E-mail da conta",
+      "sendCode": "Enviar código",
+      "sending": "Enviando...",
+      "back": "Voltar para entrar",
+      "codeSent": "Enviamos um código para o e-mail informado, se ele tiver uma conta.",
+      "code": "Código de 6 dígitos",
+      "codeHint": "Confira também a caixa de spam.",
+      "newPassword": "Nova senha",
+      "save": "Salvar nova senha",
+      "saving": "Salvando...",
+      "changeEmail": "Usar outro e-mail",
+      "done": "Senha alterada. Entre com a nova senha.",
+      "toLogin": "Ir para entrar",
+      "errors": {
+        "email": "Informe um e-mail válido.",
+        "codeFormat": "O código tem 6 números.",
+        "password": "A senha precisa ter de 10 a 128 caracteres, com letra minúscula, letra maiúscula e número.",
+        "code": "Código inválido ou expirado. Confira o código ou peça um novo.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "network": "Sem conexão com o servidor. Verifique a internet e tente de novo.",
+        "generic": "Não foi possível continuar agora. Tente de novo em instantes."
+      }
+    },
+    "area": {
+      "loading": "Carregando sua conta...",
+      "loadError": "Não conseguimos carregar sua conta agora. Tente de novo em instantes.",
+      "dataTitle": "Seus dados",
+      "email": "E-mail",
+      "name": "Nome",
+      "phone": "Telefone",
+      "cep": "CEP",
+      "cpf": "CPF",
+      "cpfLocked": "O CPF não pode ser alterado aqui. Para mudar, fale com o suporte.",
+      "edit": "Editar dados",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "cancel": "Cancelar",
+      "saved": "Dados atualizados.",
+      "consentTitle": "Consentimentos",
+      "termsAccepted": "Você aceitou os termos de uso e a política de privacidade.",
+      "termsAcceptedAt": "Você aceitou os termos de uso e a política de privacidade em {date}.",
+      "marketingOn": "Você recebe novidades e ofertas por e-mail.",
+      "marketingOff": "Você não recebe novidades e ofertas por e-mail.",
+      "marketingRevoke": "Parar de receber novidades",
+      "marketingGrant": "Quero receber novidades",
+      "marketingRevoked": "Pronto, você não receberá mais novidades.",
+      "marketingGranted": "Pronto, você passará a receber novidades.",
+      "exportTitle": "Exportar meus dados",
+      "exportText": "Baixe um arquivo com os dados que guardamos sobre você.",
+      "export": "Exportar meus dados",
+      "exporting": "Preparando...",
+      "exportDone": "Arquivo baixado.",
+      "exportError": "Não foi possível exportar agora. Tente de novo em instantes.",
+      "deleteTitle": "Excluir minha conta",
+      "deleteText": "A exclusão apaga o acesso e os seus dados pessoais. Não dá para desfazer.",
+      "deleteStart": "Excluir minha conta",
+      "deleteLabel": "Para confirmar, digite {word}",
+      "deleteConfirm": "Excluir definitivamente",
+      "deleting": "Excluindo...",
+      "deleteError": "Não foi possível excluir agora. Tente de novo em instantes.",
+      "logout": "Sair da conta",
+      "errors": {
+        "name": "Informe o seu nome.",
+        "phone": "Informe o telefone com DDD, como (11) 98765-4321.",
+        "cep": "O CEP tem 8 números.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "save": "Não foi possível salvar agora. Tente de novo em instantes."
+      }
+    }
+  },
+  "Favorites": {
+    "metaTitle": "Favoritos",
+    "title": "Seus favoritos",
+    "lead": "As peças que você salvou para ver com calma.",
+    "loading": "Carregando suas peças...",
+    "emptyTitle": "Você ainda não favoritou nenhuma peça",
+    "emptyText": "Toque no coração de uma peça para guardá-la aqui.",
+    "toCatalog": "Ver o catálogo",
+    "signInHint": "Entre na sua conta para guardar seus favoritos neste e em outros aparelhos.",
+    "loadError": "Não foi possível carregar as suas peças agora.",
+    "retry": "Tentar de novo",
+    "gone": "Esta peça saiu do catálogo",
+    "remove": "Remover",
+    "addLabel": "Favoritar {name}",
+    "removeLabel": "Remover {name} dos favoritos",
+    "openPage": "Abrir página dos favoritos",
+    "limitReached": "Você chegou ao limite de 100 favoritos. Remova algum para salvar outro.",
+    "dismissLimit": "Fechar aviso"
+  },
+  "Cart": {
+    "metaTitle": "Carrinho",
+    "title": "Seu carrinho",
+    "openPage": "Abrir página do carrinho",
+    "lead": "Reúna as peças que você quer e confirme o pedido.",
+    "loading": "Carregando suas peças...",
+    "emptyTitle": "Seu carrinho está vazio",
+    "emptyText": "Escolha peças no catálogo para montar seu pedido.",
+    "toCatalog": "Ver o catálogo",
+    "unavailable": "Peça indisponível",
+    "unavailableHint": "Esta peça não está mais no catálogo. Remova-a para continuar.",
+    "unitPrice": "Preço informativo: {price}",
+    "remove": "Remover",
+    "removeItem": "Remover {name} do carrinho",
+    "quantity": "Quantidade de {name}",
+    "decrease": "Diminuir quantidade de {name}",
+    "increase": "Aumentar quantidade de {name}",
+    "estimate": "Estimativa: {price}",
+    "finalNote": "O valor final é confirmado no pedido.",
+    "loadError": "Não foi possível carregar os dados desta peça agora.",
+    "clear": "Esvaziar carrinho",
+    "lineTotal": "Total da peça: {price}",
+    "lineDiscount": "com desconto de {price}",
+    "stale": "Valor sujeito a conferência: não foi possível atualizar o preço agora.",
+    "summary": {
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "minus": "− {price}"
+    },
+    "nudge": {
+      "missingTotal": "Faltam {price} para ganhar este desconto.",
+      "missingItems": "{count, plural, one {Falta # peça para ganhar este desconto.} other {Faltam # peças para ganhar este desconto.}}"
+    },
+    "coupon": {
+      "toggle": "Tenho um cupom",
+      "label": "Código do cupom",
+      "apply": "Aplicar",
+      "applied": "Cupom {code}",
+      "notApplied": "Cupom {code} (não aplicado)",
+      "remove": "Remover cupom",
+      "hints": {
+        "COUPON_UNKNOWN": "Cupom não encontrado.",
+        "COUPON_NOT_STARTED": "Este cupom ainda não começou.",
+        "COUPON_ENDED": "Este cupom já venceu.",
+        "COUPON_EXHAUSTED": "Este cupom esgotou ou já foi usado por você.",
+        "COUPON_UNKNOWN_ANON": "Cupom não encontrado. Se for exclusivo, entre na sua conta.",
+        "COUPON_NOT_ELIGIBLE": "Este cupom não se aplica aos itens do carrinho.",
+        "COUPON_NOT_FIRST_PURCHASE": "Este cupom vale só na primeira compra (entre na sua conta para usá-lo)."
+      }
+    },
+    "checkout": {
+      "cta": "Fechar o pedido",
+      "loading": "Enviando seu pedido...",
+      "sentPrefix": "Pedido enviado: código ",
+      "openWhatsapp": "Abrir o WhatsApp",
+      "openHint": "Toque para continuar a conversa. Guarde o código do pedido.",
+      "errors": {
+        "network": "Sem conexão com o servidor. Verifique a internet e tente de novo.",
+        "notFound": "Esta peça não está mais disponível.",
+        "rate": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "unavailable": "Algumas peças não estão mais disponíveis e saíram do carrinho. Confira as que ficaram e feche o pedido de novo.",
+        "generic": "Não foi possível enviar o pedido agora. Tente de novo em instantes."
+      }
+    }
+  },
+  "Promotion": {
+    "badge": "Promoção",
+    "was": "de",
+    "now": "por",
+    "endsIn": "Termina em {time}",
+    "days": "{d} d {h} h",
+    "hours": "{h} h {m} min",
+    "minutes": "{m} min",
+    "seconds": "{s} s",
+    "remaining": "{count, plural, one {Resta # unidade} other {Restam # unidades}}",
+    "remainingNote": "Quantidade restante atualizada a cada poucos minutos.",
+    "regionStock": "{count, plural, one {# peça na sua região} other {# peças na sua região}}",
+    "promoLine": "{quantity} × {price} (promoção)",
+    "regularLine": "{quantity} × {price}",
+    "finalNotice": "Total informativo: o preço final é o do pedido, confirmado pela loja."
+  }
+}

@@ -26,11 +26,14 @@ export class CustomerTransferredHandler {
       `Handling customer transferred event for customer ${event.customerId}`,
       'CustomerTransferredHandler'
     )
-    await this.customerPortfolioService.removeCustomersFromReseller(
-      event.fromResellerId,
-      [event.customerId],
-      event.user
-    )
+    // keepInSource: copia (a cliente permanece na origem); senão, move.
+    if (!event.keepInSource) {
+      await this.customerPortfolioService.removeCustomersFromReseller(
+        event.fromResellerId,
+        [event.customerId],
+        event.user
+      )
+    }
     await this.customerPortfolioService.addCustomersToReseller(
       event.toResellerId,
       [event.customerId],

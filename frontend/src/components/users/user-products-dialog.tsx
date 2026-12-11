@@ -15,7 +15,9 @@ import {
 } from '@/components/ui/table'
 import { useGetUserProducts } from '@/hooks/use-users'
 import { ProductStatus } from '@/lib/api-types'
+import { useFormatters } from '@/lib/use-formatters'
 import { Loader2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 export function UserProductsDialog({
   userId,
@@ -28,46 +30,31 @@ export function UserProductsDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations('UserProducts')
+  const tStatus = useTranslations('ProductsTable.statuses')
+  const f = useFormatters()
   const { data: products, isLoading, isError } = useGetUserProducts(userId)
 
-  const formatProductStatus = (status: ProductStatus) => {
-    const statusMap: Record<
-      ProductStatus,
-      { label: string; className: string }
-    > = {
-      IN_STOCK: {
-        label: 'Em Estoque',
-        className: 'bg-[var(--badge-4)] text-[var(--badge-text-4)]'
-      },
-      SOLD: {
-        label: 'Vendido',
-        className: 'bg-[var(--badge-6)] text-[var(--badge-text-6)]'
-      },
-      ASSIGNED: {
-        label: 'Atribuído',
-        className: 'bg-[var(--badge-2)] text-[var(--badge-text-2)]'
-      }
-    }
-
-    const { label, className } = statusMap[status] || {
-      label: status,
-      className: ''
-    }
-
-    return (
-      <Badge variant="outline" className={className}>
-        {label}
-      </Badge>
-    )
+  const statusClass: Record<ProductStatus, string> = {
+    IN_STOCK: 'bg-[var(--badge-4)] text-[var(--badge-text-4)]',
+    SOLD: 'bg-[var(--badge-6)] text-[var(--badge-text-6)]',
+    ASSIGNED: 'bg-[var(--badge-2)] text-[var(--badge-text-2)]',
+    QUARANTINE: 'bg-[var(--badge-2)] text-[var(--badge-text-2)]',
+    AT_SUPPLIER: 'bg-[var(--badge-2)] text-[var(--badge-text-2)]',
+    LOST: 'bg-[var(--badge-6)] text-[var(--badge-text-6)]'
   }
+
+  const formatProductStatus = (status: ProductStatus) => (
+    <Badge variant="outline" className={statusClass[status] ?? ''}>
+      {tStatus.has(status) ? tStatus(status) : status}
+    </Badge>
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
-        <DialogTitle>Produtos de {userName}</DialogTitle>
-        <DialogDescription>
-          Lista de produtos no inventário do revendedor
-        </DialogDescription>
+        <DialogTitle>{t('title', { name: userName })}</DialogTitle>
+        <DialogDescription>{t('description')}</DialogDescription>
 
         {isLoading && (
           <div className="flex h-48 items-center justify-center">
@@ -77,13 +64,13 @@ export function UserProductsDialog({
 
         {isError && (
           <div className="text-destructive flex h-48 items-center justify-center">
-            Erro ao carregar produtos
+            {t('loadError')}
           </div>
         )}
 
         {!isLoading && !isError && products && products.length === 0 && (
           <div className="text-muted-foreground flex h-48 items-center justify-center">
-            Este usuário não possui produtos no inventário
+            {t('empty')}
           </div>
         )}
 
@@ -92,10 +79,10 @@ export function UserProductsDialog({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Produto</TableHead>
-                  <TableHead>N. Série</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Preço</TableHead>
+                  <TableHead>{t('product')}</TableHead>
+                  <TableHead>{t('serial')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead className="text-right">{t('price')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -117,7 +104,7 @@ export function UserProductsDialog({
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-medium">
-                      R$ {product.salePrice.value.replace('.', ',')}
+                      {f.currency(Number(product.salePrice.value))}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -128,8 +115,7 @@ export function UserProductsDialog({
 
         {!isLoading && !isError && products && products.length > 0 && (
           <div className="text-muted-foreground border-t pt-4 text-sm">
-            Total: {products.length}{' '}
-            {products.length === 1 ? 'produto' : 'produtos'}
+            {t('total', { count: products.length })}
           </div>
         )}
       </DialogContent>

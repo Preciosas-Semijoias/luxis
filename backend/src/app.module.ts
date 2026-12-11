@@ -37,17 +37,37 @@ import { AuthModule } from '@/modules/auth/auth.module'
 import { AppConfigService } from '@/shared/config/app-config.service'
 import { InventoryModule } from '@/modules/inventory/inventory.module'
 import { SeedsModule } from '@/shared/infra/database/seeds/seeds.module'
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
+import { FavoriteModule } from '@/modules/favorite/favorite.module'
+import { ThrottlerModule } from '@nestjs/throttler'
+import { ClientIpModule } from '@/shared/infra/http/client-ip.module'
+import { ClientIpThrottlerGuard } from '@/shared/infra/http/client-ip-throttler.guard'
 import { APP_GUARD } from '@nestjs/core'
 import { AdminKpiModule } from '@/modules/kpi/admin/admin-kpi.module'
 import { ResellerKpiModule } from '@/modules/kpi/reseller/reseller-kpi.module'
 import { InventoryCaslRule } from '@/shared/infra/auth/casl/rules/inventory.rules'
 import { PasswordResetRequestCaslRule } from '@/shared/infra/auth/casl/rules/password-reset-request.rules'
+import { SiteSettingsModule } from '@/modules/site-settings/site-settings.module'
+import { CartRuleCaslRule } from '@/shared/infra/auth/casl/rules/cart-rule.rules'
+import { CampaignCaslRule } from '@/shared/infra/auth/casl/rules/campaign.rules'
+import { PromotionCaslRule } from '@/shared/infra/auth/casl/rules/promotion.rules'
+import { SiteSettingsCaslRule } from '@/shared/infra/auth/casl/rules/site-settings.rules'
+import { CustomerAuthModule } from '@/modules/customer-auth/customer-auth.module'
+import { LOG_REDACT } from '@/shared/infra/logging/redact.config'
+import { CatalogModule } from '@/modules/catalog/catalog.module'
+import { CartQuoteModule } from '@/modules/cart-rule/cart-quote.module'
+import { CampaignModule } from '@/modules/campaign/campaign.module'
+import { CartRuleAdminModule } from '@/modules/cart-rule/cart-rule-admin.module'
+import { OrderModule } from '@/modules/order/order.module'
+import { QualityModule } from '@/modules/quality/quality.module'
+import { SpecsModule } from '@/modules/specs/specs.module'
+import { QualityCaslRule } from '@/shared/infra/auth/casl/rules/quality.rules'
+import { OrderCaslRule } from '@/shared/infra/auth/casl/rules/order.rules'
 import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.filter'
 
 @Module({
   imports: [
     ConfigModule,
+    ClientIpModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [AppConfigService],
@@ -76,7 +96,9 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
                   translateTime: 'SYS:standard'
                 }
               },
-          level: config.getLogLevel()
+          level: config.getLogLevel(),
+          // Nunca logar CPF, e-mail, telefone, credenciais, cookies ou tokens
+          redact: LOG_REDACT
         }
       })
     }),
@@ -102,7 +124,17 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
     forwardRef(() => InventoryModule),
     forwardRef(() => SeedsModule),
     forwardRef(() => AdminKpiModule),
-    forwardRef(() => ResellerKpiModule)
+    forwardRef(() => ResellerKpiModule),
+    forwardRef(() => SiteSettingsModule),
+    CatalogModule,
+    FavoriteModule,
+    CustomerAuthModule,
+    forwardRef(() => OrderModule),
+    CartQuoteModule,
+    CartRuleAdminModule,
+    CampaignModule,
+    forwardRef(() => QualityModule),
+    forwardRef(() => SpecsModule)
   ],
   controllers: [AppController],
   providers: [
@@ -124,6 +156,12 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
     AdminKpiCaslRule,
     ResellerKpiCaslRule,
     PasswordResetRequestCaslRule,
+    SiteSettingsCaslRule,
+    OrderCaslRule,
+    PromotionCaslRule,
+    CartRuleCaslRule,
+    CampaignCaslRule,
+    QualityCaslRule,
     {
       provide: 'CASL_RULE_BUILDERS',
       useFactory: (
@@ -141,7 +179,13 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
         inventoryRule: InventoryCaslRule,
         adminKpiCaslRule: AdminKpiCaslRule,
         resellerKpiCaslRule: ResellerKpiCaslRule,
-        passwordResetRequestRule: PasswordResetRequestCaslRule
+        passwordResetRequestRule: PasswordResetRequestCaslRule,
+        siteSettingsRule: SiteSettingsCaslRule,
+        orderRule: OrderCaslRule,
+        promotionRule: PromotionCaslRule,
+        cartRuleRule: CartRuleCaslRule,
+        campaignRule: CampaignCaslRule,
+        qualityRule: QualityCaslRule
       ): CaslRuleBuilder[] => [
         saleRule,
         userRule,
@@ -157,7 +201,13 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
         inventoryRule,
         adminKpiCaslRule,
         resellerKpiCaslRule,
-        passwordResetRequestRule
+        passwordResetRequestRule,
+        siteSettingsRule,
+        orderRule,
+        promotionRule,
+        cartRuleRule,
+        campaignRule,
+        qualityRule
       ],
       inject: [
         SaleCaslRule,
@@ -174,12 +224,18 @@ import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.fi
         InventoryCaslRule,
         AdminKpiCaslRule,
         ResellerKpiCaslRule,
-        PasswordResetRequestCaslRule
+        PasswordResetRequestCaslRule,
+        SiteSettingsCaslRule,
+        OrderCaslRule,
+        PromotionCaslRule,
+        CartRuleCaslRule,
+        CampaignCaslRule,
+        QualityCaslRule
       ]
     },
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard
+      useClass: ClientIpThrottlerGuard
     }
   ],
   exports: [CaslAbilityFactory, 'CASL_RULE_BUILDERS']

@@ -6,13 +6,16 @@ import type {
   Category,
   CreateCategoryDto as OrvalCreateCategoryDto
 } from '@/api/model'
+import type { WithFavorites } from '@/lib/favorites-indicator'
 import { queryKeys } from '@/lib/query-keys'
 import { unwrapResponse } from '@/lib/unwrap-response'
 import { QueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
-export type GetAllCategoriesResponse = Category[]
+/** Categoria da listagem; `favorites` (soma dos modelos) só vem para o admin. */
+export type CategoryListItem = Category & WithFavorites
+export type GetAllCategoriesResponse = CategoryListItem[]
 export type GetOneCategoryResponse = Category
 export type CreateCategoryDto = OrvalCreateCategoryDto
 export type CreateCategoryResponse = Category
@@ -23,7 +26,7 @@ export function useGetCategories() {
   })
   return {
     ...result,
-    data: unwrapResponse<Category[]>(result.data)
+    data: unwrapResponse<CategoryListItem[]>(result.data)
   }
 }
 

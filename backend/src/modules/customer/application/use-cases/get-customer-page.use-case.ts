@@ -6,6 +6,8 @@ import { CustomerPortfolioService } from '@/modules/customer-portfolio/applicati
 import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 
+import { toCustomerViews } from '@/modules/customer/application/mappers/customer-view.mapper'
+
 @Injectable()
 export class GetCustomerPageUseCase {
   constructor(
@@ -36,7 +38,7 @@ export class GetCustomerPageUseCase {
       page = await this.customerRepository.findPage(query)
     }
     return {
-      items: page.items,
+      items: toCustomerViews(page.items, user.role),
       total: page.total,
       page: query.page ?? 1,
       limit: query.limit ?? 50

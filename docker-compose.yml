@@ -1,7 +1,8 @@
 # Ambiente de desenvolvimento do sistema.
 #
 #   npm run dev:setup    primeira vez: sobe tudo e cria o cenário de teste
-#   npm run dev:up       sobe tudo (dados preservados)
+#   npm run dev:up       sobe tudo (admin, site, API e serviços; dados preservados)
+#   npm run dev:repair   reinstala o node_modules do container (se um npm ci foi interrompido)
 #   npm run dev:reset    apaga os dados e recria o cenário de teste
 #   npm run dev:infra    só Postgres + serviços simulados (apps rodando no host)
 #
@@ -22,6 +23,8 @@ x-node-app: &node-app
     - backend_node_modules:/app/backend/node_modules
     - frontend_node_modules:/app/frontend/node_modules
     - frontend_next:/app/frontend/.next
+    - site_node_modules:/app/site/node_modules
+    - site_next:/app/site/.next
   environment:
     NPM_CONFIG_UPDATE_NOTIFIER: 'false'
     NPM_CONFIG_FUND: 'false'
@@ -52,7 +55,31 @@ services:
     ports:
       - '8025:8025'
 
-  # Cloudinary e MailerSend simulados (dev/mock-services/server.mjs)
+  # Cognito simulado (cadastro/login da cliente do site). O pool e os clientes
+  # são criados por `node dev/cognito-local-setup.mjs` (engatado no dev:setup);
+  # os dados ficam em ./.cognito (ignorado pelo git). Os códigos de confirmação
+  # saem nos logs: docker compose logs cognito-local
+  cognito-local:
+    image: jagregory/cognito-local:latest
+    restart: unless-stopped
+    ports:
+      - '9229:9229'
+    volumes:
+      - ./.cognito:/app/.cognito
+    healthcheck:
+      # Qualquer resposta HTTP serve (a raiz devolve 4xx sem o cabeçalho de alvo)
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:9229/').then(()=>process.exit(0),()=>process.exit(1))"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3/CloudFront e MailerSend simulados (dev/mock-services/server.mjs)
   mocks:
     image: node:26-bookworm-slim
     restart: unless-stopped
@@ -106,18 +133,25 @@ services:
       DB_NAME: ${DB_NAME:-preciosas}
       DB_SYNCHRONIZE: 'false'
       JWT_SECRET: dev-only-not-a-secret
+      # Cofre de CPF local (só desenvolvimento): chaves de 32 bytes em base64, valores de teste.
+      # Sem elas o cadastro de CPF da cliente e o seed das contas não funcionam.
+      CPF_VAULT_PROVIDER: local
+      CPF_HASH_KEY: bHV4aXMtZGV2LW9ubHktY3BmLWhhc2gta2V5LTAwMDE=
+      CPF_VAULT_KEY: bHV4aXMtZGV2LW9ubHktY3BmLXZhdWx0LWtleS0wMDE=
       JWT_EXPIRATION_TIME: 7d
       AUTH_COOKIE_NAME: preciosas_auth_token
-      CORS_ORIGINS: http://localhost:3001,http://${PRECIOSAS_DEV_HOST:-localhost}:3001
+      CORS_ORIGINS: http://localhost:3001,http://${PRECIOSAS_DEV_HOST:-localhost}:3001,http://localhost:3002,http://${PRECIOSAS_DEV_HOST:-localhost}:3002
       LOG_LEVEL: info
       # Login rápido do painel de dev troca de perfil várias vezes por minuto
       AUTH_THROTTLE_LIMIT: 100
-      CLOUDINARY_CLOUD_NAME: demo
-      CLOUDINARY_API_KEY: dev
-      CLOUDINARY_API_SECRET: dev
-      CLOUDINARY_UPLOAD_PREFIX: http://mocks:4010/cloudinary
-      # O SDK escolhe http/https ao ser carregado, lendo esta variável
-      CLOUDINARY_URL: cloudinary://dev:dev@demo?upload_prefix=http://mocks:4010/cloudinary
+      # S3/CloudFront simulados (dev/mock-services). O endpoint usa o host que o
+      # NAVEGADOR enxerga: é nele que o admin envia o POST pré-assinado.
+      MEDIA_BUCKET: preciosas-media-dev
+      MEDIA_REGION: us-east-2
+      MEDIA_ENDPOINT: http://${PRECIOSAS_DEV_HOST:-localhost}:4010/media
+      # Já a exclusão sai do backend, que alcança o mock pelo nome do serviço
+      MEDIA_INTERNAL_ENDPOINT: http://mocks:4010/media
+      MEDIA_PUBLIC_BASE_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010/media/files
       MAILERSEND_API_KEY: dev
       MAILERSEND_API_URL: http://mocks:4010/mailersend/v1
       EMAIL_FROM: nao-responda@preciosas.dev
@@ -154,9 +188,6 @@ services:
       NEXT_TELEMETRY_DISABLED: '1'
       # O proxy do Next fala com o backend pela rede do Docker
       NEXT_PUBLIC_API_URL: http://backend:3000
-      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: demo
-      NEXT_PUBLIC_CLOUDINARY_API_KEY: dev
-      NEXT_PUBLIC_CLOUDINARY_UPLOAD_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010/cloudinary/v1_1/demo/image/upload
       NEXT_PUBLIC_MOCKS_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010
       NEXT_PUBLIC_MAILPIT_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:8025
       # Senha das contas do seed de desenvolvimento (login rápido do painel de dev)
@@ -164,6 +195,27 @@ services:
       PRECIOSAS_DEV_HOST: ${PRECIOSAS_DEV_HOST:-}
       # Atraso fixo em toda chamada ao backend (ex.: 800 para imitar 4G ruim)
       DEV_API_LATENCY_MS: ${DEV_API_LATENCY_MS:-0}
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+
+  # Site público (institucional + catálogo + contas das clientes), porta 3002
+  site:
+    <<: *node-app
+    working_dir: /app/site
+    command: npx next dev --turbopack -p 3002 -H 0.0.0.0
+    restart: unless-stopped
+    ports:
+      - '3002:3002'
+    environment:
+      NPM_CONFIG_UPDATE_NOTIFIER: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      # O proxy do site fala com o backend pela rede do Docker
+      BACKEND_URL: http://backend:3000
+      NEXT_PUBLIC_SITE_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:3002
+      IMAGE_EXTRA_HOSTS: picsum.photos,placehold.co
+      # A mídia simulada (localhost:4010) só existe para o navegador, não para o container
+      IMAGES_UNOPTIMIZED: 'true'
     depends_on:
       deps:
         condition: service_completed_successfully
@@ -188,3 +240,5 @@ volumes:
   backend_node_modules:
   frontend_node_modules:
   frontend_next:
+  site_node_modules:
+  site_next:

@@ -11,9 +11,16 @@ import {
   NestFastifyApplication
 } from '@nestjs/platform-fastify'
 import fastifyCookie from '@fastify/cookie'
+import { resolveTrustProxyHops } from '@/shared/infra/http/client-ip'
 
 async function bootstrap() {
-  const fastifyAdapter = new FastifyAdapter({ trustProxy: true })
+  // Saltos de proxy confiáveis (número, nunca `true`: quem chama o ALB direto
+  // forja o X-Forwarded-For). Ver TRUST_PROXY_HOPS em docs/OPERATIONS.md.
+  const trustProxyHops = resolveTrustProxyHops(process.env)
+  const fastifyAdapter = new FastifyAdapter({
+    // O Fastify aceita número (n-ésimo salto), mas o tipo do Nest não o declara.
+    trustProxy: (trustProxyHops > 0 ? trustProxyHops : false) as boolean
+  })
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     fastifyAdapter,
@@ -35,7 +42,7 @@ async function bootstrap() {
       corsOrigins.length === 1 && corsOrigins[0] === '*' ? true : corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Preciosas-Client']
   })
 
   app.useGlobalPipes(

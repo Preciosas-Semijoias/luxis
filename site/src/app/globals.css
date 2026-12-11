@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * Tokens do site. Cores de marca espelham site/src/config/brand.ts (palette):
+ * o teste src/app/globals.css.test.ts compara os dois e falha se divergirem.
+ * Os derivados (hover, foco, muted, borda) tem contraste AA verificado no mesmo teste.
+ */
+@theme {
+  --color-primary: #3c7170;
+  --color-primary-hover: #2d5857;
+  --color-secondary: #cfe8e7;
+  --color-secondary-hover: #bcdddb;
+  --color-accent: #b8893b;
+  --color-accent-hover: #c99a4a;
+  /* Dourado escuro: anel de foco e detalhes sobre fundo claro (contraste >= 3:1). */
+  --color-accent-strong: #8a6224;
+  --color-background: #faf6f0;
+  --color-surface: #ffffff;
+  --color-text: #2b2118;
+  --color-muted: #5f5347;
+  --color-border: #d9cfc0;
+  --color-border-strong: #8c7f70;
+
+  --font-heading: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-body: var(--font-inter), Inter, system-ui, sans-serif;
+
+  /* Espacamento base 4px (Tailwind usa calc(var(--spacing) * n)). */
+  --spacing: 0.25rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  --shadow-card:
+    0 1px 2px rgb(43 33 24 / 0.06), 0 4px 16px rgb(43 33 24 / 0.06);
+  --shadow-drawer: 0 0 32px rgb(43 33 24 / 0.18);
+
+  --container-site: 72rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: 1.15;
+  }
+
+  /* Foco visivel em tudo que e interativo, na cor de acento. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent-strong);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

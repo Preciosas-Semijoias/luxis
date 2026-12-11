@@ -25,6 +25,28 @@ export function useIsFormMobile() {
   return useSyncExternalStore(subscribe, getSnapshot, () => false)
 }
 
+/** Corte do Tailwind `lg` (1024px): largo o bastante para um painel ao lado do formulário. */
+const WIDE_QUERY = '(min-width: 1024px)'
+
+function subscribeWide(onChange: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {}
+  const mql = window.matchMedia(WIDE_QUERY)
+  mql.addEventListener('change', onChange)
+  return () => mql.removeEventListener('change', onChange)
+}
+
+/** `true` a partir de 1024px. */
+export function useIsFormWide() {
+  return useSyncExternalStore(
+    subscribeWide,
+    () =>
+      typeof window !== 'undefined' && !!window.matchMedia
+        ? window.matchMedia(WIDE_QUERY).matches
+        : false,
+    () => false
+  )
+}
+
 export type FormLayout = {
   /** `sections`: tudo de uma vez (desktop). `wizard`: um passo por vez. */
   mode: 'sections' | 'wizard'

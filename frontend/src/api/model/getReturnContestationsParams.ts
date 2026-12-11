@@ -8,5 +8,5 @@
 import type { GetReturnContestationsStatus } from './getReturnContestationsStatus';
 
 export type GetReturnContestationsParams = {
-status?: GetReturnContestationsStatus;
+  status?: GetReturnContestationsStatus;
 };

@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm'
 import { forwardRef, Module } from '@nestjs/common'
 import { SupplierController } from '@/modules/supplier/presentation/supplier.controller'
 import { CreateSupplierUseCase } from '@/modules/supplier/application/use-cases/create-supplier.use-case'
@@ -20,6 +21,11 @@ import { AppConfigService } from '@/shared/config/app-config.service'
   ],
   controllers: [SupplierController],
   providers: [
+    {
+      provide: 'DataSource',
+      useFactory: (connection: DataSource) => connection,
+      inject: [DataSource]
+    },
     CustomLogger,
     AppConfigService,
     CreateSupplierUseCase,

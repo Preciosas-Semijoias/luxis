@@ -52,6 +52,8 @@
     "neighborhood": "Bairro",
     "city": "Cidade",
     "federativeUnit": "UF",
+    "federativeUnitSearch": "Buscar estado ou UF",
+    "federativeUnitEmpty": "Nenhum estado encontrado",
     "postalCode": "CEP",
     "postalCodePlaceholder": "00000-000",
     "select": "Selecione",
@@ -176,8 +178,10 @@
       "profile": "Seus dados pessoais e endereço",
       "security": "Senha de acesso",
       "appearance": "Tema da interface",
-      "tour": "Tour guiado pelo sistema"
-    }
+      "tour": "Tour guiado pelo sistema",
+      "contacts": "Clientes que pedem uma peça no site"
+    },
+    "contacts": "Contatos do site"
   },
   "Returns": {
     "title": "Devoluções"
@@ -401,7 +405,10 @@
     "statuses": {
       "IN_STOCK": "Em estoque",
       "SOLD": "Vendido",
-      "ASSIGNED": "Com a revendedora"
+      "ASSIGNED": "Com a revendedora",
+      "QUARANTINE": "Reservada",
+      "AT_SUPPLIER": "Com o fornecedor",
+      "LOST": "Perdida"
     },
     "records": "Produtos",
     "search": "Buscar nº de série, modelo…",
@@ -418,12 +425,16 @@
     "origin": "Origem (lote)",
     "sell": "Registrar venda",
     "viewBatch": "Ver lotes",
+    "reportProblem": "Registrar problema",
     "holder": {
       "stock": "Estoque central",
       "reseller": "Revendedora",
       "you": "Com você",
       "sold": "Vendida",
-      "soldBy": "Vendida por {name}"
+      "soldBy": "Vendida por {name}",
+      "quarantine": "Reservada (estoque central)",
+      "atSupplier": "Fornecedor",
+      "lost": "Perdida"
     },
     "views": {
       "all": "Todos"
@@ -436,7 +447,7 @@
     "photo": "Foto",
     "name": "Nome",
     "categoryName": "Nome da categoria",
-    "suggestedPrice": "Preço sugerido",
+    "suggestedPrice": "Preço de tabela",
     "status": "Status",
     "actions": "Ações",
     "noPhoto": "Sem foto",
@@ -472,7 +483,14 @@
     "views": {
       "all": "Todos"
     },
-    "category": "Categoria"
+    "category": "Categoria",
+    "catalog": "Catálogo",
+    "priceRange": "Faixa das peças",
+    "prices": "Preços das peças",
+    "pricesAside": "Qtd.",
+    "noPriceLines": "Nenhuma peça deste modelo ainda.",
+    "noStockPrices": "Sem estoque: mostrando os preços de todas as peças.",
+    "priceLineSubtitle": "Lotes {batches} · {suppliers} · chegada {date}"
   },
   "ModelsPage": {
     "emptyTitle": "Nenhum modelo encontrado!",
@@ -528,14 +546,17 @@
     "statuses": {
       "IN_STOCK": "Em estoque",
       "ASSIGNED": "Com a revendedora",
-      "SOLD": "Vendido"
+      "SOLD": "Vendido",
+      "QUARANTINE": "Reservada",
+      "AT_SUPPLIER": "Com o fornecedor",
+      "LOST": "Perdida"
     }
   },
   "ModelDialog": {
     "title": "Editar modelo de produto",
     "description": "Edite os detalhes do modelo selecionado.",
     "name": "Nome *",
-    "suggestedPrice": "Preço sugerido (R$) *",
+    "suggestedPrice": "Preço de tabela (R$) *",
     "category": "Categoria",
     "descriptionField": "Descrição",
     "status": "Status",
@@ -555,7 +576,8 @@
       "ACTIVE": "Ativo",
       "USED": "Usado",
       "ARCHIVED": "Arquivado"
-    }
+    },
+    "priceOutOfRange": "Fora da faixa atual das peças ({range}). Você pode salvar mesmo assim."
   },
   "NewModelDialog": {
     "title": "Novo modelo",
@@ -565,14 +587,16 @@
     "searchCategory": "Buscar categoria...",
     "noCategoriesFound": "Nenhuma categoria encontrada.",
     "createNewCategory": "Criar nova categoria",
-    "suggestedPrice": "Preço sugerido *",
+    "suggestedPrice": "Preço de tabela *",
     "suggestedPricePlaceholder": "123,45",
     "optionalImage": "Imagem (opcional)",
     "imagePreviewAlt": "preview",
     "uploadImageError": "Erro ao fazer upload da imagem",
     "requiredFieldsError": "Preencha todos os campos obrigatórios",
     "cancel": "Cancelar",
-    "add": "Adicionar"
+    "add": "Adicionar",
+    "existingModel": "Já existe um modelo com este nome nesta categoria.",
+    "useExisting": "Usar o existente"
   },
   "ShipmentCreateDialog": {
     "title": "Novo romaneio",
@@ -927,6 +951,44 @@
     "cancelEffectPending": "A venda ainda não foi confirmada, então o estoque não muda."
   },
   "HookFeedback": {
+    "specs": {
+      "unexpectedError": "erro inesperado",
+      "modelSaveSuccess": "Combinado salvo.",
+      "modelSaveError": "Falha ao salvar o combinado: {message}",
+      "modelDeleteSuccess": "Combinado removido.",
+      "modelDeleteError": "Falha ao remover o combinado: {message}",
+      "itemSaveSuccess": "Conferência salva.",
+      "itemSaveError": "Falha ao salvar a conferência: {message}",
+      "weightSuccess": "Peso da peça salvo.",
+      "weightError": "Falha ao salvar o peso: {message}",
+      "openSuccess": "Ocorrências abertas.",
+      "openError": "Falha ao abrir as ocorrências: {message}",
+      "openPartial": "Algumas peças falharam ao abrir; veja a lista.",
+      "openNone": "Nenhuma peça pôde ser aberta; veja os motivos."
+    },
+    "quality": {
+      "unexpectedError": "erro inesperado",
+      "openSuccess": "Peça reservada.",
+      "openError": "Falha ao registrar o problema: {message}",
+      "cancelSuccess": "Peça devolvida ao estoque.",
+      "cancelError": "Falha ao devolver a peça: {message}",
+      "discardSuccess": "Perda registrada.",
+      "discardError": "Falha ao registrar a perda: {message}",
+      "createDispatchSuccess": "Remessa criada.",
+      "createDispatchError": "Falha ao criar a remessa: {message}",
+      "addSuccess": "Peças incluídas.",
+      "addError": "Falha ao incluir peças: {message}",
+      "removeSuccess": "Peça retirada da remessa.",
+      "removeError": "Falha ao retirar a peça: {message}",
+      "sendSuccess": "Remessa enviada.",
+      "sendError": "Falha ao enviar a remessa: {message}",
+      "closeSuccess": "Remessa encerrada.",
+      "closeError": "Falha ao encerrar a remessa: {message}",
+      "cancelDispatchSuccess": "Remessa cancelada.",
+      "cancelDispatchError": "Falha ao cancelar a remessa: {message}",
+      "resolveSuccess": "Desfecho registrado.",
+      "resolveError": "Falha ao registrar o desfecho: {message}"
+    },
     "batches": {
       "createSuccess": "Lote criado com sucesso",
       "createError": "Erro ao criar lote",
@@ -1052,8 +1114,10 @@
       "cancelSuccess": "Transferência cancelada!",
       "cancelError": "Falha ao cancelar a transferência: {message}"
     },
-    "cloudinary": {
-      "uploadError": "Erro ao fazer upload"
+    "media": {
+      "uploadError": "Erro ao enviar a imagem",
+      "tooBig": "A imagem passa de 10 MB",
+      "badType": "Use uma imagem JPEG, PNG ou WebP"
     }
   },
   "ReceiptPreview": {
@@ -1145,6 +1209,42 @@
           "title": "Tudo pronto!",
           "description": "Comece cadastrando o primeiro fornecedor. Se travar, a Ajuda no menu tem o passo a passo.",
           "cta": "Cadastrar fornecedor"
+        },
+        "catalog": {
+          "title": "Catálogo: veja o site antes da cliente",
+          "description": "Aqui você vê o site como a cliente vê, no celular ou no computador. Não é uma cópia de Modelos: Modelos é o cadastro da peça, o Catálogo é o que vai ao ar."
+        },
+        "catalogOrder": {
+          "title": "Ordem, destaques e peças fora do ar",
+          "description": "Arraste as peças para mudar a ordem; a página inicial mostra só 4 destaques. A aba Fora do site diz por que uma peça não aparece (inclusive as agendadas para uma data futura) e leva direto para resolver. As fotos aparecem em 3:4 (ajuste o ponto de foco) e o número de favoritos fica ao lado de cada peça."
+        },
+        "orders": {
+          "title": "Pedidos de clientes do site",
+          "description": "Cada pedido de uma cliente do site traz uma ou mais peças e chega com a revendedora que o recebeu. Confira o que tem, confirme e a venda é criada. Um pedido Novo sem andamento por 14 dias passa a Expirado."
+        },
+        "customers": {
+          "title": "Clientes",
+          "description": "Todas as clientes, das revendedoras e do site, só para consulta. O CPF aparece parcialmente escondido."
+        },
+        "siteSettings": {
+          "title": "Configurações do site",
+          "description": "WhatsApp da administração, raio de atendimento e faixa de empate. Pedidos sem revendedora caem no WhatsApp daqui, então use o número real."
+        },
+        "quality": {
+          "title": "Qualidade: peças com problema e fornecedor",
+          "description": "Quando uma peça chega ou volta com defeito, registre o problema: ela fica reservada e sai do estoque vendável. Depois monte a remessa de um fornecedor, envie e confira peça a peça o que voltou. Cada desfecho tem o seu custo (rebanho, troca, reembolso ou perda). Peça fora do combinado também vira ocorrência."
+        },
+        "conference": {
+          "title": "Combinado e conferência da chegada",
+          "description": "No detalhe do lote, confira o que chegou (peso médio, milésimos e metal do laudo) contra o combinado com o fornecedor. O item sai Dentro do combinado, Fora do combinado ou Sem conferência, e dá para abrir ocorrência das peças fora. Em Modelos, compare fornecedores lado a lado."
+        },
+        "promotions": {
+          "title": "Promoções: preço de/por com data e limite",
+          "description": "Aqui você cria promoções para o site: escolha o modelo, a categoria ou o catálogo todo, o preço fixo ou o percentual, as datas e, por modelo, quantas peças valem. A promoção só é gasta quando o pedido é confirmado. Na aba Regras e cupons ficam os descontos do carrinho: cupom com limite de usos, desconto por quantidade ou valor, compre X leve Y e combo."
+        },
+        "campaigns": {
+          "title": "Campanhas: tema, cabeçalho e home do site",
+          "description": "Crie uma campanha para trocar, numa janela de datas, as cores, o cabeçalho do Catálogo e o bloco da home. Escolha a paleta, o formato (texto, banner ou hero) e arraste as imagens. Promoções e regras de carrinho podem ser ligadas à campanha e acompanham a janela."
         }
       }
     },
@@ -1183,6 +1283,14 @@
           "title": "Tudo pronto!",
           "description": "Quer ver o fluxo completo antes de começar? A Ajuda reúne tudo em um lugar.",
           "cta": "Abrir a Ajuda"
+        },
+        "quality": {
+          "title": "Qualidade: peças com problema e fornecedor",
+          "description": "Quando uma peça chega ou volta com defeito, registre o problema: ela fica reservada e sai do estoque vendável. Depois monte a remessa de um fornecedor, envie e confira peça a peça o que voltou. Cada desfecho tem o seu custo (rebanho, troca, reembolso ou perda). Peça fora do combinado também vira ocorrência."
+        },
+        "conference": {
+          "title": "Combinado e comparação de fornecedores",
+          "description": "No detalhe do modelo, veja o combinado de cada fornecedor (peso, milésimos e metal) e compare o que veio em cada lote. O item fora do combinado, acima da tolerância, pode virar ocorrência de qualidade."
         }
       }
     },
@@ -1271,7 +1379,8 @@
       "flow": "Como funciona",
       "howTo": "Como faço…",
       "status": "Status",
-      "faq": "Perguntas frequentes"
+      "faq": "Perguntas frequentes",
+      "siteCatalog": "Catálogo do site"
     },
     "flow": {
       "title": "Como funciona",
@@ -1408,6 +1517,211 @@
             "Passe de Pendente para Aprovada e, quando tudo estiver certo, para Devolvida (devolução) ou Finalizada (transferência).",
             "Devolvida: as peças voltam ao estoque central. Finalizada: as peças saem do estoque de uma revendedora e entram no da outra."
           ]
+        },
+        {
+          "title": "Mudar a ordem ou os destaques do site",
+          "steps": [
+            "No menu, abra Catálogo e fique na aba Destaques (página inicial) ou Catálogo (grade completa).",
+            "Arraste a peça para a nova posição, ou use os botões Antes e Depois embaixo dela.",
+            "Para pôr ou tirar dos destaques, toque na estrela. A página inicial mostra no máximo 4 destaques.",
+            "A mudança é salva na hora. Se algo der errado, a ordem volta ao que era e o sistema avisa."
+          ]
+        },
+        {
+          "title": "Agendar a publicação de uma peça",
+          "steps": [
+            "No menu, abra Catálogo e toque em Editar na peça (precisa ter ao menos uma foto). Atalho: na aba Fora do site, toque em Agendar na própria linha da peça.",
+            "Marque Publicado no catálogo e, em Quando publicar, escolha Agendar.",
+            "Escolha o Dia e a Hora em que a peça deve entrar no site. A data precisa ser no futuro.",
+            "Salve. A peça fica em Fora do site como Agendado e entra sozinha na data marcada.",
+            "Para mudar ou cancelar, abra Editar de novo: troque o dia e a hora, escolha Agora (publica já) ou desmarque Publicado."
+          ]
+        },
+        {
+          "title": "Descobrir por que uma peça não aparece no site",
+          "steps": [
+            "No menu, abra Catálogo e vá na aba Fora do site.",
+            "Procure a peça: embaixo do nome está o motivo (sem foto, sem peça disponível, categoria inativa, não publicada…).",
+            "Toque em Resolver no catálogo para corrigir, em Publicar agora quando só falta publicar, ou em Agendar para escolher o dia e a hora em que ela entra no site."
+          ]
+        },
+        {
+          "title": "Ver como o site fica no celular e no computador",
+          "steps": [
+            "No menu, abra Catálogo.",
+            "Escolha Celular ou Computador no topo da página.",
+            "Toque numa peça para ver a página dela como a cliente vê. O botão Quero esta peça é só ilustrativo."
+          ]
+        },
+        {
+          "title": "Acompanhar os pedidos de clientes do site",
+          "steps": [
+            "No menu, abra Pedidos. Ali aparece cada pedido feito por uma cliente do site.",
+            "Os indicadores do topo mostram, no período escolhido (30 dias, 90 dias ou tudo): quantos pedidos chegaram, quantos viraram venda, quanto demorou o primeiro contato e quantos caíram na administração.",
+            "Na tabela, veja as peças (um pedido pode ter várias), a cliente, a revendedora que recebeu e como ela foi escolhida: Mais próxima, Rodízio ou Administração por falta de revendedora. A distância aparece na mesma linha.",
+            "Toque na linha para ver o detalhe. Em Ações você marca o andamento: Contatado e depois Confirmado ou Perdido.",
+            "Um pedido Novo que fica 14 dias sem andamento passa sozinho para Expirado, e esse status não volta atrás. Quem já foi marcado como Contatado não expira."
+          ]
+        },
+        {
+          "title": "Atender um pedido do site",
+          "steps": [
+            "No menu, abra Pedidos e toque na linha do pedido. O código do pedido é o mesmo que a cliente mandou no WhatsApp: a mensagem leva só o código, nunca valores.",
+            "Em Itens, confira cada peça e marque Tenho ou Não tenho. Quando falta uma peça, Quem tem perto mostra quem tem aquele modelo.",
+            "O que fazer com o que falta: peça um romaneio curto com o que a outra revendedora tem, faça uma transferência entre revendedoras, ou devolva a peça ao estoque central quando ela precisa voltar. Se a peça não vai, retire-a na confirmação.",
+            "Fale com a cliente em WhatsApp ou Ligar e marque Contatado."
+          ]
+        },
+        {
+          "title": "Confirmar um pedido",
+          "steps": [
+            "Abra o pedido e toque em Confirmar pedido.",
+            "Escolha as peças de cada item, na quantidade pedida. Se alguma não vai, toque em Retirar: a venda sai parcial e o pedido mostra Retiradas.",
+            "O preço é recalculado com o preço de hoje. Se mudou desde o pedido, o aviso O preço mudou desde o pedido mostra o preço do pedido e o de agora.",
+            "A venda usa o preço de agora. Só a administração pode escolher Manter o preço do pedido, e precisa informar o motivo (mínimo 5 caracteres).",
+            "Informe forma de pagamento, parcelas e data e toque em Confirmar e criar venda. O pedido vira Confirmado e a venda nasce Aguardando confirmação: no estoque da revendedora, ou no estoque central se o pedido for da administração.",
+            "Se o pedido tinha preço de promoção, a confirmação gasta a promoção. Se a promoção acabou só por data, ela é estendida para esse pedido. Se o limite esgotou antes, o item volta ao preço atual e o aviso O preço mudou desde o pedido mostra a diferença; só a administração pode manter o preço do pedido.",
+            "Se o pedido tinha regras de carrinho (cupom, faixa, compre X leve Y, combo), a confirmação recalcula o desconto sobre as peças que realmente saem e mostra Regras com desconto. A regra que deixou de valer aparece em Regras que deixaram de valer desde o pedido, com o motivo (condição, limite de usos, limite por cliente ou regra indisponível). Com Manter o preço do pedido, valem também os descontos do pedido, na proporção das peças mantidas. Os usos das regras são gastos logo depois de o pedido virar Confirmado, antes de a venda ser criada, e voltam se a confirmação falhar.",
+            "A comissão de quem cede uma peça para outra revendedora ainda não é calculada: fica em aberto."
+          ]
+        },
+        {
+          "title": "Ver as clientes cadastradas",
+          "steps": [
+            "No menu, abra Clientes. Aqui você vê todas as clientes, das revendedoras e as que criaram conta no site.",
+            "A página é só para consulta: a administração não edita nem vende por aqui. O CPF aparece parcialmente escondido.",
+            "A coluna Origem diz se a cliente tem conta no site."
+          ]
+        },
+        {
+          "title": "Ajustar as configurações do site",
+          "steps": [
+            "No menu, abra Configurações do site.",
+            "Informe o WhatsApp da administração (só números: 55, DDD e número). Pedidos sem revendedora caem nesse número, então use o real.",
+            "Confira o Instagram e o nome comercial.",
+            "Defina o Raio de atendimento (km): só revendedoras até essa distância da cliente recebem o pedido.",
+            "A Faixa de empate (km) divide os pedidos em rodízio entre revendedoras quase à mesma distância. Com 0 o rodízio fica desligado.",
+            "Toque em Salvar alterações."
+          ]
+        },
+        {
+          "title": "Reservar uma peça com problema",
+          "steps": [
+            "Abra Produtos (ou o detalhe do lote) e encontre a peça em estoque.",
+            "Toque em Registrar problema, escolha o motivo (avaria, escurecimento, tom diferente ou outro, com um detalhe) e a origem (conferência na chegada ou descoberto depois).",
+            "Toque em Reservar peça. A peça fica Reservada e sai do estoque vendável: não entra em romaneio, venda nem no catálogo do site.",
+            "Foi engano? Em Qualidade, na aba Ocorrências, toque em Devolver ao estoque. Não tem custo. Só peça em estoque pode ser reservada."
+          ]
+        },
+        {
+          "title": "Enviar peças ao fornecedor (remessa)",
+          "steps": [
+            "No menu, abra Qualidade, vá na aba Remessas e toque em Nova remessa.",
+            "Escolha o fornecedor e as peças reservadas dele. Uma remessa é de um único fornecedor.",
+            "Salve. A remessa fica Em montagem: ainda dá para incluir ou tirar peças, ou cancelá-la.",
+            "Quando as peças saírem, toque em Marcar como enviada. As peças passam a Com o fornecedor e a contagem de dias começa."
+          ]
+        },
+        {
+          "title": "Conferir o que voltou e fechar a remessa",
+          "steps": [
+            "Abra a remessa enviada (Qualidade, aba Remessas) e confira peça a peça: em cada uma, toque em Conferir e escolha o que o fornecedor fez.",
+            "Rebanhada: a peça volta ao estoque; custo informado, padrão 0.",
+            "Trocada: entra uma peça nova do mesmo modelo e lote, e a original sai sem custo de perda; custo 0.",
+            "Reembolsada: o fornecedor devolveu dinheiro (no máximo o custo da peça); custo da peça menos o valor devolvido. Reembolso total custa 0.",
+            "Sem resolução: o fornecedor ficou com a peça; custo da peça (perda integral).",
+            "Ao tocar em Encerrar remessa, o que não voltou fica pendente: as peças seguem no fornecedor e podem ir em uma nova remessa, sem zerar a contagem. Pendente há mais de 30 dias aparece como Atrasada.",
+            "Em Qualidade, aba Fornecedores, veja por fornecedor as pendências, os desfechos e o custo total."
+          ]
+        },
+        {
+          "title": "Combinar peso, banho e metal com o fornecedor",
+          "steps": [
+            "Abra o detalhe do modelo (menu Modelos) e vá em Combinado por fornecedor. Toque em Adicionar combinado e escolha o fornecedor.",
+            "Informe o peso combinado por peça (em gramas), o banho em milésimos e o metal-base. Todos são opcionais: o que ficar em branco não é conferido.",
+            "A tolerância do peso vem em 5%. Peso exatamente na tolerância é aceito e peso maior que o combinado nunca reprova.",
+            "Mudar o combinado depois não altera lotes que já foram conferidos: cada lote guarda uma cópia do que valia na primeira conferência."
+          ]
+        },
+        {
+          "title": "Conferir a chegada do lote (peso e laudo)",
+          "steps": [
+            "Abra o detalhe do lote (menu Lotes). Cada modelo do lote é um item, com o selo Dentro do combinado, Fora do combinado ou Sem conferência.",
+            "Toque em Conferir no item e informe o peso médio pesado, os milésimos e o metal-base do laudo. Se quiser, anote a referência do laudo.",
+            "Para pesar uma peça sozinha, use Pesar peça: o peso dela entra na média do item. Para voltar ao padrão do item, apague o peso da peça.",
+            "Item sem nada registrado nunca aparece como Dentro do combinado: fica Sem conferência. Peças nascidas de troca não entram na média."
+          ]
+        },
+        {
+          "title": "Abrir ocorrência de peça fora do combinado",
+          "steps": [
+            "No item fora do combinado, toque em Abrir ocorrências (Fora do combinado) e, se quiser, escreva uma observação.",
+            "O sistema reserva cada peça em estoque do item, como no registro de problema comum. Peça já vendida, em romaneio, reservada ou de lote sem fornecedor é ignorada e listada com o motivo.",
+            "Depois siga o fluxo normal de Qualidade: remessa ao fornecedor e desfecho de cada peça."
+          ]
+        },
+        {
+          "title": "Comparar fornecedores",
+          "steps": [
+            "No detalhe do modelo, a comparação mostra lado a lado o combinado de cada fornecedor e o que de fato veio nos lotes conferidos.",
+            "Em Qualidade, aba Fornecedores, veja por fornecedor quantos itens foram conferidos, quantos ficaram fora do combinado e o desvio médio de peso.",
+            "Essas telas são só para a administração e o suporte: revendedoras não veem combinado, laudo nem conferência."
+          ]
+        },
+        {
+          "title": "Criar uma promoção",
+          "steps": [
+            "No menu, abra Promoções (só a administração vê esta página) e toque em Nova promoção.",
+            "Dê um nome e escolha o tipo: Preço fixo (só vale para um modelo) ou Percentual (vale para modelo, categoria ou catálogo todo).",
+            "Em Alvo, escolha o modelo, a categoria ou o catálogo todo e informe o valor: o preço em reais ou o desconto em %. A Prévia do preço mostra quanto o modelo escolhido fica; o preço final precisa ficar abaixo do preço atual e acima de zero.",
+            "Informe o Início e o Fim. O horário é o do seu navegador e fica gravado com o fuso.",
+            "Se quiser limitar, preencha o Limite de unidades (só por modelo). Vazio significa sem limite.",
+            "Toque em Criar promoção. Ela aparece na lista como Agendada ou Ativa, conforme as datas."
+          ]
+        },
+        {
+          "title": "Encerrar, duplicar ou editar uma promoção",
+          "steps": [
+            "Na lista de Promoções, toque na linha para ver o detalhe: o estado, a janela, os alvos e o consumo (consumidas, reservadas e limite).",
+            "Encerrar para a promoção na hora, no site e nos pedidos novos. Não dá para desfazer; para voltar, crie ou duplique outra.",
+            "Duplicar abre um formulário com os dados da promoção, sem datas. Nada é salvo até você confirmar.",
+            "Editar: antes de começar, tudo pode mudar. Depois de iniciada, só o nome, o fim e o aumento do limite (o limite nunca diminui). Encerrada, só o nome."
+          ]
+        },
+        {
+          "title": "Criar uma regra ou cupom",
+          "steps": [
+            "No menu, abra Promoções, aba Regras e cupons (só a administração vê esta aba), e toque em Nova regra.",
+            "Dê um nome e escolha o tipo: Desconto no pedido (percentual ou valor em reais, com teto e faixas por peças ou por total), Compre X leve Y (a cada X+Y peças, as Y mais baratas do grupo levam o desconto, 100% = grátis) ou Combo (um conjunto de peças por um preço fechado, abaixo da soma dos preços atuais).",
+            "Em Código do cupom, informe de 3 a 32 caracteres (A-Z, números, _ ou -) para que a cliente digite no carrinho. Vazio = regra automática, aplicada sem cupom. Um carrinho aceita um cupom só. O limite por cliente do cupom começa em 1 uso (deixe vazio para não limitar).",
+            "Em Escopo e condições, escolha o catálogo todo ou peças e categorias (o combo precisa cobrir todas as suas peças). Opcionalmente: não valer para peças já em promoção, pedido mínimo em reais ou peças, só primeira compra e clientes exclusivas.",
+            "Defina Soma com outras regras e a Prioridade (menor número aplica primeiro, padrão 100). Uma regra que não soma só vale se o seu desconto sozinho for maior que a soma das que somam; no empate ficam as que somam.",
+            "Informe o Início e o Fim e, se quiser, o Limite de usos e o Limite por cliente. Vazio = sem limite. Toque em Criar regra: ela aparece como Agendada ou Ativa, conforme as datas."
+          ]
+        },
+        {
+          "title": "Encerrar, duplicar ou editar uma regra",
+          "steps": [
+            "Na aba Regras e cupons, toque na linha para ver o detalhe: estado, janela, escopo, condições e usos (consumidos, reservados, restam e limite).",
+            "Reservados são os usos de pedidos ainda abertos (Novo ou Contatado); a reserva não expira sozinha e só sai quando o pedido é confirmado, perdido ou expirado.",
+            "Encerrar para a regra na hora, no site e nos pedidos novos. Não dá para desfazer.",
+            "Duplicar abre um formulário com os dados da regra, sem datas nem código. Nada é salvo até você confirmar.",
+            "Editar: antes de começar, tudo pode mudar. Depois de iniciada, só o nome, o fim e o aumento dos limites de uso (o limite nunca diminui). Encerrada, só o nome."
+          ]
+        },
+        {
+          "title": "Montar uma campanha sazonal (Natal, Dia das Mães…)",
+          "steps": [
+            "No menu, abra Campanhas e toque em Nova campanha. Dê um nome e escolha a janela (início e fim): só uma campanha fica ativa por vez, e a janela não pode cruzar a de outra.",
+            "Escolha a paleta de cores. As paletas são um catálogo fechado e já passam no teste de contraste, então o texto continua legível no site.",
+            "Escolha o cabeçalho do Catálogo: Texto (título e frase sobre o fundo da paleta), Banner (só a imagem, uma para o celular e outra para o computador) ou Hero (imagem e texto lado a lado; você escolhe o lado).",
+            "Arraste a imagem para a área ou clique para escolher (JPEG, PNG ou WebP, até 10 MB). Use Ajustar foco para marcar o ponto que não pode ser cortado. Abaixo do tamanho recomendado o sistema só avisa.",
+            "Se quiser, preencha o bloco da home (título, texto e imagens próprias). O que ficar vazio mantém o padrão da home, e as imagens do cabeçalho nunca entram aqui.",
+            "Na seção Pré-visualização, alterne entre Computador e Celular e solte uma imagem sobre a do previewer para trocá-la. Salve quando estiver bom.",
+            "Para ligar promoções e regras de carrinho, use o campo Campanha no formulário delas (ou a seção Ofertas ligadas da campanha). A oferta precisa caber na janela; ao escolher a campanha, as datas se ajustam a ela.",
+            "Para mudar as datas, use Alterar janela: o sistema mostra o que acontece com as ofertas ligadas (as que passam do novo fim são encurtadas, as que acabavam junto podem ser estendidas, as que ficam fora são desligadas) e só grava depois da sua confirmação. Encerrar antes usa o mesmo caminho, com o fim em agora.",
+            "O site pode levar até 60 segundos para refletir a mudança."
+          ]
         }
       ],
       "assistant": [
@@ -1453,6 +1767,78 @@
             "No menu, abra Vendas.",
             "Use os filtros para escolher a revendedora e o status Pagamento pendente ou Parcelas em atraso.",
             "A coluna de parcelas mostra quantas já foram pagas."
+          ]
+        },
+        {
+          "title": "Ver as clientes cadastradas",
+          "steps": [
+            "No menu, abra Clientes.",
+            "A página é só para consulta: o suporte vê todas as clientes, mas não edita nem registra venda por aqui.",
+            "A coluna Origem diz se a cliente tem conta no site ou foi cadastrada pela revendedora."
+          ]
+        },
+        {
+          "title": "Reservar uma peça com problema",
+          "steps": [
+            "Abra Produtos (ou o detalhe do lote) e encontre a peça em estoque.",
+            "Toque em Registrar problema, escolha o motivo (avaria, escurecimento, tom diferente ou outro, com um detalhe) e a origem (conferência na chegada ou descoberto depois).",
+            "Toque em Reservar peça. A peça fica Reservada e sai do estoque vendável: não entra em romaneio, venda nem no catálogo do site.",
+            "Foi engano? Em Qualidade, na aba Ocorrências, toque em Devolver ao estoque. Não tem custo. Só peça em estoque pode ser reservada."
+          ]
+        },
+        {
+          "title": "Enviar peças ao fornecedor (remessa)",
+          "steps": [
+            "No menu, abra Qualidade, vá na aba Remessas e toque em Nova remessa.",
+            "Escolha o fornecedor e as peças reservadas dele. Uma remessa é de um único fornecedor.",
+            "Salve. A remessa fica Em montagem: ainda dá para incluir ou tirar peças, ou cancelá-la.",
+            "Quando as peças saírem, toque em Marcar como enviada. As peças passam a Com o fornecedor e a contagem de dias começa."
+          ]
+        },
+        {
+          "title": "Conferir o que voltou e fechar a remessa",
+          "steps": [
+            "Abra a remessa enviada (Qualidade, aba Remessas) e confira peça a peça: em cada uma, toque em Conferir e escolha o que o fornecedor fez.",
+            "Rebanhada: a peça volta ao estoque; custo informado, padrão 0.",
+            "Trocada: entra uma peça nova do mesmo modelo e lote, e a original sai sem custo de perda; custo 0.",
+            "Reembolsada: o fornecedor devolveu dinheiro (no máximo o custo da peça); custo da peça menos o valor devolvido. Reembolso total custa 0.",
+            "Sem resolução: o fornecedor ficou com a peça; custo da peça (perda integral).",
+            "Ao tocar em Encerrar remessa, o que não voltou fica pendente: as peças seguem no fornecedor e podem ir em uma nova remessa, sem zerar a contagem. Pendente há mais de 30 dias aparece como Atrasada.",
+            "Em Qualidade, aba Fornecedores, veja por fornecedor as pendências, os desfechos e o custo total."
+          ]
+        },
+        {
+          "title": "Combinar peso, banho e metal com o fornecedor",
+          "steps": [
+            "Abra o detalhe do modelo (menu Modelos) e vá em Combinado por fornecedor. Toque em Adicionar combinado e escolha o fornecedor.",
+            "Informe o peso combinado por peça (em gramas), o banho em milésimos e o metal-base. Todos são opcionais: o que ficar em branco não é conferido.",
+            "A tolerância do peso vem em 5%. Peso exatamente na tolerância é aceito e peso maior que o combinado nunca reprova.",
+            "Mudar o combinado depois não altera lotes que já foram conferidos: cada lote guarda uma cópia do que valia na primeira conferência."
+          ]
+        },
+        {
+          "title": "Conferir a chegada do lote (peso e laudo)",
+          "steps": [
+            "Abra o detalhe do lote (menu Lotes). Cada modelo do lote é um item, com o selo Dentro do combinado, Fora do combinado ou Sem conferência.",
+            "Toque em Conferir no item e informe o peso médio pesado, os milésimos e o metal-base do laudo. Se quiser, anote a referência do laudo.",
+            "Para pesar uma peça sozinha, use Pesar peça: o peso dela entra na média do item. Para voltar ao padrão do item, apague o peso da peça.",
+            "Item sem nada registrado nunca aparece como Dentro do combinado: fica Sem conferência. Peças nascidas de troca não entram na média."
+          ]
+        },
+        {
+          "title": "Abrir ocorrência de peça fora do combinado",
+          "steps": [
+            "No item fora do combinado, toque em Abrir ocorrências (Fora do combinado) e, se quiser, escreva uma observação.",
+            "O sistema reserva cada peça em estoque do item, como no registro de problema comum. Peça já vendida, em romaneio, reservada ou de lote sem fornecedor é ignorada e listada com o motivo.",
+            "Depois siga o fluxo normal de Qualidade: remessa ao fornecedor e desfecho de cada peça."
+          ]
+        },
+        {
+          "title": "Comparar fornecedores",
+          "steps": [
+            "No detalhe do modelo, a comparação mostra lado a lado o combinado de cada fornecedor e o que de fato veio nos lotes conferidos.",
+            "Em Qualidade, aba Fornecedores, veja por fornecedor quantos itens foram conferidos, quantos ficaram fora do combinado e o desvio médio de peso.",
+            "Essas telas são só para a administração e o suporte: revendedoras não veem combinado, laudo nem conferência."
           ]
         }
       ],
@@ -1518,6 +1904,37 @@
             "Logo depois de criar a venda, a tela de confirmação tem o botão Baixar comprovante (PDF).",
             "Depois, em Vendas, abra o menu da venda e toque em Baixar comprovante.",
             "Envie o PDF para a cliente."
+          ]
+        },
+        {
+          "title": "Receber contatos de clientes do site",
+          "steps": [
+            "No menu, abra Configurações e a seção Contatos do site.",
+            "Ligue a chave para receber contatos. Quando uma cliente do site fechar um pedido com peça que você tem no estoque e morar perto de você, ela fala com você pelo WhatsApp.",
+            "Para isso o sistema usa uma localização aproximada tirada do CEP do seu perfil. Se aparecer Sem localização cadastrada, confira o CEP no seu perfil ou peça à administração.",
+            "Seu endereço nunca é mostrado para a cliente nem para o site."
+          ]
+        },
+        {
+          "title": "Atender um pedido do site",
+          "steps": [
+            "No menu, abra Meus pedidos e toque no pedido. O código é o mesmo que a cliente mandou no WhatsApp: a mensagem leva só o código, nunca valores.",
+            "Em Itens, confira cada peça e marque Tenho ou Não tenho. Quando falta uma peça, Quem tem perto mostra quem tem aquele modelo, e dá para combinar um romaneio curto ou uma transferência.",
+            "Em cada pedido, toque em WhatsApp ou Ligar para falar com a cliente.",
+            "Marque o andamento: Contatado e, para vender, Confirmar pedido (veja Confirmar um pedido). Pedido Novo sem andamento por 14 dias passa a Expirado.",
+            "Ao contatar ou vender, a cliente entra na sua carteira e aparece em Clientes."
+          ]
+        },
+        {
+          "title": "Confirmar um pedido",
+          "steps": [
+            "Abra o pedido e toque em Confirmar pedido.",
+            "Escolha as peças do seu estoque para cada item. Se alguma não vai, toque em Retirar: a venda sai parcial e o pedido mostra Retiradas.",
+            "O preço é recalculado com o preço de hoje. Se mudou desde o pedido, o aviso O preço mudou desde o pedido mostra os dois valores. Só a administração pode manter o preço do pedido.",
+            "Informe forma de pagamento, parcelas e data e toque em Confirmar e criar venda. O pedido vira Confirmado e a venda nasce Aguardando confirmação.",
+            "Pedido com promoção: o preço promocional vale na confirmação, mesmo se a data acabou. Se o limite esgotou antes, o item volta ao preço atual e só a administração pode manter o preço do pedido.",
+            "Se o pedido tinha cupom ou regra de carrinho, a confirmação recalcula o desconto só com as peças que saem e mostra Regras com desconto. Regra que deixou de valer aparece com o motivo, e o total do rodapé já vem sem ela. Só a administração pode manter o preço e os descontos do pedido.",
+            "A comissão de quem cede uma peça para outra revendedora ainda não é calculada: fica em aberto."
           ]
         }
       ]
@@ -1639,6 +2056,140 @@
               "meaning": "A transferência foi cancelada. Nada muda no estoque."
             }
           ]
+        },
+        {
+          "id": "order",
+          "title": "Pedido de cliente do site",
+          "items": [
+            {
+              "name": "Novo",
+              "meaning": "O pedido chegou e ninguém marcou andamento ainda."
+            },
+            {
+              "name": "Contatado",
+              "meaning": "A revendedora (ou a administração) já falou com a cliente."
+            },
+            {
+              "name": "Confirmado",
+              "meaning": "O pedido foi confirmado e a venda foi criada (parcial, se alguma peça foi retirada)."
+            },
+            {
+              "name": "Perdido",
+              "meaning": "A cliente desistiu ou não houve venda."
+            },
+            {
+              "name": "Expirado",
+              "meaning": "O pedido ficou Novo, sem andamento, por mais de 14 dias e o sistema o marcou sozinho (rotina diária). É um status final: não dá para mudar. Pedidos com mais de 24 meses são apagados."
+            }
+          ]
+        },
+        {
+          "id": "quality",
+          "title": "Qualidade (peça com problema e remessa)",
+          "items": [
+            {
+              "name": "Reservada",
+              "meaning": "A peça teve um problema registrado e saiu do estoque vendável. Não entra em romaneio, venda nem no site."
+            },
+            {
+              "name": "Com o fornecedor",
+              "meaning": "A peça foi enviada numa remessa e espera o desfecho. Os dias contam do primeiro envio; mais de 30 dias é Atrasada."
+            },
+            {
+              "name": "Perdida",
+              "meaning": "A peça não volta ao estoque (reembolso, perda ou a original de uma troca). Continua cadastrada para o histórico."
+            },
+            {
+              "name": "Rebanhada",
+              "meaning": "A peça voltou ao estoque. Custo com o fornecedor: o custo do rebanho informado (padrão 0)."
+            },
+            {
+              "name": "Trocada",
+              "meaning": "O fornecedor mandou outra peça no lugar. Custo 0: a original fica Perdida, sem custo de perda."
+            },
+            {
+              "name": "Reembolsada",
+              "meaning": "O fornecedor devolveu parte ou todo o valor. Custo: custo da peça menos o valor devolvido (reembolso total custa 0)."
+            },
+            {
+              "name": "Sem resolução",
+              "meaning": "O fornecedor ficou com a peça e não devolveu nada. Custo: o custo da peça inteiro."
+            }
+          ]
+        },
+        {
+          "id": "specs",
+          "title": "Combinado e conferência (peso, banho e metal)",
+          "items": [
+            {
+              "name": "Combinado",
+              "meaning": "O que o fornecedor se comprometeu a entregar para um modelo: peso por peça, banho em milésimos e metal-base. Cada fornecedor pode ter o seu."
+            },
+            {
+              "name": "Laudo",
+              "meaning": "O que foi pesado ou declarado na chegada do lote (peso médio, milésimos, metal-base e a referência do laudo)."
+            },
+            {
+              "name": "Tolerância",
+              "meaning": "Quanto o peso pode ficar abaixo do combinado sem reprovar (padrão 5%). Exatamente na tolerância ainda é aceito; peso maior nunca reprova."
+            },
+            {
+              "name": "Dentro do combinado",
+              "meaning": "Há dado registrado e nenhum critério ficou abaixo do combinado. Critério sem dado não reprova nem aprova."
+            },
+            {
+              "name": "Fora do combinado",
+              "meaning": "Pelo menos um critério reprovou: peso abaixo da tolerância, milésimos menores ou metal diferente. Dá para abrir ocorrência para as peças do item."
+            },
+            {
+              "name": "Sem conferência",
+              "meaning": "Nada foi registrado para comparar com o combinado. Nunca é tratado como dentro do combinado."
+            }
+          ]
+        },
+        {
+          "id": "promotion",
+          "title": "Promoção",
+          "items": [
+            {
+              "name": "Agendada",
+              "meaning": "A promoção ainda não começou. Ela só aparece no site depois do início."
+            },
+            {
+              "name": "Ativa",
+              "meaning": "A promoção está valendo: o site mostra o preço de/por e os pedidos novos nascem com o preço promocional."
+            },
+            {
+              "name": "Encerrada",
+              "meaning": "O fim passou ou a administração encerrou à mão. Pedidos já feitos com ela ainda podem ser confirmados pelo preço promocional (a promoção é estendida para eles)."
+            },
+            {
+              "name": "Esgotada",
+              "meaning": "Todas as unidades com limite foram gastas por pedidos confirmados. A peça volta ao preço normal."
+            }
+          ]
+        },
+        {
+          "id": "cartRule",
+          "title": "Regra de carrinho",
+          "items": [
+            {
+              "name": "Agendada",
+              "meaning": "A regra ainda não começou. Ela só vale no carrinho depois do início."
+            },
+            {
+              "name": "Ativa",
+              "meaning": "A regra está valendo: automática, entra sozinha no carrinho; com código, entra quando a cliente digita o cupom."
+            },
+            {
+              "name": "Encerrada",
+              "meaning": "O fim passou ou a administração encerrou à mão. Ela deixa de valer para carrinhos novos, mas pedidos já feitos com ela continuam com o desconto na confirmação (perdem só se a condição, o limite de usos ou o limite por cliente deixar de valer)."
+            },
+            {
+              "name": "Esgotada",
+              "meaning": "O limite de usos (total) foi todo gasto por pedidos confirmados. A regra deixa de valer; o cupom avisa a cliente."
+            }
+          ]
         }
       ]
     },
@@ -1664,6 +2215,54 @@
         {
           "q": "Uma revendedora diz que se cadastrou e não consegue entrar",
           "a": "O cadastro precisa ser aprovado. Abra Usuárias, aba Aprovações, e aprove como Revendedora."
+        },
+        {
+          "q": "Publiquei a peça, mas ela não aparece no site",
+          "a": "Abra Catálogo, aba Fora do site, e veja o motivo (por exemplo, sem peça em estoque ou categoria inativa). Se está tudo certo, espere até 1 minuto: o site atualiza sozinho nesse intervalo."
+        },
+        {
+          "q": "Uma peça sumiu do site depois de uma venda",
+          "a": "Quando a última peça disponível do modelo é vendida, o site deixa de mostrá-lo. Ela volta sozinha quando entrar um novo lote ou uma devolução."
+        },
+        {
+          "q": "Tenho um destaque que não aparece na página inicial",
+          "a": "A página inicial mostra no máximo 4 destaques. Na aba Destaques do Catálogo, os que sobram ficam numa lista à parte: tire outro destaque ou mude a ordem."
+        },
+        {
+          "q": "Para quem vai o pedido de uma cliente do site?",
+          "a": "Para a revendedora mais próxima que ativou o recebimento, tem a peça no estoque e mora dentro do raio de atendimento. Se não houver nenhuma, o pedido vai para a administração, no WhatsApp das Configurações do site. Veja cada caso em Pedidos."
+        },
+        {
+          "q": "Reservei uma peça e ela sumiu do estoque",
+          "a": "É o esperado: peça Reservada fica fora do estoque vendável (romaneio, venda e site) até o desfecho. Ela volta se você cancelar a ocorrência em Qualidade ou se o fornecedor fizer o rebanho. Peça trocada, reembolsada ou sem resolução fica como Perdida."
+        },
+        {
+          "q": "Por que o valor do pedido mudou?",
+          "a": "O pedido guarda o preço do momento em que a cliente fechou o carrinho. Ao confirmar, o sistema recalcula com o preço atual do modelo e mostra a diferença. A venda usa o preço atual; só a administração pode manter o preço do pedido, e precisa dizer o motivo."
+        },
+        {
+          "q": "O que vai na mensagem do WhatsApp da cliente?",
+          "a": "Só o código do pedido e o nome das peças. Valores nunca vão na mensagem: o preço fica gravado no pedido, no servidor, e a cliente não consegue mudá-lo."
+        },
+        {
+          "q": "O que acontece com a promoção quando o pedido é confirmado?",
+          "a": "É na confirmação que a promoção é gasta: cada unidade vendida conta no limite. Se a data acabou depois do pedido, a promoção é estendida para ele. Se o limite esgotou antes, a peça volta ao preço normal (preço base) e o diff da confirmação mostra a mudança; só a administração pode manter o preço do pedido, e nesse caso a unidade sai acima do limite e não é contada. Na confirmação parcial só contam as peças que saem na venda."
+        },
+        {
+          "q": "Quantas peças restam na promoção? Por que o número do site demora a mudar?",
+          "a": "Restam = limite menos consumidas menos reservadas. Reservadas são as peças dos pedidos Novos ou Contatados com a promoção; a reserva não expira sozinha, só sai quando o pedido é confirmado, perdido ou expirado. O número mostrado no site pode demorar cerca de 6 minutos para refletir mudanças (cache). Os pedidos que passam do que resta saem em duas linhas: a parte promocional e o excedente pelo preço normal."
+        },
+        {
+          "q": "O que acontece com o cupom e as regras quando o pedido é confirmado?",
+          "a": "A confirmação recalcula as regras com o que realmente sai: peças retiradas ou sem estoque reduzem o desconto, e regra que não vale mais (condição, limite de usos, limite por cliente ou regra apagada) é perdida e aparece no aviso. Regra vencida ou encerrada à mão continua valendo para o pedido já feito, e a exclusividade e a primeira compra valem como eram na hora do pedido. O desconto de cada regra é dividido entre as linhas do pedido e, dentro da linha, entre as peças; o total mostrado já é o da venda. Os usos são gastos logo depois de o pedido virar Confirmado e antes de a venda ser criada, e voltam se a confirmação falhar; toda regra aplicada grava o uso, mesmo sem limite (nesse caso só para contagem). Devolução ou cancelamento da venda não devolvem o uso. Com Manter o preço do pedido (só administração), valem os descontos do pedido na proporção das peças mantidas."
+        },
+        {
+          "q": "O que é primeira compra e por que o cupom da cliente não entrou?",
+          "a": "Primeira compra é a cliente sem nenhuma venda com status diferente de Pendente e Cancelada e sem pedido já Confirmado. A regra de primeira compra só é consumida uma vez por cliente: dois pedidos abertos cotam como primeira compra, mas só o primeiro a ser confirmado leva o desconto. Cliente sem login não é reconhecida como primeira compra e vê o aviso no carrinho. Outros motivos comuns: cupom esgotado (limite total ou da própria cliente), fora da janela, escopo que não cobre as peças ou pedido abaixo do mínimo. Os usos reservados são os dos pedidos abertos e não expiram sozinhos."
+        },
+        {
+          "q": "Criei a campanha mas o site não mudou",
+          "a": "Confira se a janela já começou e se a campanha não está arquivada. O site renova a campanha ativa a cada 60 segundos, então pode levar até 1 minuto. Só uma campanha fica ativa por vez; se a janela cruzar a de outra, o sistema recusa ao salvar e diz o nome da outra."
         }
       ],
       "assistant": [
@@ -1678,6 +2277,10 @@
         {
           "q": "A revendedora diz que a peça não aparece no estoque dela",
           "a": "Confira em Romaneios se o envio está como Entregue. Enquanto estiver Pendente ou Aprovado, a peça ainda não entrou no estoque dela."
+        },
+        {
+          "q": "Reservei uma peça e ela sumiu do estoque",
+          "a": "É o esperado: peça Reservada fica fora do estoque vendável (romaneio, venda e site) até o desfecho. Ela volta se você cancelar a ocorrência em Qualidade ou se o fornecedor fizer o rebanho. Peça trocada, reembolsada ou sem resolução fica como Perdida."
         }
       ],
       "reseller": [
@@ -1700,13 +2303,567 @@
         {
           "q": "Esqueci minha senha",
           "a": "Na tela de login, toque em Esqueceu sua senha e informe seu e-mail. A administradora aprova e envia um link para você criar uma nova senha."
+        },
+        {
+          "q": "Ativei o recebimento, mas nenhum contato chegou",
+          "a": "Você só recebe quando a cliente pede uma peça que está no seu estoque e mora dentro do raio de atendimento. Confira se o CEP do seu perfil está certo e se você tem a peça em estoque (peças já vendidas não contam)."
+        },
+        {
+          "q": "Por que o valor do pedido mudou?",
+          "a": "O pedido guarda o preço do momento em que a cliente fechou o carrinho. Ao confirmar, o sistema recalcula com o preço atual do modelo e mostra a diferença. A venda usa o preço atual; só a administração pode manter o preço do pedido, e precisa dizer o motivo."
+        },
+        {
+          "q": "O que vai na mensagem do WhatsApp da cliente?",
+          "a": "Só o código do pedido e o nome das peças. Valores nunca vão na mensagem: o preço fica gravado no pedido, no servidor, e a cliente não consegue mudá-lo."
+        },
+        {
+          "q": "Por que o pedido veio com preço promocional?",
+          "a": "A cliente fechou o carrinho durante uma promoção da administração e o servidor gravou o preço promocional no pedido. Você vê esse preço nos itens do pedido e na confirmação. Se a promoção esgotou antes de você confirmar, o preço volta ao normal e o aviso mostra a diferença."
+        },
+        {
+          "q": "Por que o pedido veio com desconto de cupom ou de regra?",
+          "a": "A cliente fechou o carrinho com um cupom ou uma regra automática da administração, e o servidor gravou o desconto no pedido. Na confirmação o desconto é recalculado só com as peças que saem; se a regra deixou de valer, o aviso mostra o motivo."
+        }
+      ]
+    },
+    "siteCatalog": {
+      "title": "Catálogo do site",
+      "intro": "A página Catálogo (no menu) mostra o site exatamente como a cliente vai ver, antes de qualquer cliente. Nela você cuida do que aparece, da ordem e dos destaques.",
+      "sections": [
+        {
+          "title": "Modelos ou Catálogo: qual a diferença?",
+          "body": [
+            "Modelos é o cadastro da peça: nome, descrição, preço, categoria e se está ativa. Catálogo é o que o site mostra: se a peça está publicada, se é destaque, a ordem e as fotos.",
+            "O nome, a descrição e o preço que a cliente vê vêm do cadastro em Modelos. Para mudar o preço, edite o modelo em Modelos."
+          ]
+        },
+        {
+          "title": "Como publicar uma peça",
+          "body": [
+            "1. Abra o Catálogo, toque em Editar na peça (ou use o botão Resolver na aba Fora do site).",
+            "2. Adicione ao menos uma foto à galeria. A primeira foto é a principal.",
+            "3. Marque Publicado no catálogo. Em Quando publicar, deixe Agora para entrar no site ao salvar, ou escolha Agendar para marcar o dia e a hora.",
+            "4. Salve. Sem foto o sistema não deixa publicar.",
+            "O site pode levar até 1 minuto para mostrar a mudança."
+          ]
+        },
+        {
+          "title": "Como agendar a publicação",
+          "body": [
+            "Agendar serve para preparar uma peça agora e deixar que ela entre no site sozinha, no dia e na hora que você marcar. Não precisa estar lá para publicar.",
+            "Até a data chegar, a peça fica na aba Fora do site com o motivo Agendado para (data). Na tabela do Catálogo ela aparece com a etiqueta Agendado.",
+            "A data precisa estar no futuro e a peça precisa ter foto. Para mudar a data, abra Editar e escolha outro dia ou hora. Para publicar antes, toque em Publicar agora na aba Fora do site ou escolha Agora no editor (em peça já publicada, a opção se chama Já publicado). Para cancelar o agendamento, desmarque Publicado.",
+            "Mesmo na data marcada, a peça só aparece se ainda tiver peça disponível, foto e categoria ativa."
+          ]
+        },
+        {
+          "title": "O que faz uma peça aparecer no site",
+          "body": [
+            "Ela precisa estar publicada, com o modelo ativo (não arquivado) e a categoria ativa.",
+            "Precisa ter ao menos uma foto.",
+            "Precisa ter ao menos uma peça em estoque ou com uma revendedora. Peça já vendida não conta."
+          ]
+        },
+        {
+          "title": "O que faz uma peça sumir do site",
+          "body": [
+            "A aba Fora do site lista cada peça que a cliente não vê e diz o motivo: Não publicado, Agendado (a data de publicação ainda não chegou; a peça entra sozinha nessa data), Sem foto, Sem peça disponível (a última peça foi vendida), Categoria inativa ou Modelo arquivado.",
+            "Cada linha tem botões para resolver: Resolver no catálogo abre a edição; Publicar agora e Agendar aparecem quando só falta publicar. Agendar abre uma janela para escolher o dia e a hora, e vira Reagendar numa peça que já está agendada."
+          ]
+        },
+        {
+          "title": "Como a ordem funciona",
+          "body": [
+            "Os destaques vêm sempre primeiro. Dentro de cada grupo (destaques e demais peças) vale a ordem que você definiu. Se duas peças estiverem empatadas, a publicada mais recentemente vem antes.",
+            "Para mudar a ordem, arraste a peça ou use os botões Antes e Depois (os botões funcionam também pelo teclado). A mudança é salva na hora e o preview já mostra o resultado."
+          ]
+        },
+        {
+          "title": "Destaques da página inicial",
+          "body": [
+            "A faixa de destaques da página inicial mostra no máximo 4 peças. Se houver mais destaques, os que sobram aparecem só no catálogo, e a aba Destaques avisa quantos ficaram de fora.",
+            "Use a estrela para pôr ou tirar uma peça dos destaques. Só entram na faixa as peças que também aparecem no site."
+          ]
+        },
+        {
+          "title": "Celular e computador",
+          "body": [
+            "No topo da aba escolha Celular ou Computador para ver o site na largura de cada aparelho (no celular a grade tem 2 colunas, no computador 4).",
+            "Desligue Controles de edição para ver a página limpa, como a cliente. O preview é uma boa aproximação do site: pode haver pequenas diferenças de fonte e espaçamento."
+          ]
+        },
+        {
+          "title": "Onde ficam as fotos",
+          "body": [
+            "As fotos são enviadas na edição do catálogo (galeria, até 10 por peça) e ficam guardadas na nuvem (AWS), não no seu computador nem no celular. Aceita JPG, PNG e WebP de até 10 MB.",
+            "Para trocar a foto principal, mude a ordem na galeria: a primeira é a que aparece nos cartões."
+          ]
+        },
+        {
+          "title": "Fotos em 3:4 e ponto de foco",
+          "body": [
+            "O site mostra toda foto em 3:4 (retrato), no cartão, na página da peça e no carrinho. A foto nunca é esticada: quando ela tem outra proporção, as bordas são cortadas.",
+            "Para escolher o que fica no recorte, toque em Ajustar foco na foto da galeria e clique no ponto que não pode ser cortado (o rosto da joia, o pingente). O quadro ao lado mostra o recorte 3:4. Fotos sem ajuste ficam centralizadas."
+          ]
+        },
+        {
+          "title": "Favoritos e o indicador",
+          "body": [
+            "Cada peça tem um coração no site. Quem não entrou na conta guarda a lista no próprio aparelho; quem entra leva a lista para o perfil (até 100 peças) e a vê em Favoritos, no cabeçalho.",
+            "No sistema você vê só números, nunca quem favoritou: a coluna Favoritos em Modelos, o indicador no Catálogo e no diálogo de Categorias mostram o total, quantos vêm de clientes logadas e quantos de aparelhos anônimos. Use para saber que peças atraem interesse.",
+            "Se uma peça favoritada sai do catálogo, a cliente a vê como fora do catálogo e pode removê-la da lista."
+          ]
+        },
+        {
+          "title": "Carrinho e pedido",
+          "body": [
+            "A cliente monta o carrinho no próprio navegador, com peças e quantidades. Nada é enviado ao servidor até ela fechar o carrinho.",
+            "Ao fechar, o site pede o login, cria o pedido com um código curto e grava o preço de cada peça no servidor. A cliente não envia valores e não consegue alterá-los.",
+            "O WhatsApp abre com uma mensagem pronta que leva só o ID (código) do pedido, sem valores.",
+            "O mesmo carrinho da mesma cliente em 10 minutos devolve o pedido que já existe. Um carrinho diferente, antes de ela abrir o WhatsApp, expira o pedido Novo anterior e vale o novo.",
+            "A revendedora, ou a administração, abre o pedido no sistema, confere o que tem (Tenho ou Não tenho) e confirma: a confirmação cria a venda."
+          ]
+        },
+        {
+          "title": "Promoções na vitrine",
+          "body": [
+            "Uma promoção ativa aparece no card, na página da peça e no carrinho com o preço de/por, o selo e o prazo. Com limite, o site mostra quantas peças restam.",
+            "Quem está logada e informou a localização também vê quantas peças há na região (só a contagem, sem identificar ninguém).",
+            "O preço promocional é calculado no servidor e gravado no pedido; a promoção só é gasta quando a revendedora ou a administração confirma o pedido.",
+            "Descontos do carrinho (aba Regras e cupons, na administração) aparecem no carrinho da cliente: cupom digitado, desconto por quantidade ou valor, compre X leve Y e combo. A cotação do carrinho é calculada no servidor e a cliente não envia valor algum.",
+            "O cupom é um código que a cliente digita no carrinho. Cupom inválido (inclusive um exclusivo de outra cliente), encerrado, esgotado ou ainda não iniciado mostra um aviso e sai do navegador; cupom sem efeito nos itens do carrinho mostra o aviso e fica guardado; um cupom por pedido.",
+            "O uso da regra é gasto quando a revendedora ou a administração confirma o pedido (antes de a venda ser criada, e volta se a confirmação falhar). Devolução e cancelamento depois disso não devolvem o uso do cupom."
+          ]
         }
       ]
     }
   },
+  "SiteSettings": {
+    "title": "Configurações do site",
+    "description": "Dados públicos do site institucional: contato e redes.",
+    "adminOnly": "Só a administradora pode editar as configurações do site.",
+    "loadError": "Não foi possível carregar as configurações do site.",
+    "save": "Salvar alterações",
+    "saving": "Salvando...",
+    "saved": "Configurações do site salvas!",
+    "saveError": "Erro ao salvar as configurações: {message}",
+    "unexpectedError": "erro inesperado",
+    "fields": {
+      "adminWhatsapp": "WhatsApp da administradora",
+      "adminWhatsappHint": "DDI 55 + DDD + número, só dígitos. Ex.: 5511987654321.",
+      "adminWhatsappPlaceholder": "5511987654321",
+      "instagramUrl": "Instagram",
+      "instagramUrlHint": "Endereço completo do perfil, começando com https://instagram.com/.",
+      "businessName": "Nome comercial",
+      "businessNameHint": "Use entre 2 e 80 caracteres.",
+      "radiusKm": "Raio de atendimento (km)",
+      "radiusKmHint": "Só revendedoras a até essa distância da cliente recebem o pedido. De 1 a 500.",
+      "tieBandKm": "Faixa de empate (km)",
+      "tieBandKmHint": "Revendedoras com diferença de distância dentro desta faixa dividem os pedidos em rodízio. De 0 a 50; 0 desliga o rodízio."
+    },
+    "errors": {
+      "adminWhatsapp": "WhatsApp inválido. Use só dígitos: 55 + DDD + número (12 a 13 dígitos).",
+      "instagramUrl": "Use um endereço https do instagram.com.",
+      "businessName": "O nome deve ter entre 2 e 80 caracteres.",
+      "radiusKm": "O raio deve ser um número inteiro de 1 a 500.",
+      "tieBandKm": "A faixa deve ser um número inteiro de 0 a 50."
+    },
+    "ordersTitle": "Pedidos",
+    "placeholderWarning": "Este número é provisório: os pedidos sem revendedora cairão nele. Informe o WhatsApp real da administração."
+  },
+  "Specs": {
+    "sectionBatch": "Conferência da chegada",
+    "sectionModel": "Combinado por fornecedor",
+    "sectionComparison": "Comparar fornecedores",
+    "status": {
+      "WITHIN": "Dentro do combinado",
+      "OUT": "Fora do combinado",
+      "NOT_CONFERRED": "Sem conferência"
+    },
+    "criteria": {
+      "weight": "Peso",
+      "plating": "Banho",
+      "metal": "Metal"
+    },
+    "criterionState": {
+      "OK": "ok",
+      "OUT": "fora",
+      "NO_DATA": "sem dado"
+    },
+    "criterionLine": "{criterion}: {state}",
+    "metals": {
+      "BRASS": "Latão",
+      "ZAMAC": "Zamac",
+      "COPPER": "Cobre",
+      "STEEL": "Aço",
+      "OTHER": "Outro"
+    },
+    "noMetal": "Não informado",
+    "noData": "sem dado",
+    "pieces": "{count, plural, one {# peça} other {# peças}}",
+    "noCountablePieces": "Sem peças contáveis (só peças de troca ou já retiradas do lote)",
+    "agreed": "Combinado",
+    "agreedLine": "{weight} · {plating} · {metal} · tolerância {tolerance}%",
+    "platingValue": "{value} milésimos",
+    "measuredWeight": "Peso médio pesado",
+    "declaredPlating": "Milésimos do laudo",
+    "declaredMetal": "Metal do laudo",
+    "report": "Laudo",
+    "deviation": "Desvio de peso",
+    "effectiveWeight": "Peso efetivo médio (com peças pesadas)",
+    "heavy": {
+      "title": "Confirma {weight} g por peça?",
+      "description": "Esse valor passa de {limit} g por peça. Confira se não é o peso de vários itens ou um erro de vírgula.",
+      "confirm": "Confirmar",
+      "back": "Corrigir"
+    },
+    "criteriaLabel": "Por critério",
+    "register": "Registrar conferência",
+    "edit": "Editar conferência",
+    "weighPiece": "Pesar peça",
+    "ownWeights": "Peças com peso próprio",
+    "removeOwnWeight": "Remover",
+    "removeOwnWeightAria": "Remover peso de {serial}",
+    "removeConfirmTitle": "Remover o peso próprio de {serial}?",
+    "removeConfirmDescription": "A peça volta a valer o peso médio do item na conferência.",
+    "removeConfirm": "Remover peso",
+    "removeConfirmBack": "Voltar",
+    "neverFails": {
+      "notice": "O combinado atual (0 g ou tolerância de 100%) faz o peso nunca reprovar. Se não for intencional, corrija os valores.",
+      "title": "Com 0 g ou 100% o peso nunca reprova",
+      "description": "Com combinado de 0 g ou tolerância de 100%, qualquer peso passa na conferência. Grave assim só se for isso mesmo que você quer.",
+      "confirm": "Gravar assim mesmo",
+      "back": "Corrigir"
+    },
+    "openOutOfSpec": "Abrir ocorrência fora do combinado",
+    "batchEmpty": "Este lote não tem itens para conferir.",
+    "loading": "Carregando…",
+    "batchHint": "Peso médio, milésimos e metal do que chegou, conferidos com o combinado do lote.",
+    "itemDialog": {
+      "title": "Conferência: {model}",
+      "description": "{supplier}. Peso, milésimos e metal do que chegou, conferidos com o combinado deste lote.",
+      "agreedSection": "Combinado neste lote",
+      "cameSection": "O que veio",
+      "agreedWeight": "Peso combinado (g)",
+      "agreedPlating": "Milésimos combinados",
+      "agreedMetal": "Metal combinado",
+      "tolerance": "Tolerância de peso (%)",
+      "measuredWeight": "Peso médio pesado (g)",
+      "declaredPlating": "Milésimos do laudo",
+      "declaredMetal": "Metal do laudo",
+      "reportRef": "Referência do laudo",
+      "reportRefPlaceholder": "Número ou nome do laudo",
+      "weightHint": "Use vírgula para decimais (2,357). Um ponto sozinho também é decimal: 1.250 vale 1,25 g, não mil duzentos e cinquenta.",
+      "weightPlaceholder": "ex.: 2,357",
+      "platingPlaceholder": "ex.: 3,5",
+      "save": "Salvar conferência",
+      "cancel": "Cancelar",
+      "confirmTitle": "Alterar o combinado deste lote?",
+      "confirmDescription": "Este item já foi conferido. O combinado do lote é uma cópia: mudar aqui não altera o cadastro do modelo, e o resultado da conferência passa a usar o novo valor.",
+      "confirm": "Alterar combinado",
+      "back": "Voltar"
+    },
+    "pieceDialog": {
+      "weightHint": "Use vírgula para decimais (2,357). Um ponto sozinho também é decimal: 1.250 vale 1,25 g, não mil duzentos e cinquenta.",
+      "title": "Peso por peça",
+      "description": "{model}. O peso da peça prevalece sobre o peso médio do item na conferência.",
+      "piece": "Peça",
+      "piecePlaceholder": "Escolha a peça",
+      "weight": "Peso da peça (g)",
+      "save": "Salvar peso",
+      "remove": "Remover peso próprio",
+      "cancel": "Cancelar",
+      "pieceRequired": "Escolha a peça.",
+      "current": "Peso atual: {weight}",
+      "currentNone": "Sem peso próprio: vale o peso médio do item."
+    },
+    "oosDialog": {
+      "title": "Abrir ocorrência fora do combinado",
+      "description": "{model}: só as peças em estoque viram ocorrência; as demais são listadas como ignoradas (vendidas, reservadas, em romaneio ou já com ocorrência).",
+      "note": "Observação",
+      "notePlaceholder": "Opcional: fica em cada ocorrência",
+      "submit": "Abrir ocorrências",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "resultTitle": "Ocorrências abertas",
+      "resultDescription": "Veja abaixo o que aconteceu com as peças do item.",
+      "opened": "{count, plural, one {# peça aberta} other {# peças abertas}}",
+      "failed": "{count, plural, one {# peça falhou} other {# peças falharam}}",
+      "skipped": "{count, plural, one {# peça ignorada} other {# peças ignoradas}}"
+    },
+    "skipReasons": {
+      "NOT_IN_STOCK": "não está em estoque",
+      "IN_PENDING_SHIPMENT": "está em romaneio pendente",
+      "IN_PENDING_SALE": "está em venda pendente",
+      "ALREADY_OPEN": "já tem ocorrência aberta",
+      "NO_SUPPLIER": "o lote não tem fornecedor",
+      "UNKNOWN": "não pôde ser aberta"
+    },
+    "model": {
+      "empty": "Nenhum combinado cadastrado para este modelo.",
+      "add": "Adicionar combinado",
+      "edit": "Editar combinado de {supplier}",
+      "remove": "Remover combinado de {supplier}",
+      "hint": "Peso por peça, milésimos de banho e metal-base combinados com cada fornecedor.",
+      "dialogTitle": "Combinado com o fornecedor",
+      "dialogDescription": "{model}. Peso por peça, milésimos de banho e metal-base combinados com o fornecedor.",
+      "supplier": "Fornecedor",
+      "supplierPlaceholder": "Escolha o fornecedor",
+      "supplierRequired": "Escolha o fornecedor.",
+      "suppliersError": "Não foi possível carregar os fornecedores.",
+      "noSupplierLeft": "Todos os fornecedores já têm combinado.",
+      "weight": "Peso combinado (g)",
+      "plating": "Milésimos combinados",
+      "metal": "Metal combinado",
+      "tolerance": "Tolerância de peso (%)",
+      "weightHint": "Use vírgula para decimais (2,357). Um ponto sozinho também é decimal: 1.250 vale 1,25 g, não mil duzentos e cinquenta.",
+      "toleranceHint": "Vazio mantém a tolerância atual (padrão 5%).",
+      "save": "Salvar combinado",
+      "cancel": "Cancelar",
+      "removeTitle": "Remover o combinado?",
+      "removeDescription": "O combinado de {model} com {supplier} deixa de existir. Lotes já conferidos mantêm a cópia que guardaram.",
+      "removeConfirm": "Remover",
+      "back": "Voltar"
+    },
+    "comparison": {
+      "empty": "Nenhum fornecedor com combinado ou lote deste modelo.",
+      "hint": "Só entram itens conferidos; o peso é a média ponderada pelas peças.",
+      "agreedWeight": "Peso combinado",
+      "agreedPlating": "Milésimos combinados",
+      "agreedMetal": "Metal combinado",
+      "avgMeasured": "Peso médio pesado",
+      "deviation": "Desvio de peso",
+      "absDeviation": "Desvio absoluto de peso",
+      "conferred": "Itens conferidos",
+      "outOfSpec": "Itens fora do combinado",
+      "occurrences": "Ocorrências fora do combinado"
+    },
+    "errors": {
+      "invalid": "Número inválido.",
+      "negative": "Não use valor negativo.",
+      "decimals": "Use no máximo {places, plural, one {# casa decimal} other {# casas decimais}}.",
+      "range": "Use um valor entre 0 e {max, number}.",
+      "required": "Informe o peso.",
+      "positive": "O peso da peça deve ser maior que 0 g. Para voltar ao peso médio do item, use Remover peso próprio."
+    }
+  },
+  "QualityPage": {
+    "title": "Qualidade",
+    "description": "Problemas nas peças, remessas ao fornecedor e custo por fornecedor",
+    "keywords": "Qualidade rebanho fornecedor avaria escurecimento tom troca reembolso perda remessa ocorrência",
+    "noAccessTitle": "Sem acesso a esta área",
+    "noAccessDescription": "Você não tem acesso à tela de Qualidade. Fale com a administração.",
+    "tabs": {
+      "occurrences": "Ocorrências",
+      "dispatches": "Remessas",
+      "suppliers": "Fornecedores"
+    },
+    "newDispatch": "Nova remessa",
+    "loadError": "Não foi possível carregar os dados de qualidade.",
+    "retry": "Tentar de novo",
+    "occurrencesHint": "Peças com problema. A peça reservada sai do estoque vendável até o desfecho.",
+    "dispatchesHint": "Remessas enviadas aos fornecedores, conferidas peça a peça.",
+    "suppliersHint": "Pendências, desfechos e custo por fornecedor."
+  },
+  "QualityOccurrences": {
+    "serial": "Peça",
+    "model": "Modelo",
+    "supplier": "Fornecedor",
+    "reason": "Motivo",
+    "origin": "Origem",
+    "status": "Situação",
+    "outcome": "Desfecho",
+    "daysColumn": "Tempo com o fornecedor",
+    "days": "{count, plural, one {# dia} other {# dias}}",
+    "cost": "Custo",
+    "opened": "Aberta em",
+    "actions": "Ações",
+    "reasons": {
+      "DAMAGE": "Avaria",
+      "TARNISH": "Escurecimento",
+      "TONE_MISMATCH": "Tom diferente",
+      "OUT_OF_SPEC": "Fora do combinado",
+      "OTHER": "Outro"
+    },
+    "origins": {
+      "ARRIVAL": "Conferência na chegada",
+      "LATER": "Descoberto depois"
+    },
+    "statuses": {
+      "OPEN": "Aberta",
+      "CLOSED": "Encerrada",
+      "CANCELLED": "Cancelada"
+    },
+    "outcomes": {
+      "REBATHED": "Rebanhada",
+      "EXCHANGED": "Trocada",
+      "REFUNDED": "Reembolsada",
+      "UNRESOLVED_LOSS": "Sem resolução"
+    },
+    "notSent": "Não enviada",
+    "overdue": "Atrasada",
+    "noOutcome": "Pendente",
+    "cancelAction": "Devolver ao estoque",
+    "discardAction": "Descartar como perda",
+    "resolveAction": "Conferir",
+    "filterAll": "Todas",
+    "empty": "Nenhuma ocorrência por aqui.",
+    "emptyHint": "Registre um problema numa peça em estoque, em Produtos ou no lote.",
+    "cancelTitle": "Devolver a peça ao estoque?",
+    "cancelDescription": "A ocorrência é cancelada, sem custo, e a peça volta a ficar disponível para venda.",
+    "discardTitle": "Descartar a peça como perda?",
+    "discardDescription": "A perda integral é registrada sem remessa ao fornecedor e a peça sai do estoque. Não dá para desfazer.",
+    "back": "Voltar",
+    "confirm": "Confirmar",
+    "reasonNote": "Detalhe: {note}",
+    "views": {
+      "OPEN": "Abertas",
+      "CLOSED": "Encerradas",
+      "CANCELLED": "Canceladas"
+    },
+    "overline": "Ocorrência",
+    "search": "Buscar peça, modelo ou fornecedor",
+    "exportFileName": "ocorrencias-qualidade",
+    "records": "Ocorrências de qualidade",
+    "closedAt": "Encerrada em",
+    "detailsSection": "Detalhes"
+  },
+  "QualityOpen": {
+    "title": "Registrar problema na peça",
+    "description": "{serial} · {model}. A peça fica reservada e sai do estoque vendável.",
+    "reason": "Motivo",
+    "origin": "Quando foi percebido",
+    "note": "Detalhe do problema",
+    "notePlaceholder": "Conte o que aconteceu (obrigatório para \"Outro\")",
+    "noteRequired": "Descreva o problema quando o motivo for \"Outro\".",
+    "submit": "Reservar peça",
+    "cancel": "Voltar"
+  },
+  "QualityResolve": {
+    "title": "Conferir {serial}",
+    "description": "{model} · {supplier}. Custo da peça: {cost}.",
+    "outcome": "O que o fornecedor fez",
+    "hints": {
+      "REBATHED": "Volta ao estoque central. O custo do rebanho é opcional.",
+      "EXCHANGED": "Entra uma peça nova do mesmo modelo, no mesmo lote e com o mesmo custo. A original sai como perda sem custo.",
+      "REFUNDED": "O fornecedor devolveu dinheiro. O custo é a diferença entre o custo da peça e o reembolso.",
+      "UNRESOLVED_LOSS": "O fornecedor ficou com a peça: perda integral do custo."
+    },
+    "rebathCost": "Custo do rebanho (R$)",
+    "refundAmount": "Valor reembolsado (R$)",
+    "refundHint": "No máximo o custo da peça ({max}).",
+    "errors": {
+      "refundRequired": "Informe o valor reembolsado.",
+      "refundTooHigh": "O reembolso não pode ser maior que o custo da peça ({max}).",
+      "rebathInvalid": "Informe um custo de rebanho válido (zero ou mais).",
+      "moneyInvalid": "Valor inválido. Use só números, por exemplo 1.200,50.",
+      "moneyNegative": "O valor não pode ser negativo.",
+      "moneyDecimals": "Use no máximo 2 casas decimais (centavos)."
+    },
+    "submit": "Registrar desfecho",
+    "cancel": "Voltar"
+  },
+  "QualityDispatch": {
+    "columns": {
+      "supplier": "Fornecedor",
+      "status": "Situação",
+      "items": "Peças",
+      "returned": "Conferidas",
+      "pending": "Pendentes",
+      "created": "Criada em",
+      "sent": "Enviada em"
+    },
+    "statuses": {
+      "OPEN": "Em montagem",
+      "SENT": "Enviada",
+      "CLOSED": "Encerrada",
+      "CANCELLED": "Cancelada"
+    },
+    "empty": "Nenhuma remessa por aqui.",
+    "emptyHint": "Monte uma remessa com as peças reservadas de um fornecedor.",
+    "view": "Abrir",
+    "createTitle": "Nova remessa ao fornecedor",
+    "createDescription": "Escolha o fornecedor e as peças reservadas dele. Uma remessa é de um fornecedor só.",
+    "supplier": "Fornecedor",
+    "supplierPlaceholder": "Selecione o fornecedor",
+    "notes": "Observações",
+    "notesPlaceholder": "Opcional",
+    "pieces": "Peças reservadas",
+    "noPieces": "Este fornecedor não tem peças reservadas.",
+    "selectedCount": "{count, plural, one {# peça selecionada} other {# peças selecionadas}}",
+    "selectAtLeastOne": "Escolha ao menos uma peça.",
+    "createSubmit": "Criar remessa",
+    "cancel": "Voltar",
+    "detailTitle": "Remessa de {supplier}",
+    "detailDescription": "{returned} de {items} conferidas · {pending} pendentes",
+    "send": "Marcar como enviada",
+    "close": "Encerrar remessa",
+    "closeHint": "O que ficar sem desfecho continua pendente no fornecedor, com os dias do primeiro envio.",
+    "cancelDispatch": "Cancelar remessa",
+    "remove": "Tirar da remessa",
+    "addPieces": "Incluir peças",
+    "addSubmit": "Incluir selecionadas",
+    "resolve": "Conferir",
+    "sentAt": "Enviada em {date}",
+    "returnedAt": "Conferida em {date}",
+    "pendingBadge": "Pendente",
+    "cancelConfirmTitle": "Cancelar a remessa?",
+    "cancelConfirmDescription": "As peças voltam a ficar reservadas, sem custo.",
+    "sendConfirmTitle": "Marcar como enviada?",
+    "sendConfirmDescription": "As peças passam a ficar com o fornecedor e a contagem de dias começa.",
+    "closeConfirmTitle": "Encerrar a remessa?",
+    "back": "Voltar",
+    "confirm": "Confirmar",
+    "emptyItems": "Nenhuma peça nesta remessa.",
+    "overline": "Remessa",
+    "search": "Buscar fornecedor",
+    "exportFileName": "remessas-fornecedor",
+    "records": "Remessas ao fornecedor",
+    "viewAll": "Todas",
+    "piecesSection": "Peças",
+    "piecesAside": "Desfecho",
+    "stampDescriptions": {
+      "OPEN": "Montando a remessa",
+      "SENT": "Com o fornecedor",
+      "CLOSED": "Remessa encerrada",
+      "CANCELLED": "Peças voltaram a ficar reservadas"
+    }
+  },
+  "QualitySuppliers": {
+    "supplier": "Fornecedor",
+    "occurrences": "Ocorrências",
+    "open": "Pendentes",
+    "overdue": "Atrasadas",
+    "rebathed": "Rebanhadas",
+    "exchanged": "Trocadas",
+    "refunded": "Reembolsadas",
+    "lost": "Perdas",
+    "avgDays": "Demora média",
+    "totalCost": "Custo total",
+    "days": "{count, plural, one {# dia} other {# dias}}",
+    "noAverage": "—",
+    "empty": "Nenhum fornecedor com ocorrências.",
+    "emptyHint": "Quando uma peça tiver problema, o fornecedor aparece aqui.",
+    "overline": "Fornecedor",
+    "search": "Buscar fornecedor",
+    "exportFileName": "qualidade-fornecedores",
+    "records": "Qualidade por fornecedor",
+    "outcomesSection": "Desfechos",
+    "itemsConferred": "Itens conferidos",
+    "itemsOutOfSpec": "Itens fora do combinado",
+    "avgWeightDeviation": "Desvio médio de peso",
+    "avgAbsWeightDeviation": "Desvio absoluto médio de peso",
+    "noDeviation": "—",
+    "conferenceSection": "Conferência",
+    "resultsSection": "Resumo"
+  },
   "AdminSidebar": {
-    "groupRegisters": "Cadastros",
+    "quality": "Qualidade",
+    "siteSettings": "Configurações do site",
+    "groupStock": "Estoque",
+    "groupOnline": "Loja online",
     "groupResellers": "Revendedoras",
+    "customers": "Clientes",
     "groupPeople": "Pessoas",
     "help": "Ajuda",
     "pending": "Pendências"
@@ -2343,6 +3500,21 @@
         "keywords": "Gerenciamento de modelos de produtos categorias preço catálogo",
         "createLabel": "Novo modelo"
       },
+      "catalog": {
+        "title": "Catálogo",
+        "description": "Publicação, destaque, ordem e fotos dos modelos no site",
+        "keywords": "catálogo site publicar publicação agendar agendamento agendada data hora destaque vitrine fotos galeria ordem saúde"
+      },
+      "campaigns": {
+        "title": "Campanhas",
+        "description": "Tema, cabeçalho e home do site numa janela de datas, com as ofertas ligadas",
+        "keywords": "campanhas sazonais natal dia das mães páscoa black friday tema paleta banner cabeçalho home janela"
+      },
+      "promotions": {
+        "title": "Promoções",
+        "description": "Preço de/por por modelo, categoria ou catálogo todo, com datas e limite",
+        "keywords": "promoções desconto preço fixo percentual de por oferta limite unidades agendar encerrar duplicar vitrine"
+      },
       "batches": {
         "title": "Lotes",
         "description": "Visualize, crie, edite e exclua lotes do catálogo",
@@ -2372,6 +3544,11 @@
         "keywords": "Gerenciamento de devoluções retorno peças",
         "createLabel": "Nova devolução"
       },
+      "quality": {
+        "title": "Qualidade",
+        "description": "Problemas nas peças, remessas ao fornecedor e custo por fornecedor",
+        "keywords": "Qualidade rebanho fornecedor avaria escurecimento tom troca reembolso perda remessa ocorrência"
+      },
       "transfers": {
         "title": "Transferências",
         "description": "Acompanhe as peças passadas entre revendedoras",
@@ -2387,6 +3564,11 @@
         "title": "Ajuda",
         "description": "Guias, regras de negócio e tour do sistema",
         "keywords": "ajuda suporte dúvidas como funciona tour"
+      },
+      "siteSettings": {
+        "title": "Configurações do site",
+        "description": "WhatsApp, Instagram e nome do site institucional",
+        "keywords": "site institucional whatsapp instagram nome loja contato"
       },
       "settings": {
         "title": "Configurações",
@@ -2412,6 +3594,16 @@
         "title": "Prévia do comprovante",
         "description": "Visualize o PDF do comprovante",
         "keywords": "comprovante pdf recibo prévia"
+      },
+      "orders": {
+        "title": "Pedidos",
+        "description": "Pedidos de clientes do site, com filtros e indicadores",
+        "keywords": "pedidos site clientes carrinho itens tenho não tenho confirmar venda whatsapp conversão revendedora atribuição"
+      },
+      "customers": {
+        "title": "Clientes",
+        "description": "Todas as clientes, com e-mail, CPF mascarado e situação",
+        "keywords": "clientes cadastro e-mail cpf situação site origem compras"
       }
     },
     "reseller": {
@@ -2478,6 +3670,11 @@
         "title": "Prévia do comprovante",
         "description": "Visualize o PDF do comprovante",
         "keywords": "comprovante pdf recibo prévia"
+      },
+      "orders": {
+        "title": "Meus pedidos",
+        "description": "Clientes do site que pediram uma peça e foram encaminhados a você",
+        "keywords": "contatos clientes site pedido carrinho itens tenho não tenho confirmar venda whatsapp ligar confirmei perdi"
       }
     }
   },
@@ -2843,6 +4040,17 @@
     "modelsInBatch": "{count, plural, one {# modelo} other {# modelos}}",
     "totalInvested": "Total investido"
   },
+  "UserProducts": {
+    "title": "Produtos de {name}",
+    "description": "Lista de produtos no inventário da revendedora",
+    "loadError": "Erro ao carregar produtos",
+    "empty": "Esta usuária não possui produtos no inventário",
+    "product": "Produto",
+    "serial": "N. de série",
+    "status": "Situação",
+    "price": "Preço",
+    "total": "{count, plural, one {Total: # produto} other {Total: # produtos}}"
+  },
   "UsersTable": {
     "records": "Usuárias",
     "overline": "Usuária",
@@ -2901,7 +4109,10 @@
     "productStatuses": {
       "IN_STOCK": "Em estoque",
       "ASSIGNED": "Atribuído",
-      "SOLD": "Vendido"
+      "SOLD": "Vendido",
+      "QUARANTINE": "Reservada",
+      "AT_SUPPLIER": "Com o fornecedor",
+      "LOST": "Perdida"
     },
     "rejectTitle": "Rejeitar cadastro?",
     "rejectDescription": "O cadastro de {name} será excluído e esta ação não pode ser desfeita.",
@@ -2963,7 +4174,21 @@
     "newSale": "Nova venda",
     "call": "Ligar",
     "whatsapp": "WhatsApp",
-    "edit": "Editar"
+    "edit": "Editar",
+    "email": "E-mail",
+    "cpf": "CPF",
+    "status": "Situação",
+    "origin": "Origem",
+    "statuses": {
+      "LEGACY": "Antiga",
+      "PENDING_PROFILE": "Perfil pendente",
+      "ACTIVE": "Ativa",
+      "DELETED": "Removida"
+    },
+    "origins": {
+      "site": "Com conta no site",
+      "manual": "Sem conta no site"
+    }
   },
   "CategoriesDialog": {
     "title": "Categorias",
@@ -3410,6 +4635,8 @@
     "search": "Buscar...",
     "noResults": "Nada encontrado.",
     "refineSearch": "Mais {count} resultado(s). Refine a busca.",
+    "time": "Hora",
+    "selectDateTime": "Selecionar data e hora",
     "selectDate": "Selecionar data",
     "discardTitle": "Descartar alterações?",
     "discardDescription": "Você preencheu dados que ainda não foram salvos. Se sair agora, eles serão perdidos.",
@@ -3547,5 +4774,1048 @@
     "back": "Voltar",
     "resolve": "Resolver",
     "confirmResolve": "Marcar como resolvida"
+  },
+  "CatalogAdmin": {
+    "title": "Catálogo: {name}",
+    "description": "Controle como este modelo aparece no site. Só administradores veem esta tela.",
+    "publicationTitle": "Publicação",
+    "published": "Publicado no catálogo",
+    "publishedHint": "Clientes veem o modelo no site quando há foto e peça disponível.",
+    "when": "Quando publicar",
+    "whenNow": "Agora",
+    "whenSchedule": "Agendar",
+    "scheduleDate": "Dia",
+    "scheduleTime": "Hora",
+    "scheduleHint": "O modelo aparece no site sozinho nessa data e hora, se tiver foto e peça disponível.",
+    "whenLive": "Já publicado",
+    "scheduleNeedsDate": "Escolha o dia e a hora do agendamento.",
+    "schedulePast": "O agendamento precisa ser no futuro.",
+    "publishNeedsPhoto": "Para publicar, adicione ao menos uma foto na galeria.",
+    "featured": "Destaque",
+    "featuredHint": "Aparece na vitrine da página inicial.",
+    "sortOrder": "Ordem no catálogo",
+    "sortOrderHint": "Número menor aparece primeiro.",
+    "invalidOrder": "Informe um número inteiro de 0 a 1000000.",
+    "slug": "Endereço (slug)",
+    "slugHint": "Gerado automaticamente a partir do nome; não pode ser editado aqui.",
+    "slugPending": "Gerado ao salvar",
+    "galleryTitle": "Galeria de fotos",
+    "uploadError": "Não foi possível enviar a foto. Tente de novo.",
+    "saveError": "Não foi possível salvar o catálogo. Tente de novo.",
+    "saved": "Catálogo atualizado",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "gallery": {
+      "count": "{count} de {max} fotos. A primeira é a principal.",
+      "empty": "Nenhuma foto ainda. Adicione ao menos uma para publicar.",
+      "listLabel": "Fotos do modelo",
+      "photoAlt": "Foto {position}",
+      "main": "Foto principal",
+      "position": "Foto {position}",
+      "moveUp": "Subir a foto {position}",
+      "moveDown": "Descer a foto {position}",
+      "remove": "Remover a foto {position}",
+      "add": "Adicionar fotos",
+      "uploading": "Enviando...",
+      "full": "Limite de 10 fotos atingido",
+      "adjustFocus": "Ajustar foco da foto {position}",
+      "lowRes": "{count, plural, one {1 foto tem} other {# fotos têm}} menos de 900 × 1200 px e pode ficar sem nitidez. O envio segue normalmente."
+    },
+    "focus": {
+      "title": "Ajustar foco",
+      "hint": "Clique no ponto que não pode ser cortado. A foto aparece em 3:4 no site.",
+      "areaLabel": "Foto inteira: clique para definir o foco",
+      "original": "Foto inteira",
+      "preview": "Recorte 3:4",
+      "cancel": "Cancelar",
+      "save": "Salvar foco"
+    },
+    "health": {
+      "title": "Saúde do catálogo",
+      "allGood": "Catálogo saudável: {count, plural, =0 {nenhum modelo publicado} one {1 modelo publicado, com foto e peça disponível} other {# modelos publicados, todos com foto e peça disponível}}.",
+      "summary": "{count, plural, one {1 modelo publicado precisa de atenção} other {# modelos publicados precisam de atenção}} (de {published} publicados)",
+      "noPhoto": "Sem foto",
+      "noStock": "Sem peça disponível",
+      "fix": "Corrigir"
+    }
+  },
+  "CatalogPage": {
+    "title": "Catálogo",
+    "adminOnly": "Só a administradora gerencia o catálogo do site.",
+    "name": "Modelo",
+    "category": "Categoria",
+    "photos": "Fotos",
+    "photoCount": "{count, plural, =0 {Sem fotos} one {1 foto} other {# fotos}}",
+    "available": "Peças disponíveis",
+    "availableCount": "{count, plural, one {1 disponível} other {# disponíveis}}",
+    "publication": "Publicação",
+    "featured": {
+      "title": "Destaques da página inicial",
+      "intro": "É a faixa que a cliente vê logo na página inicial do site. Cabem {limit} peças, na ordem mostrada. Arraste ou use os botões para mudar a ordem.",
+      "fits": "{shown} de {limit} lugares ocupados",
+      "overflow": "{count, plural, one {# destaque a mais não cabe} other {# destaques a mais não cabem}} na página inicial (limite de {limit}). Ele só aparece se você tirar ou mover outro destaque.",
+      "frameLabel": "Prévia da página inicial do site",
+      "overflowTitle": "Em destaque, mas sem lugar na página inicial",
+      "overflowHint": "Estas peças aparecem em primeiro lugar no catálogo, mas não na faixa da página inicial.",
+      "addLabel": "Pôr outra peça em destaque",
+      "addPlaceholder": "Escolha a peça",
+      "addSearch": "Buscar peça pelo nome",
+      "addEmpty": "Nenhuma peça encontrada.",
+      "addNone": "Todas as peças do site já estão em destaque",
+      "addButton": "Pôr em destaque"
+    },
+    "featuredYes": "Em destaque",
+    "featuredNo": "Não",
+    "featuredLabel": "Destaque",
+    "order": "Ordem",
+    "health": "Saúde",
+    "healthOk": "Sem problemas",
+    "states": {
+      "published": "Publicado",
+      "scheduled": "Agendado",
+      "draft": "Rascunho"
+    },
+    "views": {
+      "all": "Todos",
+      "published": "Publicados",
+      "unpublished": "Não publicados",
+      "featured": "Em destaque",
+      "problems": "Com problema"
+    },
+    "search": "Buscar modelo no catálogo",
+    "exportFileName": "catalogo",
+    "records": "Modelos do catálogo",
+    "edit": "Editar no catálogo",
+    "viewOnSite": "Ver no site",
+    "viewOnSiteNamed": "Ver {name} no site (abre em nova aba)",
+    "noPhoto": "Sem foto",
+    "loading": "Carregando o catálogo...",
+    "tabsLabel": "Modos de visualização do site",
+    "tabs": {
+      "featured": "Destaques ({count})",
+      "catalog": "Catálogo ({count})",
+      "piece": "Peça",
+      "hidden": "Fora do site ({count})",
+      "list": "Lista"
+    },
+    "device": {
+      "label": "Aparelho",
+      "mobile": "Celular",
+      "desktop": "Computador"
+    },
+    "controls": {
+      "label": "Controles de edição"
+    },
+    "card": {
+      "favoriteInactive": "Coração de favoritos (só ilustrativo na prévia)",
+      "open": "Ver {name} como a cliente vê",
+      "controls": "Controles de {name}",
+      "before": "Mover {name} para antes",
+      "after": "Mover {name} para depois",
+      "beforeShort": "Antes",
+      "afterShort": "Depois",
+      "feature": "Pôr {name} em destaque",
+      "unfeature": "Tirar destaque de {name}",
+      "featureShort": "Pôr em destaque",
+      "unfeatureShort": "Tirar destaque",
+      "edit": "Editar {name} no catálogo",
+      "editShort": "Editar"
+    },
+    "catalog": {
+      "title": "Catálogo do site",
+      "intro": "A página /catalogo como a cliente vê, na mesma ordem: destaques primeiro, depois a ordem manual e as publicações mais recentes.",
+      "frameLabel": "Prévia da página de catálogo do site",
+      "hint": "Os destaques ficam sempre antes das demais peças; para mudar uma peça de grupo, use a estrela."
+    },
+    "piece": {
+      "title": "Página da peça",
+      "intro": "Escolha uma peça para ver a página que a cliente abre ao tocar nela.",
+      "pick": "Peça",
+      "pickPlaceholder": "Escolha uma peça",
+      "pickSearch": "Buscar peça pelo nome",
+      "pickEmpty": "Nenhuma peça encontrada.",
+      "groupVisible": "Aparecem no site",
+      "groupHidden": "Fora do site",
+      "empty": "Escolha uma peça acima, ou toque em uma peça nas outras abas.",
+      "hiddenWarning": "Esta peça não aparece no site agora: {reasons}.",
+      "edit": "Editar no catálogo",
+      "frameLabel": "Prévia da página da peça",
+      "galleryLabel": "Fotos da peça",
+      "photo": "Ver a foto {n}",
+      "wantNote": "Os botões são só ilustrativos aqui: não enviam nenhum pedido."
+    },
+    "hidden": {
+      "title": "Fora do site",
+      "intro": "Peças cadastradas que a cliente não vê, e o que falta para cada uma aparecer.",
+      "empty": "Todas as peças cadastradas aparecem no site.",
+      "reasonsLabel": "Motivos de {name} não aparecer",
+      "edit": "Resolver no catálogo",
+      "editNamed": "Resolver {name} no catálogo",
+      "publishNow": "Publicar agora",
+      "scheduleShort": "Agendar",
+      "reschedule": "Reagendar",
+      "scheduleNamed": "Agendar a publicação de {name}",
+      "schedule": {
+        "title": "Agendar {name}",
+        "intro": "A peça entra no site sozinha no dia e na hora escolhidos, se ainda tiver foto e peça disponível.",
+        "confirm": "Agendar",
+        "cancel": "Cancelar"
+      },
+      "publishNamed": "Publicar {name} agora",
+      "reasons": {
+        "archived": "Modelo arquivado",
+        "draft": "Não publicado",
+        "scheduled": "Agendado para {date}",
+        "categoryInactive": "Categoria inativa",
+        "noPhoto": "Sem foto",
+        "noStock": "Sem peça disponível"
+      },
+      "hints": {
+        "archived": "Volte o modelo para ativo na página Modelos.",
+        "draft": "Publique quando a peça estiver pronta.",
+        "scheduled": "Aparece sozinha na data marcada, ou publique agora.",
+        "categoryInactive": "Ative a categoria na página Modelos.",
+        "noPhoto": "Adicione ao menos uma foto à galeria.",
+        "noStock": "Precisa de ao menos uma peça em estoque ou com uma revendedora."
+      },
+      "showMore": "Mostrar mais ({count} restantes)"
+    },
+    "toast": {
+      "orderSaved": "Ordem atualizada.",
+      "orderError": "Não foi possível salvar a ordem. Voltamos como estava.",
+      "featuredOn": "{name} entrou nos destaques.",
+      "featuredOff": "{name} saiu dos destaques.",
+      "featuredError": "Não foi possível mudar o destaque. Voltamos como estava.",
+      "published": "{name} foi publicada.",
+      "publishError": "Não foi possível publicar. Nada foi alterado.",
+      "scheduled": "{name} agendada para {date}.",
+      "scheduleError": "Não foi possível agendar. Nada foi alterado."
+    },
+    "site": {
+      "address": "preciosas.com.br",
+      "brand": "Preciosas Semijoias",
+      "navHome": "Início",
+      "navCatalog": "Catálogo",
+      "navAbout": "Sobre",
+      "featuredTitle": "Destaques do catálogo",
+      "featuredListLabel": "Peças em destaque",
+      "featuredAll": "Ver todo o catálogo",
+      "featuredEmpty": "Os destaques aparecem aqui assim que forem publicados. Enquanto isso, veja as novidades no Instagram.",
+      "catalogTitle": "Catálogo",
+      "catalogLead": "Escolha sua próxima semijoia. Toque em uma peça para ver as fotos e os detalhes.",
+      "searchLabel": "Buscar peça",
+      "searchPlaceholder": "Buscar por nome ou descrição",
+      "categoriesLabel": "Categorias",
+      "allCategories": "Todas",
+      "clearFilters": "Limpar filtros",
+      "listLabel": "Peças do catálogo",
+      "resultCount": "{count, plural, =0 {Nenhuma peça} one {# peça} other {# peças}}",
+      "emptyTitle": "Nenhuma peça encontrada",
+      "emptyText": "Tente outra busca ou outra categoria. Você também pode ver as novidades no Instagram.",
+      "paginationLabel": "Paginação do catálogo",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página",
+      "pageOf": "Página {page} de {total}",
+      "backToCatalog": "Voltar ao catálogo",
+      "category": "Categoria",
+      "available": "Disponível",
+      "descriptionTitle": "Sobre a peça",
+      "noImage": "Sem foto",
+      "want": "Quero esta peça",
+      "talkDirect": "Falar direto com a loja"
+    }
+  },
+  "OrdersOptIn": {
+    "title": "Receber contatos de clientes do site",
+    "description": "Quando uma cliente do site pedir uma peça que você tem no estoque e morar perto de você, ela pode falar com você pelo WhatsApp.",
+    "privacy": "Seu endereço nunca é mostrado. Usamos só uma localização aproximada (a partir do seu CEP) para encontrar a revendedora mais próxima.",
+    "noLocationTitle": "Sem localização cadastrada",
+    "noLocationBody": "Enquanto não houver uma localização aproximada, você não receberá contatos, mesmo com a chave ligada. Confira o CEP no seu perfil ou peça à administração para ajustar.",
+    "loadError": "Não foi possível carregar sua preferência. Tente novamente.",
+    "enabledToast": "Você vai receber contatos de clientes do site",
+    "disabledToast": "Você não vai mais receber contatos de clientes do site",
+    "saveError": "Não foi possível salvar. Tente novamente."
+  },
+  "Orders": {
+    "statuses": {
+      "NEW": "Novo",
+      "CONTACTED": "Contatado",
+      "CONFIRMED": "Confirmado",
+      "LOST": "Perdido",
+      "EXPIRED": "Expirado"
+    },
+    "toast": {
+      "updated": "Status atualizado.",
+      "portfolio": "Status atualizado. A cliente entrou na sua carteira.",
+      "error": "Não foi possível atualizar o status. Nada foi alterado.",
+      "conflict": "Esse contato já mudou de status. Atualizamos a lista."
+    }
+  },
+  "MyOrders": {
+    "title": "Meus pedidos",
+    "whatsapp": "WhatsApp",
+    "call": "Ligar",
+    "noPhone": "Sem telefone",
+    "details": "Ver pedido",
+    "actions": {
+      "CONTACTED": "Marcar como contatado",
+      "CONFIRMED": "Confirmei",
+      "LOST": "Perdi"
+    },
+    "filterLabel": "Filtrar por status",
+    "filterAll": "Todos",
+    "emptyTitle": "Nenhum contato ainda.",
+    "empty": "Ative o recebimento em Configurações > Contatos do site.",
+    "goToSettings": "Abrir configurações",
+    "emptyFilter": "Nenhum contato com esse status.",
+    "errorTitle": "Não foi possível carregar seus contatos",
+    "errorDescription": "Verifique a conexão e tente de novo.",
+    "pagination": "Paginação",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageOf": "Página {page} de {pages}"
+  },
+  "OrderDetail": {
+    "overline": "Pedido",
+    "loading": "Carregando...",
+    "loadError": "Não foi possível abrir o pedido",
+    "retry": "Tentar de novo",
+    "migrated": "Pedido antigo",
+    "assignedTo": {
+      "RESELLER": "Com a revendedora",
+      "ADMIN": "Com a administração"
+    },
+    "customer": "Cliente",
+    "name": "Nome",
+    "phone": "Telefone",
+    "noPhone": "Sem telefone",
+    "whatsapp": "WhatsApp",
+    "call": "Ligar",
+    "items": "Itens",
+    "appliedRules": "Regras aplicadas",
+    "automatic": "Automática",
+    "discountValue": "-{value}",
+    "ruleDiscount": "Desconto de regras: -{value}",
+    "total": "Total",
+    "availabilityOf": "Conferência de {name}",
+    "availability": {
+      "UNKNOWN": "Não conferido",
+      "HAVE": "Tenho",
+      "MISSING": "Não tenho"
+    },
+    "availabilityError": "Não foi possível salvar a conferência. Nada foi alterado.",
+    "nearbyTitle": "Quem tem perto",
+    "nearbyUnits": "{count, plural, one {# unidade} other {# unidades}}",
+    "nearbyEmpty": "Ninguém por perto com essa peça",
+    "actions": {
+      "CONTACTED": "Contatado",
+      "LOST": "Perdido"
+    },
+    "confirm": "Confirmar pedido"
+  },
+  "ConfirmOrder": {
+    "title": "Confirmar pedido #{code}",
+    "description": "Escolha as peças que vão para a cliente. A venda é criada com elas.",
+    "sections": {
+      "items": "Peças do pedido",
+      "itemsShort": "Peças",
+      "payment": "Venda e pagamento",
+      "paymentShort": "Pagamento",
+      "price": "Preço aplicado",
+      "priceShort": "Preço"
+    },
+    "unit": "{count}× {price}",
+    "pieces": "{chosen} de {needed, plural, one {# peça} other {# peças}}",
+    "retire": "Retirar",
+    "retired": "Retiradas: {count}",
+    "retireLess": "Retirar menos de {name}",
+    "retireMore": "Retirar mais de {name}",
+    "pickerTitle": "Peças de {name}",
+    "pickerDescription": "Escolha as peças do modelo que vão para a cliente.",
+    "noStock": "Nenhuma peça deste modelo disponível",
+    "nothingLeft": "Todas as peças foram retiradas. Se nada será vendido, marque o pedido como Perdido.",
+    "priceDiff": {
+      "title": "O preço mudou desde o pedido",
+      "order": "Pedido {price}",
+      "current": "Agora {price}",
+      "limitExhausted": "O limite de unidades da promoção esgotou: este item sai pelo preço normal atual.",
+      "discountLabel": "Desconto de regras:",
+      "discountTitle": "O desconto das regras mudou desde o pedido",
+      "discountOrder": "Pedido -{value}",
+      "discountCurrent": "Agora -{value}"
+    },
+    "rules": {
+      "appliedTitle": "Regras com desconto",
+      "discount": "-{value}",
+      "lostTitle": "Regras que deixaram de valer desde o pedido",
+      "lost": {
+        "CONDITION_NOT_MET": "as condições da regra deixaram de valer",
+        "LIMIT_EXHAUSTED": "o limite de usos da regra esgotou",
+        "CUSTOMER_LIMIT": "a cliente já usou a regra o máximo de vezes",
+        "RULE_UNAVAILABLE": "a regra não está mais disponível"
+      }
+    },
+    "previewLoading": "Conferindo os preços atuais...",
+    "previewError": "Não foi possível conferir os preços.",
+    "previewRetry": "Tentar de novo",
+    "totalLabel": "{count, plural, one {# peça} other {# peças}} · {total}",
+    "keepPrice": "Manter o preço do pedido",
+    "keepPriceHint": "A venda usa o preço combinado com a cliente, e não o preço atual do modelo.",
+    "keepPriceReason": "Motivo",
+    "keepPriceReasonPlaceholder": "Por que manter o preço do pedido",
+    "validation": {
+      "piecesCount": "Escolha exatamente {expected, plural, one {# peça} other {# peças}} deste item (escolhidas: {count}).",
+      "nothingLeft": "Não há peças para vender. Marque o pedido como Perdido.",
+      "reason": "Informe o motivo (mínimo 5 caracteres).",
+      "installments": "Informe as parcelas (mínimo 1).",
+      "interval": "Informe o intervalo em dias."
+    },
+    "submit": "Confirmar e criar venda",
+    "cancel": "Voltar",
+    "error": "Não foi possível confirmar o pedido.",
+    "toast": {
+      "success": "Pedido confirmado e venda criada"
+    }
+  },
+  "AdminCustomers": {
+    "adminOnly": "Só a administração e a assistente acessam todas as clientes."
+  },
+  "CartRules": {
+    "overline": "Regra",
+    "new": "Nova regra",
+    "search": "Buscar regra ou cupom",
+    "exportFileName": "regras-e-cupons",
+    "empty": "Nenhuma regra ainda. Crie a primeira para dar desconto no pedido, compre X leve Y ou combo.",
+    "name": "Nome",
+    "kind": "Tipo",
+    "code": "Código",
+    "status": "Estado",
+    "window": "Janela",
+    "usage": "Usos",
+    "usageHint": "consumidos / reservados / limite",
+    "automatic": "Automática",
+    "statuses": {
+      "SCHEDULED": "Agendada",
+      "ACTIVE": "Ativa",
+      "ENDED": "Encerrada",
+      "EXHAUSTED": "Esgotada"
+    },
+    "kinds": {
+      "ORDER_DISCOUNT": "Desconto no pedido",
+      "BUY_X_GET_Y": "Compre X leve Y",
+      "BUNDLE": "Combo"
+    },
+    "edit": "Editar",
+    "end": "Encerrar",
+    "duplicate": "Duplicar",
+    "cancel": "Cancelar",
+    "starts": "Início",
+    "ends": "Fim",
+    "endedAt": "Encerrada em",
+    "ruleTitle": "Regra",
+    "usageTitle": "Usos",
+    "conditionsTitle": "Condições",
+    "copyCode": "Copiar código",
+    "codeCopied": "Código copiado.",
+    "codeCopyError": "Não foi possível copiar o código.",
+    "scope": {
+      "label": "Vale para",
+      "all": "Catálogo todo",
+      "models": "{count, plural, one {# peça} other {# peças}}",
+      "categories": "{count, plural, one {# categoria} other {# categorias}}"
+    },
+    "usageStats": {
+      "consumed": "Consumidos",
+      "reserved": "Reservados",
+      "remaining": "Restam",
+      "limit": "Limite"
+    },
+    "perCustomerUses": "Limite por cliente",
+    "priority": "Prioridade",
+    "stackableShort": "Soma com outras regras",
+    "excludePromotedShort": "Exclui peças em promoção",
+    "firstPurchaseOnlyShort": "Só primeira compra",
+    "minOrderTotalShort": "Pedido mínimo",
+    "minItemsShort": "Mínimo de peças",
+    "exclusiveShort": "Exclusiva para",
+    "exclusiveCount": "{count, plural, one {# cliente} other {# clientes}}",
+    "yes": "Sim",
+    "no": "Não",
+    "endConfirm": {
+      "title": "Encerrar a regra agora?",
+      "description": "A regra \"{name}\" deixa de valer na hora, no site e nos pedidos novos. Isso não pode ser desfeito.",
+      "confirm": "Encerrar agora"
+    },
+    "duplicateConfirm": {
+      "title": "Duplicar a regra?",
+      "description": "Abre um formulário com os dados de \"{name}\", sem datas nem código. Nada é salvo até você confirmar.",
+      "confirm": "Duplicar regra"
+    },
+    "toast": {
+      "created": "Regra criada.",
+      "updated": "Regra atualizada.",
+      "ended": "Regra encerrada.",
+      "error": "Não foi possível concluir. Tente de novo."
+    },
+    "summary": {
+      "orderPercent": "{value}% de desconto no pedido",
+      "orderAmount": "{value} de desconto no pedido",
+      "tiers": "{count, plural, one {# faixa} other {# faixas}}",
+      "bxgy": "Compre {buy}, leve {get} com {percent}% de desconto",
+      "bundle": "Combo de {count, plural, one {# peça} other {# peças}} por {price}"
+    },
+    "form": {
+      "createTitle": "Nova regra",
+      "editTitle": "Editar regra",
+      "description": "Desconto no pedido, compre X leve Y ou combo, com cupom opcional.",
+      "create": "Criar regra",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "sections": {
+        "basics": "Dados da regra",
+        "rule": "A regra",
+        "conditions": "Escopo e condições"
+      },
+      "short": {
+        "basics": "Dados",
+        "rule": "Regra",
+        "conditions": "Condições"
+      },
+      "name": "Nome",
+      "namePlaceholder": "Ex.: 10% no Natal",
+      "code": "Código do cupom",
+      "codeHint": "Vazio = regra automática, aplicada sem cupom. De 3 a 32 caracteres: A-Z, números, \"_\" ou \"-\".",
+      "kind": "Tipo",
+      "kindHint": {
+        "ORDER_DISCOUNT": "Percentual ou valor em reais sobre o pedido, com teto e faixas opcionais.",
+        "BUY_X_GET_Y": "A cada X+Y peças, as Y mais baratas do grupo levam desconto.",
+        "BUNDLE": "Um conjunto de peças por um preço fechado."
+      },
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "discountKind": "Tipo de desconto",
+      "discountKinds": {
+        "PERCENT": "Percentual",
+        "AMOUNT": "Valor em reais"
+      },
+      "valuePercent": "Desconto (%)",
+      "valueAmount": "Desconto (R$)",
+      "maxDiscount": "Teto do desconto (R$)",
+      "maxDiscountHint": "Vazio = sem teto.",
+      "tiersBy": "Faixas",
+      "tiersHint": "Quanto maior o pedido, maior o desconto. Todas as faixas usam o mesmo critério.",
+      "tiersByOptions": {
+        "NONE": "Sem faixas",
+        "ITEMS": "Por peças",
+        "TOTAL": "Por total"
+      },
+      "tierN": "Faixa {n}",
+      "removeTier": "Remover faixa",
+      "addTier": "Adicionar faixa",
+      "tierMinItems": "Mínimo de peças da faixa",
+      "tierMinTotal": "Total mínimo da faixa (R$)",
+      "tierValuePercent": "Desconto da faixa (%)",
+      "tierValueAmount": "Desconto da faixa (R$)",
+      "buy": "Compre (X)",
+      "get": "Leve (Y)",
+      "percentOff": "Desconto nas peças levadas (%)",
+      "percentOffHint": "100 = grátis.",
+      "bundleItemN": "Peça {n} do combo",
+      "removeBundleItem": "Remover peça",
+      "bundleModel": "Peça",
+      "bundleQuantity": "Quantidade",
+      "addBundleItem": "Adicionar peça ao combo",
+      "bundlePrice": "Preço do combo (R$)",
+      "bundlePriceHint": "Precisa ficar abaixo da soma dos preços atuais das peças.",
+      "modelPlaceholder": "Escolha a peça",
+      "modelSearch": "Buscar peça",
+      "categoryPlaceholder": "Escolha a categoria",
+      "categorySearch": "Buscar categoria",
+      "customerPlaceholder": "Escolha a cliente",
+      "customerSearch": "Buscar cliente",
+      "empty": "Nada encontrado",
+      "remove": "Remover {name}",
+      "scope": {
+        "label": "Vale para",
+        "bundleHint": "O escopo precisa cobrir todas as peças do combo.",
+        "ALL": "Catálogo todo",
+        "SELECT": "Peças ou categorias",
+        "models": "Peças",
+        "categories": "Categorias"
+      },
+      "excludePromoted": "Não vale para peças já em promoção",
+      "excludePromotedHint": "Peças com preço de promoção ficam de fora do desconto.",
+      "stackable": "Soma com outras regras",
+      "stackableHint": "Desligado: se esta regra valer, as outras somáveis não valem junto.",
+      "priority": "Prioridade",
+      "priorityHint": "Menor número aplica primeiro. Padrão 100.",
+      "minOrderTotal": "Valor mínimo do pedido (R$)",
+      "minItems": "Mínimo de peças",
+      "firstPurchaseOnly": "Só na primeira compra",
+      "firstPurchaseOnlyHint": "Vale só para clientes sem compra anterior.",
+      "customers": "Clientes exclusivas",
+      "customersHint": "Vazio = vale para todas. Com clientes, só elas usam a regra.",
+      "maxUses": "Limite de usos",
+      "maxUsesHint": "Vazio = sem limite. Depois do início só pode aumentar.",
+      "perCustomerUses": "Limite por cliente",
+      "perCustomerUsesHint": "Cupom: 1 por padrão. Vazio = sem limite.",
+      "preview": {
+        "label": "Prévia aproximada",
+        "hint": "Um carrinho de exemplo para conferir a conta. O valor final é calculado pelo servidor.",
+        "bundleHint": "Um combo contra a soma dos preços atuais das peças. O valor final é calculado pelo servidor.",
+        "price": "Preço da peça {n}",
+        "quantity": "Quantidade da peça {n}",
+        "addLine": "Adicionar peça ao exemplo",
+        "result": "Subtotal {subtotal}, desconto {discount}, total {total}",
+        "reasons": {
+          "EMPTY": "Preencha o exemplo para ver a prévia.",
+          "MIN_TOTAL": "Sem desconto: o exemplo não atinge o valor mínimo do pedido.",
+          "MIN_ITEMS": "Sem desconto: o exemplo não atinge o mínimo de peças.",
+          "NO_EFFECT": "Sem desconto neste exemplo.",
+          "INVALID": "Preencha os campos da regra para ver a prévia."
+        }
+      },
+      "locked": {
+        "started": "Regra já iniciada: só o nome, o fim e o aumento dos limites de uso podem mudar.",
+        "ended": "Regra encerrada: só o nome pode mudar."
+      },
+      "errors": {
+        "name": "Informe o nome.",
+        "startsAt": "Informe o início.",
+        "endsAt": "Informe o fim.",
+        "endsBeforeStart": "O fim precisa ser depois do início.",
+        "code": "O código deve ter de 3 a 32 caracteres (A-Z, números, \"_\" ou \"-\").",
+        "value": "Informe um valor válido, maior que zero, com até 2 casas.",
+        "percent": "O desconto deve ser maior que 0 e menor que 100.",
+        "percentOff": "O desconto deve ser maior que 0 e até 100.",
+        "tiers": "Adicione ao menos uma faixa.",
+        "tierMin": "Informe o mínimo da faixa (maior que zero).",
+        "tiersOrder": "O mínimo das faixas deve crescer de uma faixa para a próxima.",
+        "factor": "Use um inteiro de 1 a 1.000.",
+        "bundleModel": "Escolha a peça.",
+        "bundleDupe": "Peça repetida no combo: some as quantidades em um item.",
+        "bundleQty": "Use um inteiro de 1 a 1.000.",
+        "bundleMin": "O combo precisa de ao menos duas unidades no total.",
+        "scopeEmpty": "Escolha ao menos uma peça ou categoria.",
+        "priority": "Use um inteiro de 0 a 10.000.",
+        "uses": "Use um inteiro de 1 a 1.000.000.",
+        "usesDecrease": "O limite só pode aumentar (hoje é {limit}).",
+        "minItems": "Use um inteiro maior que zero."
+      }
+    },
+    "campaign": "Campanha"
+  },
+  "Campaigns": {
+    "title": "Campanhas",
+    "adminOnly": "Só a administradora acessa as campanhas.",
+    "overline": "Campanha",
+    "new": "Nova campanha",
+    "search": "Buscar campanha",
+    "exportFileName": "campanhas",
+    "empty": "Nenhuma campanha ainda. Crie a primeira para trocar o tema, o cabeçalho e a home do site numa data.",
+    "name": "Nome",
+    "status": "Estado",
+    "window": "Janela",
+    "palette": "Paleta",
+    "mode": "Cabeçalho",
+    "statuses": {
+      "SCHEDULED": "Agendada",
+      "ACTIVE": "Ativa",
+      "ENDED": "Encerrada",
+      "ARCHIVED": "Arquivada"
+    },
+    "modes": {
+      "TEXT": "Texto",
+      "BANNER": "Banner",
+      "HERO": "Hero"
+    },
+    "edit": "Editar",
+    "duplicate": "Duplicar",
+    "archive": "Arquivar",
+    "cancel": "Cancelar",
+    "archiveConfirm": {
+      "title": "Arquivar a campanha?",
+      "description": "A campanha \"{name}\" sai da lista e deixa de valer no site na hora. As ofertas ligadas continuam, só perdem o vínculo visual com ela.",
+      "confirm": "Arquivar agora"
+    },
+    "toast": {
+      "created": "Campanha criada.",
+      "updated": "Campanha atualizada.",
+      "archived": "Campanha arquivada.",
+      "error": "Não foi possível concluir. Tente de novo."
+    },
+    "paletteField": {
+      "label": "Paleta de cores",
+      "loading": "Carregando as paletas…"
+    },
+    "dropzone": {
+      "prompt": "Arraste a imagem aqui ou clique",
+      "uploading": "Enviando…",
+      "replace": "Substituir",
+      "focus": "Ajustar foco",
+      "remove": "Remover",
+      "recommended": "Recomendado: {width} × {height} px (JPEG, PNG ou WebP, até 10 MB).",
+      "lowResolution": "A imagem é menor que o recomendado ({width} × {height} px) e pode ficar borrada. Você pode usá-la assim mesmo.",
+      "uploadError": "Não foi possível enviar a imagem.",
+      "focusHint": "Clique no ponto que não pode ser cortado. O site recorta a imagem conforme a largura da tela.",
+      "focusPreview": "Recorte no site"
+    },
+    "preview": {
+      "frameLabel": "Pré-visualização do site",
+      "homeLabel": "Bloco da home",
+      "headerLabel": "Cabeçalho do Catálogo",
+      "titleFallback": "Catálogo",
+      "leadFallback": "Escolha sua próxima semijoia.",
+      "homeTitleDefault": "Semijoias para o seu brilho de todo dia",
+      "homeTextDefault": "Pulseiras, colares, anéis e brincos com acabamento cuidadoso. Escolha com calma e fale com a gente pelo WhatsApp.",
+      "homeImageDefault": "Imagem padrão da home",
+      "uploading": "Enviando…",
+      "dropHere": "Solte para trocar a imagem",
+      "dropError": "Não foi possível enviar a imagem.",
+      "deviceLabel": "Aparelho",
+      "desktop": "Computador",
+      "mobile": "Celular",
+      "pageLabel": "Página",
+      "home": "Início",
+      "catalog": "Catálogo",
+      "search": "Buscar",
+      "searchPlaceholder": "Buscar por nome ou descrição",
+      "all": "Todas",
+      "catRings": "Anéis",
+      "catEarrings": "Brincos",
+      "catNecklaces": "Colares",
+      "catBracelets": "Pulseiras",
+      "sampleName": "Peça de exemplo {n}",
+      "sampleHint": "Vitrine de exemplo, só para ver as cores.",
+      "hint": "Arraste uma imagem sobre a do previewer para trocá-la."
+    },
+    "windowDialog": {
+      "title": "Alterar janela",
+      "description": "Veja o efeito da nova janela nas ofertas ligadas antes de confirmar.",
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "invalid": "Informe início e fim, com o fim depois do início.",
+      "preview": "Ver o efeito",
+      "previewing": "Calculando…",
+      "conflict": "A nova janela cruza a da campanha \"{name}\". Ajuste as datas.",
+      "shortenTitle": "Encerram junto com a campanha ({count})",
+      "shortenHint": "Passam do novo período e serão recortadas para caber.",
+      "unlinkInstead": "Desligar da campanha em vez de encurtar",
+      "extendTitle": "Podem ser estendidas ({count})",
+      "extendHint": "Acabavam junto com a campanha. Marque as que devem acompanhar a nova janela.",
+      "outsideTitle": "Ficam fora da nova janela ({count})",
+      "outsideHint": "Não cabem no novo período: serão desligadas da campanha (as datas delas não mudam).",
+      "nothing": "Nenhuma oferta ligada é afetada.",
+      "confirm": "Confirmar nova janela",
+      "cancel": "Cancelar",
+      "endEarly": "Encerrar antes",
+      "change": "Alterar janela",
+      "error": "Não foi possível alterar a janela. Tente de novo.",
+      "kinds": {
+        "promotion": "Promoção",
+        "cart-rule": "Regra de carrinho"
+      }
+    },
+    "offers": {
+      "title": "Ofertas ligadas",
+      "hint": "Promoções e regras de carrinho que seguem a janela desta campanha.",
+      "empty": "Nenhuma oferta ligada ainda.",
+      "kinds": {
+        "promotion": "Promoção",
+        "cart-rule": "Regra de carrinho"
+      },
+      "unlink": "Desligar",
+      "linkLabel": "Ligar uma oferta",
+      "linkPlaceholder": "Escolha uma oferta",
+      "link": "Ligar",
+      "noneToLink": "Não há promoções ou regras sem campanha para ligar.",
+      "linked": "Oferta ligada.",
+      "unlinked": "Oferta desligada.",
+      "error": "Não foi possível concluir. Tente de novo.",
+      "saveFirst": "Salve a campanha para ligar ofertas."
+    },
+    "form": {
+      "createTitle": "Nova campanha",
+      "editTitle": "Editar campanha",
+      "description": "Uma campanha troca o tema, o cabeçalho e a home do site durante a janela. Só uma fica ativa por vez.",
+      "create": "Criar campanha",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "sections": {
+        "basics": "Dados da campanha",
+        "header": "Cabeçalho do site",
+        "home": "Bloco da home",
+        "preview": "Pré-visualização",
+        "offers": "Ofertas ligadas"
+      },
+      "short": {
+        "basics": "Dados",
+        "header": "Cabeçalho",
+        "home": "Home",
+        "preview": "Prévia",
+        "offers": "Ofertas"
+      },
+      "name": "Nome",
+      "namePlaceholder": "Ex.: Natal 2026",
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "windowHint": "A janela não pode cruzar a de outra campanha.",
+      "palette": "Paleta",
+      "headerMode": "Formato do cabeçalho",
+      "modeHint": {
+        "TEXT": "Fundo da paleta com título e frase.",
+        "BANNER": "Só a imagem, sem texto do sistema. Precisa das versões desktop e celular.",
+        "HERO": "Imagem e texto lado a lado; no celular a imagem fica em cima."
+      },
+      "heroSide": "Lado da imagem",
+      "sideLeft": "Esquerda",
+      "sideRight": "Direita",
+      "title": "Título do cabeçalho",
+      "subtitle": "Frase de apoio",
+      "buttonLabel": "Texto do botão",
+      "buttonHint": "Opcional. Leva ao catálogo só com as peças da campanha.",
+      "imageHeightTitle": "Tamanho no site",
+      "desktopHeight": "Altura no computador",
+      "mobileHeight": "Altura no celular",
+      "heightHint": "A imagem aparece inteira, sem recorte, reduzida para caber nessa altura. De 120 a 900 px.",
+      "heightValue": "{value} px",
+      "desktopImage": "Imagem do desktop",
+      "mobileImage": "Imagem do celular",
+      "homeHint": "Opcional. Cada campo vazio mantém o texto ou a imagem padrão da home. Não usa as imagens do cabeçalho.",
+      "homeTitle": "Título da home",
+      "homeText": "Texto da home",
+      "homeDesktopImage": "Imagem da home (desktop)",
+      "homeMobileImage": "Imagem da home (celular)",
+      "errors": {
+        "name": "Informe o nome.",
+        "startsAt": "Informe o início.",
+        "endsAt": "Informe o fim.",
+        "palette": "Escolha a paleta.",
+        "endsBeforeStart": "O fim precisa ser depois do início.",
+        "titleRequired": "Informe o título do cabeçalho.",
+        "bannerImage": "O banner precisa das duas imagens: desktop e celular.",
+        "heroSide": "Escolha o lado da imagem.",
+        "tooLong": "Texto grande demais.",
+        "noHtml": "Não use < nem >."
+      },
+      "window": "Janela"
+    },
+    "select": {
+      "none": "Sem campanha",
+      "current": "Campanha atual",
+      "label": "Campanha",
+      "hint": "Opcional. A oferta precisa caber na janela da campanha; ao escolher, as datas se ajustam a ela."
+    }
+  },
+  "Promotions": {
+    "title": "Promoções",
+    "tabs": {
+      "prices": "Preços por peça",
+      "rules": "Regras e cupons"
+    },
+    "adminOnly": "Só a administradora acessa as promoções.",
+    "overline": "Promoção",
+    "new": "Nova promoção",
+    "search": "Buscar promoção",
+    "exportFileName": "promocoes",
+    "empty": "Nenhuma promoção ainda. Crie a primeira para mostrar de/por no site.",
+    "name": "Nome",
+    "kind": "Tipo",
+    "status": "Estado",
+    "window": "Janela",
+    "targets": "Alvos",
+    "usage": "Consumo",
+    "usageHint": "consumidas / reservadas / limite",
+    "statuses": {
+      "SCHEDULED": "Agendada",
+      "ACTIVE": "Ativa",
+      "ENDED": "Encerrada",
+      "EXHAUSTED": "Esgotada"
+    },
+    "kinds": {
+      "FIXED_PRICE": "Preço fixo",
+      "PERCENT_OFF": "Percentual"
+    },
+    "allCatalog": "Catálogo todo",
+    "noLimit": "Sem limite",
+    "edit": "Editar",
+    "end": "Encerrar",
+    "duplicate": "Duplicar",
+    "cancel": "Cancelar",
+    "starts": "Início",
+    "ends": "Fim",
+    "endedAt": "Encerrada em",
+    "targetsTitle": "Alvos e consumo",
+    "target": {
+      "basePrice": "Preço atual",
+      "value": "Valor",
+      "consumed": "Consumidas",
+      "reserved": "Reservadas",
+      "remaining": "Restam",
+      "limit": "Limite",
+      "unlimited": "sem limite"
+    },
+    "endConfirm": {
+      "title": "Encerrar a promoção agora?",
+      "description": "A promoção \"{name}\" deixa de valer na hora, no site e nos pedidos novos. Isso não pode ser desfeito.",
+      "confirm": "Encerrar agora"
+    },
+    "duplicateConfirm": {
+      "title": "Duplicar a promoção?",
+      "description": "Abre um formulário com os dados de \"{name}\", sem datas. Nada é salvo até você confirmar.",
+      "confirm": "Duplicar promoção"
+    },
+    "toast": {
+      "created": "Promoção criada.",
+      "updated": "Promoção atualizada.",
+      "ended": "Promoção encerrada.",
+      "error": "Não foi possível concluir. Tente de novo."
+    },
+    "form": {
+      "createTitle": "Nova promoção",
+      "editTitle": "Editar promoção",
+      "description": "Preço de/por com datas e, por modelo, um limite de unidades.",
+      "create": "Criar promoção",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "sections": {
+        "basics": "Dados da promoção",
+        "targets": "Alvos"
+      },
+      "short": {
+        "basics": "Dados",
+        "targets": "Alvos"
+      },
+      "name": "Nome",
+      "namePlaceholder": "Ex.: Natal dos brincos",
+      "kind": "Tipo",
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "scope": {
+        "label": "Alvo",
+        "MODEL": "Modelo",
+        "CATEGORY": "Categoria",
+        "ALL": "Catálogo todo"
+      },
+      "model": "Modelo",
+      "modelPlaceholder": "Escolha o modelo",
+      "modelSearch": "Buscar modelo",
+      "category": "Categoria",
+      "categoryPlaceholder": "Escolha a categoria",
+      "categorySearch": "Buscar categoria",
+      "empty": "Nada encontrado",
+      "fixedValue": "Preço fixo (R$)",
+      "percentValue": "Desconto (%)",
+      "limit": "Limite de unidades",
+      "limitHint": "Vazio = sem limite. Só vale por modelo.",
+      "addTarget": "Adicionar alvo",
+      "removeTarget": "Remover alvo",
+      "targetN": "Alvo {n}",
+      "preview": {
+        "label": "Prévia do preço",
+        "result": "{base} fica {final}",
+        "noEffect": "Sem efeito: o preço final precisa ficar abaixo de {base} e acima de zero."
+      },
+      "kindHint": {
+        "FIXED_PRICE": "Preço fixo vale só para modelos.",
+        "PERCENT_OFF": "Percentual vale para modelo, categoria ou catálogo todo."
+      },
+      "locked": {
+        "started": "Promoção já iniciada: só o nome, o fim e o aumento do limite podem mudar.",
+        "ended": "Promoção encerrada: só o nome pode mudar."
+      },
+      "errors": {
+        "name": "Informe o nome.",
+        "startsAt": "Informe o início.",
+        "endsAt": "Informe o fim.",
+        "endsBeforeStart": "O fim precisa ser depois do início.",
+        "model": "Escolha o modelo.",
+        "category": "Escolha a categoria.",
+        "value": "Informe um valor válido, com até 2 casas.",
+        "percent": "O desconto deve ser maior que 0 e menor que 100.",
+        "limit": "Use um número inteiro maior que zero (até 1.000.000).",
+        "targets": "Adicione ao menos um alvo.",
+        "fixedOnlyModel": "Preço fixo só vale para modelos.",
+        "limitDecrease": "O limite só pode aumentar (hoje é {limit})."
+      }
+    },
+    "campaign": "Campanha"
+  },
+  "AdminOrders": {
+    "title": "Pedidos",
+    "adminOnly": "Só a administradora acessa os pedidos do site.",
+    "overline": "Pedido",
+    "administration": "Administração",
+    "code": "Código",
+    "date": "Data",
+    "piece": "Peça",
+    "items": "Itens",
+    "total": "Total",
+    "customer": "Cliente",
+    "name": "Nome",
+    "cpf": "CPF",
+    "email": "E-mail",
+    "reseller": "Revendedora",
+    "assignment": "Atribuição",
+    "assignedTo": {
+      "RESELLER": "Revendedora",
+      "ADMIN": "Administração"
+    },
+    "assignedBy": {
+      "NEAREST": "Mais próxima",
+      "ROUND_ROBIN": "Rodízio",
+      "FALLBACK_ADMIN": "Administração por falta de revendedora"
+    },
+    "distance": "Distância",
+    "status": "Status",
+    "request": "Pedido",
+    "contactedAt": "Contatado em",
+    "waOpenedAt": "WhatsApp aberto em",
+    "search": "Buscar por código, peça ou cliente",
+    "empty": "Nenhum pedido encontrado com esses filtros.",
+    "exportFileName": "pedidos",
+    "period": {
+      "label": "Período dos indicadores",
+      "30": "30 dias",
+      "90": "90 dias",
+      "all": "Tudo"
+    },
+    "kpi": {
+      "total": {
+        "hint": "Pedidos",
+        "info": "Pedidos de clientes do site no período.",
+        "sub": "{count, plural, one {# confirmado} other {# confirmados}}"
+      },
+      "conversion": "Conversão",
+      "conversionInfo": "Pedidos confirmados divididos pelos pedidos recebidos.",
+      "firstContact": "Tempo até o contato",
+      "firstContactInfo": "Média entre o pedido e a primeira marcação como contatado.",
+      "admin": {
+        "hint": "Na administração",
+        "info": "Parcela dos pedidos que caiu na administração por falta de revendedora.",
+        "sub": "{count, plural, one {# pedido} other {# pedidos}}"
+      },
+      "byReseller": "Por revendedora",
+      "byResellerSub": "Toque para ver",
+      "byResellerEmpty": "Nenhuma revendedora recebeu pedidos no período.",
+      "received": "Recebidos"
+    }
+  },
+  "OrderItemPromo": {
+    "badge": "Promoção: {name}",
+    "was": "de",
+    "regular": "Preço normal"
+  },
+  "Favorites": {
+    "column": "Favoritos",
+    "breakdown": "{total, plural, =0 {Nenhum favorito} one {# favorito} other {# favoritos}}: {logged} de clientes logadas e {anonymous} de aparelhos anônimos",
+    "logged": "Clientes logadas",
+    "anonymous": "Aparelhos anônimos",
+    "detailValue": "{total} ({logged} logadas, {anonymous} anônimas)",
+    "topModel": "Mais favoritado: {name} ({count})",
+    "sortByName": "Ordenar por nome",
+    "sortByFavorites": "Ordenar por favoritos",
+    "topTitle": "Mais favoritadas",
+    "topHint": "As 5 peças que mais clientes favoritaram (logadas e aparelhos anônimos somados)."
   }
 }

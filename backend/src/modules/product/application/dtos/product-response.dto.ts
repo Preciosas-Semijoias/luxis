@@ -1,5 +1,5 @@
 import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { IsEnum, IsNotEmpty, IsString, IsUUID } from 'class-validator'
 import { UUID } from 'crypto'
 
@@ -41,4 +41,13 @@ export class ProductResponseDto {
   @ApiProperty({ enum: ProductStatus, example: ProductStatus.IN_STOCK })
   @IsEnum(ProductStatus)
   status: ProductStatus
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: '2.350',
+    description:
+      'Peso próprio da peça em gramas (só para administração; ausente para revendedora)'
+  })
+  measuredWeightG?: string | null
 }

@@ -1,3 +1,6 @@
+# DESCONTINUADO: o backend migra para a AWS (ECS Fargate + RDS, ver infra/ e docs/OPERATIONS.md).
+# Este arquivo segue valido enquanto o Render estiver em uso e sera removido apos o corte de producao.
+# As variaveis do antigo servico de imagens foram removidas (a midia agora e S3 + CloudFront, ver infra/).
 databases:
   - name: preciosas-db
     databaseName: preciosas
@@ -48,14 +51,6 @@ services:
 
       # CORS — preencher com a URL do frontend no Vercel (ex: https://preciosas.vercel.app)
       - key: CORS_ORIGINS
-        sync: false
-
-      # Cloudinary — preencher manualmente no dashboard do Render
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
         sync: false
 
       # Superusuário inicial — preencher manualmente no dashboard do Render

@@ -15,4 +15,9 @@ export interface ProductResponseDto {
   unitCost: string;
   salePrice: string;
   status: ProductResponseDtoStatus;
+  /**
+     * Peso próprio da peça em gramas (só para administração; ausente para revendedora)
+     * @nullable
+     */
+  measuredWeightG?: string | null;
 }

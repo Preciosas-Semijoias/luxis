@@ -16,8 +16,6 @@ export interface UpdateProductModelDto {
   suggestedPrice?: string;
   /** The description of the product model */
   description?: string;
-  /** The photo of the product model */
-  photo?: Blob;
   /** The photo URL of the product model */
   photoUrl?: string;
   /** The status of the product model */

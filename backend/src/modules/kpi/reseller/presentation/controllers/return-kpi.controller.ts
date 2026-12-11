@@ -30,7 +30,7 @@ export class ResellerReturnKpiController {
     @Body() qParams: ParamsDto
   ): Promise<number> {
     this.logger.log(
-      `Getting returns count - Requested by user ${user.email}`,
+      `Getting returns count - Requested by user ${user.id}`,
       'ResellerReturnKpiController'
     )
     return this.getReturnsMadeByResellerUseCase.execute(user.id, qParams)
@@ -49,7 +49,7 @@ export class ResellerReturnKpiController {
     @Body() qParams: ParamsDto
   ): Promise<ReturnsValueDto> {
     this.logger.log(
-      `Getting returns value - Requested by user ${user.email}`,
+      `Getting returns value - Requested by user ${user.id}`,
       'ResellerReturnKpiController'
     )
     const totalValue = await this.getReturnsValueMadeByResellerUseCase.execute(

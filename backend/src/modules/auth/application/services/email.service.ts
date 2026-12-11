@@ -1,15 +1,7 @@
 import { AppConfigService } from '@/shared/config/app-config.service'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
-import { Injectable } from '@nestjs/common'
-import { MailerSend, EmailParams, Sender, Recipient } from 'mailersend'
-
-type Message = {
-  to: string
-  name?: string
-  subject: string
-  html: string
-  text: string
-}
+import { Inject, Injectable } from '@nestjs/common'
+import { EMAIL_SENDER, EmailMessage, EmailSender } from './email/email-sender'
 
 const HTML_ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -22,35 +14,24 @@ const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => HTML_ESCAPES[c])
 
 /**
- * Envio de e-mails transacionais (MailerSend).
+ * E-mails transacionais de negócio (nova senha aprovada/negada).
  *
- * Sem MAILERSEND_API_KEY o serviço fica desligado: nada é enviado e o fluxo
- * manual (copiar o link e mandar pelo WhatsApp) continua funcionando.
- * Com MAILERSEND_API_URL o envio vai para essa base (em dev, o MailerSend
- * simulado em dev/mock-services, que entrega no Mailpit).
- * Falha de envio nunca derruba a operação: os métodos devolvem false.
+ * O envio em si vem da porta EmailSender (mailersend | ses | log, escolhido
+ * por EMAIL_PROVIDER). Sem provedor configurado o serviço fica desligado:
+ * nada é enviado e o fluxo manual (copiar o link e mandar pelo WhatsApp)
+ * continua funcionando. Falha de envio nunca derruba a operação: os métodos
+ * devolvem false.
  */
 @Injectable()
 export class EmailService {
-  private readonly mailerSend?: MailerSend
-
   constructor(
+    @Inject(EMAIL_SENDER) private readonly sender: EmailSender,
     private readonly configService: AppConfigService,
     private readonly logger: CustomLogger
-  ) {
-    const apiKey = this.configService.getMailersendApiKey()
-    if (!apiKey) {
-      this.logger.warn(
-        'MAILERSEND_API_KEY não configurada: e-mails desligados',
-        'EmailService'
-      )
-      return
-    }
-    this.mailerSend = new MailerSend({ apiKey })
-  }
+  ) {}
 
   isEnabled(): boolean {
-    return Boolean(this.configService.getMailersendApiKey())
+    return this.sender.isEnabled()
   }
 
   /** Link para criar a nova senha (mesmo formato do botão "Copiar link" da admin). */
@@ -109,61 +90,8 @@ export class EmailService {
     })
   }
 
-  private async send(message: Message): Promise<boolean> {
+  private async send(message: EmailMessage): Promise<boolean> {
     if (!this.isEnabled()) return false
-    const apiKey = this.configService.getMailersendApiKey() as string
-    const fromEmail =
-      this.configService.getEmailFrom() || 'noreply@preciosas.com.br'
-
-    try {
-      const apiUrl = this.configService.getMailersendApiUrl()
-      if (apiUrl) {
-        await this.sendViaHttp(apiUrl, apiKey, {
-          from: { email: fromEmail, name: 'Preciosas Semijoias' },
-          to: [{ email: message.to, name: message.name || message.to }],
-          subject: message.subject,
-          html: message.html,
-          text: message.text
-        })
-      } else {
-        const params = new EmailParams()
-          .setFrom(new Sender(fromEmail, 'Preciosas Semijoias'))
-          .setTo([new Recipient(message.to, message.name)])
-          .setSubject(message.subject)
-          .setHtml(message.html)
-          .setText(message.text)
-        await this.mailerSend?.email.send(params)
-      }
-      this.logger.log(`E-mail "${message.subject}" enviado`, 'EmailService')
-      return true
-    } catch (error) {
-      this.logger.error(
-        `Falha ao enviar e-mail "${message.subject}": ${
-          error instanceof Error ? error.message : JSON.stringify(error)
-        }`,
-        undefined,
-        'EmailService'
-      )
-      return false
-    }
-  }
-
-  // Mesmo contrato da API do MailerSend, mas em outra base URL
-  private async sendViaHttp(
-    apiUrl: string,
-    apiKey: string,
-    body: Record<string, unknown>
-  ): Promise<void> {
-    const res = await fetch(`${apiUrl.replace(/\/$/, '')}/email`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify(body)
-    })
-    if (!res.ok) {
-      throw new Error(`Mail API respondeu ${res.status}: ${await res.text()}`)
-    }
+    return this.sender.send(message)
   }
 }

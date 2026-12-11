@@ -48,6 +48,27 @@ import { ReturnStatus } from '@/modules/return/domain/enums/return-status.enum'
 import { OwnershipTransferStatus } from '@/modules/ownership-transfer/domain/enums/ownership-transfer-status.enum'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import { bulkFactor, seedBulk } from '@/shared/infra/database/seeds/bulk.seed'
+import { seedQuality } from '@/shared/infra/database/seeds/quality.seed'
+import {
+  buildSpecsSeedUseCases,
+  seedSpecs
+} from '@/shared/infra/database/seeds/specs.seed'
+import { OpenQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/open-quality-occurrence.use-case'
+import { CancelQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/cancel-quality-occurrence.use-case'
+import { DiscardQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/discard-quality-occurrence.use-case'
+import { CreateSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/create-supplier-dispatch.use-case'
+import { AddOccurrencesToDispatchUseCase } from '@/modules/quality/application/use-cases/add-occurrences-to-dispatch.use-case'
+import { SendSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/send-supplier-dispatch.use-case'
+import { ResolveDispatchItemUseCase } from '@/modules/quality/application/use-cases/resolve-dispatch-item.use-case'
+import { CloseSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/close-supplier-dispatch.use-case'
+import { seedCatalog } from '@/shared/infra/database/seeds/catalog.seed'
+import { seedCartRules } from '@/shared/infra/database/seeds/cart-rule.seed'
+import { seedCampaign } from '@/shared/infra/database/seeds/campaign.seed'
+import { seedPromotions } from '@/shared/infra/database/seeds/promotion.seed'
+import { seedAccounts } from '@/shared/infra/database/seeds/accounts.seed'
+import { CpfHasher } from '@/shared/infra/crypto/cpf-hasher'
+import { createCpfVault } from '@/shared/infra/crypto/cpf-vault.factory'
+import { ProductModelRepository } from '@/modules/product-model/domain/repositories/product-model.repository'
 
 export const DEV_PASSWORD = 'Preciosas@2026dev'
 
@@ -339,7 +360,8 @@ async function run(app: AppContext) {
 
   // ---- 0. Zera as tabelas de dados ---------------------------------------
   const tables: { tablename: string }[] = await ds.query(
-    `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'migrations'`
+    // site_settings fica de fora: é configuração da administradora (linha única)
+    `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('migrations', 'site_settings')`
   )
   if (tables.length > 0) {
     await ds.query(
@@ -347,6 +369,10 @@ async function run(app: AppContext) {
     )
   }
   console.log(`Tabelas zeradas: ${tables.length}`)
+  // garante a linha única de configurações do site sem sobrescrever edições
+  await ds.query(
+    `INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`
+  )
 
   const createUser = app.get(CreateUserUseCase)
   const updateRole = app.get(UpdateUserRoleUseCase)
@@ -759,6 +785,94 @@ async function run(app: AppContext) {
     )
   }
 
+  // ---- 8b. Qualidade: ocorrências e remessas ao fornecedor (parte 2) ----------
+  // Pelos casos de uso reais; só as datas são ajustadas por SQL. O fornecedor
+  // 2 (Atelier Cristal) fica sem ocorrências de propósito.
+  const quality = await seedQuality({
+    ds,
+    userId: admin.id,
+    supplierIds,
+    daysAgo,
+    openOccurrence: app.get(OpenQualityOccurrenceUseCase),
+    cancelOccurrence: app.get(CancelQualityOccurrenceUseCase),
+    discardOccurrence: app.get(DiscardQualityOccurrenceUseCase),
+    createDispatch: app.get(CreateSupplierDispatchUseCase),
+    addOccurrences: app.get(AddOccurrencesToDispatchUseCase),
+    sendDispatch: app.get(SendSupplierDispatchUseCase),
+    resolveItem: app.get(ResolveDispatchItemUseCase),
+    closeDispatch: app.get(CloseSupplierDispatchUseCase)
+  })
+  console.log(
+    quality.skipped
+      ? `  ${quality.skipped}`
+      : `  qualidade: ${quality.occurrences} ocorrências em ${quality.dispatches} remessas (+ avulsas)`
+  )
+
+  // ---- 8c. Especificações: combinado e conferência da chegada (parte 2b) -----
+  // Pelos casos de uso reais, depois da qualidade (a ocorrência fora do
+  // combinado usa o mesmo `open`). Fora dos modelos do catálogo de exemplo.
+  const specs = await seedSpecs({
+    ds,
+    userId: admin.id,
+    supplierIds,
+    daysAgo,
+    ...buildSpecsSeedUseCases(ds, app.get(OpenQualityOccurrenceUseCase))
+  })
+  console.log(
+    specs.skipped
+      ? `  ${specs.skipped}`
+      : `  especificações: ${specs.items} itens conferidos, ${specs.pieceWeights} pesos por peça, ${specs.occurrences} ocorrências fora do combinado`
+  )
+
+  // ---- 9. Catálogo de exemplo (publicados, destaques, galerias) ---------------
+  // Imagens placeholder; as fotos reais da marca (H6) substituem.
+  await seedCatalog({
+    ds,
+    repository: app.get<ProductModelRepository>('ProductModelRepository'),
+    categoryIds
+  })
+
+  // ---- 10. Contas de clientes e pedidos (CPF cifrado, termos, carteira N:N, roteamento) ----
+  const config = app.get(AppConfigService)
+  const accounts = await seedAccounts({
+    ds,
+    hasher: new CpfHasher(config.getCpfHashKey()),
+    vault: createCpfVault({
+      provider: config.getCpfVaultProvider(),
+      isProduction: config.isProduction(),
+      vaultKey: config.getCpfVaultKey(),
+      kmsKeyId: config.getCpfKmsKeyId(),
+      region: config.getAwsRegion()
+    })
+  })
+  console.log(
+    `  contas de clientes: ${accounts.accounts} · orders: ${accounts.orders} · revendedoras no roteamento: ${accounts.optIn}`
+  )
+
+  // ---- 11. Promoções de exemplo (ativa com limite, agendada, encerrada, percentual) ----
+  const promotions = await seedPromotions(ds)
+  console.log(
+    promotions.skipped
+      ? `  ${promotions.skipped}`
+      : `  promoções: ${promotions.promotions} (ativa e percentual agora, uma agendada, uma encerrada)`
+  )
+
+  // ---- 12. Regras de carrinho (cupom limitado, faixas, X leve Y, combo, primeira compra, encerrada, agendada) ----
+  const cartRules = await seedCartRules(ds)
+  console.log(
+    cartRules.skipped
+      ? `  ${cartRules.skipped}`
+      : `  regras de carrinho: ${cartRules.rules} (cupons NATAL10 e BEMVINDA15, faixas, compre 2 leve 1, combo, uma encerrada, uma agendada)`
+  )
+
+  // ---- 13. Campanha de exemplo (agendada para depois do fim do ano seguinte) ----
+  const campaign = await seedCampaign(ds)
+  console.log(
+    campaign.skipped
+      ? `  ${campaign.skipped}`
+      : '  campanha de exemplo: 1 (agendada, não afeta o site)'
+  )
+
   await printSummary(ds)
 }
 
@@ -808,10 +922,34 @@ async function printSummary(ds: DataSource) {
       `SELECT role || '/' || status k, count(*) n FROM users GROUP BY 1 ORDER BY 1`
     ],
     [
+      'Clientes (por status)',
+      `SELECT status k, count(*) n FROM customers GROUP BY status ORDER BY 1`
+    ],
+    [
+      'Orders',
+      `SELECT status || '/' || assigned_by k, count(*) n FROM orders GROUP BY 1 ORDER BY 1`
+    ],
+    [
+      'Ocorrências de qualidade',
+      `SELECT status || '/' || coalesce(outcome::text, '-') k, count(*) n FROM quality_occurrences GROUP BY 1 ORDER BY 1`
+    ],
+    [
+      'Especificações (combinados, conferências, ocorrências fora do combinado)',
+      `SELECT 'combinados' k, count(*) n FROM model_supplier_specs UNION ALL
+       SELECT 'conferências', count(*) FROM batch_item_specs UNION ALL
+       SELECT 'fora do combinado', count(*) FROM quality_occurrences WHERE reason = 'OUT_OF_SPEC'`
+    ],
+    [
+      'Remessas ao fornecedor',
+      `SELECT status k, count(*) n FROM supplier_dispatches GROUP BY 1 ORDER BY 1`
+    ],
+    [
       'Cadastros',
       `SELECT 'fornecedores' k, count(*) n FROM suppliers UNION ALL
        SELECT 'categorias', count(*) FROM categories UNION ALL
        SELECT 'modelos', count(*) FROM product_models UNION ALL
+       SELECT 'modelos publicados', count(*) FROM product_models WHERE published_at IS NOT NULL UNION ALL
+       SELECT 'destaques', count(*) FROM product_models WHERE is_featured UNION ALL
        SELECT 'lotes', count(*) FROM batches UNION ALL
        SELECT 'clientes', count(*) FROM customers`
     ]

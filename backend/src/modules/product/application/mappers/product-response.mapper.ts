@@ -2,7 +2,14 @@ import { ProductResponseDto } from '@/modules/product/application/dtos/product-r
 import { Product } from '@/modules/product/domain/entities/product.entity'
 
 export class ProductResponseMapper {
-  static toDto(product: Product): ProductResponseDto {
+  /**
+   * `measuredWeightG` (peso próprio da peça) só entra quando o chamador de staff
+   * o buscou à parte (`ProductMeasuredWeightReader`); o Product de domínio nunca o carrega.
+   */
+  static toDto(
+    product: Product,
+    measuredWeightG?: string | null
+  ): ProductResponseDto {
     return {
       id: product.id,
       serialNumber: product.serialNumber.getValue(),
@@ -10,11 +17,20 @@ export class ProductResponseMapper {
       batchId: product.batchId,
       unitCost: product.unitCost.getValue(),
       salePrice: product.salePrice.getValue(),
-      status: product.status
+      status: product.status,
+      ...(measuredWeightG !== undefined ? { measuredWeightG } : {})
     }
   }
 
-  static toDtoList(products: Product[]): ProductResponseDto[] {
-    return products.map((product) => ProductResponseMapper.toDto(product))
+  static toDtoList(
+    products: Product[],
+    measuredWeights?: Map<string, string | null>
+  ): ProductResponseDto[] {
+    return products.map((product) =>
+      ProductResponseMapper.toDto(
+        product,
+        measuredWeights ? (measuredWeights.get(product.id) ?? null) : undefined
+      )
+    )
   }
 }

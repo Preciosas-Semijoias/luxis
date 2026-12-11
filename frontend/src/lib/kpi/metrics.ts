@@ -406,7 +406,16 @@ export function stockByCategoryFromCategorySummary(
     .sort((a, b) => b.value - a.value || b.count - a.count)
 }
 
-/** Peças por situação de cada modelo (para a lista de modelos). */
+/**
+ * Peças por situação de cada modelo (para a lista de modelos).
+ *
+ * `total` ("Peças" do modelo) conta as peças VIVAS: estoque, com revendedora,
+ * vendidas, reservadas (QUARANTINE) e no fornecedor (AT_SUPPLIER). Perdidas
+ * (LOST) ficam de fora: numa troca a original vira LOST e nasce uma peça nova,
+ * então excluir LOST mantém o total estável sem precisar saber qual peça nasceu
+ * de troca; reembolso e perda sem solução reduzem o total, como deve ser. O
+ * painel "peças por status" continua listando LOST à parte.
+ */
 export function modelCountsFromSummary(rows: ProductSummaryRow[]) {
   const byModel = new Map<
     string,
@@ -426,7 +435,7 @@ export function modelCountsFromSummary(rows: ProductSummaryRow[]) {
       sold: 0,
       stockCost: 0
     }
-    entry.total += row.count
+    if (row.status !== 'LOST') entry.total += row.count
     if (row.status === 'IN_STOCK') {
       entry.inStock += row.count
       entry.stockCost += amount(row.totalCost)

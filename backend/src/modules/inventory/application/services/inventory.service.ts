@@ -20,7 +20,7 @@ export class InventoryService implements IInventoryService {
     user: UserPayload
   ) {
     this.logger.warn(
-      `Adding products to reseller ${resellerId} - Requested by user ${user.email}`,
+      `Adding products to reseller ${resellerId} - Requested by user ${user.id}`,
       'InventoryService'
     )
     let inventory = await this.inventoryRepository.findByResellerId(resellerId)
@@ -43,7 +43,7 @@ export class InventoryService implements IInventoryService {
     user: UserPayload
   ) {
     this.logger.warn(
-      `Removing products from reseller ${resellerId} - Requested by user ${user.email}`,
+      `Removing products from reseller ${resellerId} - Requested by user ${user.id}`,
       'InventoryService'
     )
     const inventory =
@@ -67,7 +67,7 @@ export class InventoryService implements IInventoryService {
     user: UserPayload
   ): Promise<Inventory | null> {
     this.logger.log(
-      `Getting inventory for reseller ${resellerId} - Requested by user ${user.email}`,
+      `Getting inventory for reseller ${resellerId} - Requested by user ${user.id}`,
       'InventoryService'
     )
     return this.inventoryRepository.findByResellerId(resellerId)

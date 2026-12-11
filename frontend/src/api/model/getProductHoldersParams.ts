@@ -7,8 +7,6 @@
  */
 
 export type GetProductHoldersParams = {
-/**
- * Ids das peças (até 200, as da página que está na tela).
- */
-ids: string[];
+  /** Ids das peças (até 200, as da página que está na tela). */
+  ids: string[];
 };

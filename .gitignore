@@ -5,14 +5,37 @@ build
 .env
 .env.local
 .env.development
+.cognito/
 .env.production
 .env.test
 yarn.lock
 next-env.d.ts
 .next
 .DS_Store
-.github
+.github/instructions
 .yarn
 # Ambiente de dev
 dev/.mobile-report
+dev/.lighthouse-report
 .mock-data
+
+# Supervisor do plano e worktrees dos subagentes
+dev/.plan-runner
+.worktrees
+
+# Worktrees dos subagentes do Claude Code
+.claude/worktrees
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+*.tfplan
+infra/**/plan.json
+infra/envs/prod/backend.hcl
+site/tsconfig.tsbuildinfo
+
+# Artefato do tsc incremental (gerado pelo typecheck)
+frontend/tsconfig.tsbuildinfo

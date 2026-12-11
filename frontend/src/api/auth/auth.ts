@@ -43,6 +43,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -91,25 +111,11 @@ export const getLoginUrl = () => {
  */
 export const login = async (loginDto: LoginDto, options?: Parameters<typeof customInstance>[1]): Promise<loginResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<loginResponse>(getLoginUrl(),
+  return customInstance<loginResponse>(getLoginUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(loginDto)
   }
 );}
@@ -152,9 +158,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginMutationError = ErrorType<void>
     export type LoginMutationVariables = {data: LoginDto}
 
-    /**
- * @summary Login
- */
+    /** @summary Login */
 export const useLogin = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -237,9 +241,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LogoutMutationError = ErrorType<unknown>
 
 
-    /**
- * @summary Logout
- */
+    /** @summary Logout */
 export const useLogout = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -275,25 +277,11 @@ export const getForgotPasswordUrl = () => {
  */
 export const forgotPassword = async (requestPasswordResetDto: RequestPasswordResetDto, options?: Parameters<typeof customInstance>[1]): Promise<forgotPasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<forgotPasswordResponse>(getForgotPasswordUrl(),
+  return customInstance<forgotPasswordResponse>(getForgotPasswordUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(requestPasswordResetDto)
   }
 );}
@@ -336,9 +324,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ForgotPasswordMutationError = ErrorType<unknown>
     export type ForgotPasswordMutationVariables = {data: RequestPasswordResetDto}
 
-    /**
- * @summary Forgot password
- */
+    /** @summary Forgot password */
 export const useForgotPassword = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgotPassword>>, TError,ForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -416,6 +402,7 @@ export type ListPasswordResetRequestsQueryResult = NonNullable<Awaited<ReturnTyp
 export type ListPasswordResetRequestsQueryError = ErrorType<unknown>
 
 
+/** @summary List password reset requests (Admin only) */
 export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof listPasswordResetRequests>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasswordResetRequests>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -426,6 +413,7 @@ export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof l
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List password reset requests (Admin only) */
 export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof listPasswordResetRequests>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasswordResetRequests>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -436,14 +424,12 @@ export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof l
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List password reset requests (Admin only) */
 export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof listPasswordResetRequests>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasswordResetRequests>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List password reset requests (Admin only)
- */
-
+/** @summary List password reset requests (Admin only) */
 export function useListPasswordResetRequests<TData = Awaited<ReturnType<typeof listPasswordResetRequests>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasswordResetRequests>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -545,9 +531,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApprovePasswordResetRequestMutationError = ErrorType<void>
     export type ApprovePasswordResetRequestMutationVariables = {id: string}
 
-    /**
- * @summary Approve password reset request (Admin only)
- */
+    /** @summary Approve password reset request (Admin only) */
 export const useApprovePasswordResetRequest = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approvePasswordResetRequest>>, TError,ApprovePasswordResetRequestMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -642,9 +626,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RejectPasswordResetRequestMutationError = ErrorType<void>
     export type RejectPasswordResetRequestMutationVariables = {id: string}
 
-    /**
- * @summary Reject password reset request (Admin only)
- */
+    /** @summary Reject password reset request (Admin only) */
 export const useRejectPasswordResetRequest = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectPasswordResetRequest>>, TError,RejectPasswordResetRequestMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -687,25 +669,11 @@ export const getResetPasswordUrl = () => {
  */
 export const resetPassword = async (resetPasswordDto: ResetPasswordDto, options?: Parameters<typeof customInstance>[1]): Promise<resetPasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<resetPasswordResponse>(getResetPasswordUrl(),
+  return customInstance<resetPasswordResponse>(getResetPasswordUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resetPasswordDto)
   }
 );}
@@ -748,9 +716,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResetPasswordMutationError = ErrorType<void>
     export type ResetPasswordMutationVariables = {data: ResetPasswordDto}
 
-    /**
- * @summary Reset password
- */
+    /** @summary Reset password */
 export const useResetPassword = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetPassword>>, TError,ResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -798,25 +764,11 @@ export const getChangePasswordUrl = () => {
  */
 export const changePassword = async (changePasswordDto: ChangePasswordDto, options?: Parameters<typeof customInstance>[1]): Promise<changePasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<changePasswordResponse>(getChangePasswordUrl(),
+  return customInstance<changePasswordResponse>(getChangePasswordUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changePasswordDto)
   }
 );}
@@ -859,9 +811,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ChangePasswordMutationError = ErrorType<void>
     export type ChangePasswordMutationVariables = {data: ChangePasswordDto}
 
-    /**
- * @summary Change password
- */
+    /** @summary Change password */
 export const useChangePassword = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,ChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -946,6 +896,7 @@ export type ResetPasswordPageQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ResetPasswordPageQueryError = ErrorType<unknown>
 
 
+/** @summary Reset password page (Development only) */
 export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPasswordPage>>, TError = ErrorType<unknown>>(
  params: ResetPasswordPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof resetPasswordPage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -956,6 +907,7 @@ export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPass
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Reset password page (Development only) */
 export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPasswordPage>>, TError = ErrorType<unknown>>(
  params: ResetPasswordPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resetPasswordPage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -966,14 +918,12 @@ export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPass
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Reset password page (Development only) */
 export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPasswordPage>>, TError = ErrorType<unknown>>(
  params: ResetPasswordPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resetPasswordPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Reset password page (Development only)
- */
-
+/** @summary Reset password page (Development only) */
 export function useResetPasswordPage<TData = Awaited<ReturnType<typeof resetPasswordPage>>, TError = ErrorType<unknown>>(
  params: ResetPasswordPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resetPasswordPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -1079,7 +1029,6 @@ export function useAuthGetStyles<TData = Awaited<ReturnType<typeof authGetStyles
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authGetStyles>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useAuthGetStyles<TData = Awaited<ReturnType<typeof authGetStyles>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authGetStyles>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -1185,7 +1134,6 @@ export function useAuthGetScript<TData = Awaited<ReturnType<typeof authGetScript
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authGetScript>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useAuthGetScript<TData = Awaited<ReturnType<typeof authGetScript>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authGetScript>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -1282,9 +1230,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type VerifyTokenMutationError = ErrorType<void>
 
 
-    /**
- * @summary Verify JWT token
- */
+    /** @summary Verify JWT token */
 export const useVerifyToken = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyToken>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

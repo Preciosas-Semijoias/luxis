@@ -20,7 +20,11 @@ import { useCreateIntent } from '@/components/layout/command-menu'
 import { CustomersKpis } from '@/components/kpi/screens/registry-kpis'
 import { KpiStripBody } from '@/components/kpi/kpi-strip'
 
-export function CustomersPage() {
+/**
+ * `readOnly` = visão da administração: lista todas as clientes (com e-mail,
+ * CPF mascarado e situação), sem cadastrar, editar nem indicadores de carteira.
+ */
+export function CustomersPage({ readOnly = false }: { readOnly?: boolean }) {
   const t = useTranslations('CustomersPage')
   const tEmpty = useTranslations('EmptyStates')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -54,7 +58,15 @@ export function CustomersPage() {
     }
   }
 
-  useCreateIntent(handleNewCustomer)
+  useCreateIntent(readOnly ? undefined : handleNewCustomer)
+
+  if (readOnly) {
+    return (
+      <KpiStripBody>
+        <CustomersTable readOnly storageKey="admin-customers" />
+      </KpiStripBody>
+    )
+  }
 
   return (
     <>

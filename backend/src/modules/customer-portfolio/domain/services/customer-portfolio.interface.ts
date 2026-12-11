@@ -12,6 +12,12 @@ export interface ICustomerPortfolioService {
     customerIds: UUID[],
     user: UserPayload
   ): Promise<void>
+  /** Venda: garante a cliente na carteira da vendedora (idempotente). */
+  addCustomerOnSale(resellerId: UUID, customerId: UUID): Promise<void>
+  /** Pedido atendido (CONTACTED/SOLD): garante a cliente na carteira (idempotente). */
+  addCustomerOnOrderHandled(resellerId: UUID, customerId: UUID): Promise<void>
+  /** Em quantas carteiras a cliente está. */
+  countPortfoliosWithCustomer(customerId: UUID): Promise<number>
   getPortfolio(
     resellerId: UUID,
     user: UserPayload

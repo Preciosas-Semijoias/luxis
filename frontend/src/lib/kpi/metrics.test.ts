@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { ProductSummaryRow } from '@/lib/kpi/metrics'
 import {
   amount,
   batchesMetrics,
@@ -423,6 +424,39 @@ describe('resumo de produtos (agregado no banco)', () => {
       stockCost: 0
     })
     expect(counts.get('m3')).toBeUndefined()
+  })
+
+  it('"Peças" do modelo = peças vivas: reservadas e no fornecedor contam, perdidas não (troca não infla o total)', () => {
+    const row = (status: string, count: number, totalCost = 0) =>
+      ({
+        modelId: 'mq',
+        status,
+        count,
+        totalCost,
+        totalSalePrice: 0
+      }) as ProductSummaryRow
+    // Antes da troca: 5 em estoque. Troca: a original vira LOST e nasce 1 nova em estoque.
+    const before = modelCountsFromSummary([row('IN_STOCK', 5, 100)])
+    const afterExchange = modelCountsFromSummary([
+      row('IN_STOCK', 5, 100),
+      row('LOST', 1)
+    ])
+    expect(afterExchange.get('mq')?.total).toBe(before.get('mq')?.total)
+    // Reserva e envio ao fornecedor: a peça continua sendo nossa
+    const reserved = modelCountsFromSummary([
+      row('IN_STOCK', 3, 60),
+      row('QUARANTINE', 1),
+      row('AT_SUPPLIER', 1)
+    ])
+    expect(reserved.get('mq')).toEqual({
+      total: 5,
+      inStock: 3,
+      assigned: 0,
+      sold: 0,
+      stockCost: 60
+    })
+    // Só perdidas: o modelo fica com 0 peças (a entrada existe, vazia)
+    expect(modelCountsFromSummary([row('LOST', 2)]).get('mq')?.total).toBe(0)
   })
 
   it('sem peças nenhum número quebra', () => {

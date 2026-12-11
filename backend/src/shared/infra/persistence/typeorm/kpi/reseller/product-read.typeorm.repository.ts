@@ -57,8 +57,8 @@ export class ProductReadTypeormRepository implements ProductReadRepository {
           model.id::text AS "modelId",
           model.name AS "modelName",
           COUNT(*)::int AS "quantity",
-          MAX(product.sale_price)::text AS "salePrice",
-          COALESCE(SUM(product.sale_price), 0)::text AS "totalValue"
+          MAX(COALESCE(sale_product.applied_price, product.sale_price))::text AS "salePrice",
+          COALESCE(SUM(COALESCE(sale_product.applied_price, product.sale_price)), 0)::text AS "totalValue"
         FROM sales sale
         INNER JOIN sale_products sale_product ON sale_product.sale_id = sale.id
         INNER JOIN products product ON product.id = sale_product.product_id

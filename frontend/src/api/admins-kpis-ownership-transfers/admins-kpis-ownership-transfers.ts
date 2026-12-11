@@ -44,6 +44,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -107,25 +127,11 @@ export const getOwnershipTransfersByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getOwnershipTransfersByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getOwnershipTransfersByResellerIdResponse>(getGetOwnershipTransfersByResellerIdUrl(id,params),
+  return customInstance<getOwnershipTransfersByResellerIdResponse>(getGetOwnershipTransfersByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -167,6 +173,7 @@ export type GetOwnershipTransfersByResellerIdQueryResult = NonNullable<Awaited<R
 export type GetOwnershipTransfersByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Ownership Transfers By Reseller Id */
 export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -179,6 +186,7 @@ export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers By Reseller Id */
 export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -191,16 +199,14 @@ export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers By Reseller Id */
 export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Ownership Transfers By Reseller Id
- */
-
+/** @summary Get Ownership Transfers By Reseller Id */
 export function useGetOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -267,25 +273,11 @@ export const getTotalOwnershipTransfersByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalOwnershipTransfersByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalOwnershipTransfersByResellerIdResponse>(getGetTotalOwnershipTransfersByResellerIdUrl(id,params),
+  return customInstance<getTotalOwnershipTransfersByResellerIdResponse>(getGetTotalOwnershipTransfersByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -327,6 +319,7 @@ export type GetTotalOwnershipTransfersByResellerIdQueryResult = NonNullable<Awai
 export type GetTotalOwnershipTransfersByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Total Ownership Transfers By Reseller Id */
 export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -339,6 +332,7 @@ export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<Return
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers By Reseller Id */
 export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -351,16 +345,14 @@ export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<Return
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers By Reseller Id */
 export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Ownership Transfers By Reseller Id
- */
-
+/** @summary Get Total Ownership Transfers By Reseller Id */
 export function useGetTotalOwnershipTransfersByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -425,25 +417,11 @@ export const getGetOwnershipTransfersInPeriodUrl = (params: GetOwnershipTransfer
 export const getOwnershipTransfersInPeriod = async (paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetOwnershipTransfersInPeriodParams, options?: Parameters<typeof customInstance>[1]): Promise<getOwnershipTransfersInPeriodResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getOwnershipTransfersInPeriodResponse>(getGetOwnershipTransfersInPeriodUrl(params),
+  return customInstance<getOwnershipTransfersInPeriodResponse>(getGetOwnershipTransfersInPeriodUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsWithMandatoryPeriodDto)
   }
 );}
@@ -483,6 +461,7 @@ export type GetOwnershipTransfersInPeriodQueryResult = NonNullable<Awaited<Retur
 export type GetOwnershipTransfersInPeriodQueryError = ErrorType<void>
 
 
+/** @summary Get Ownership Transfers In Period */
 export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetOwnershipTransfersInPeriodParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError, TData>> & Pick<
@@ -494,6 +473,7 @@ export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers In Period */
 export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError, TData>> & Pick<
@@ -505,15 +485,13 @@ export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers In Period */
 export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Ownership Transfers In Period
- */
-
+/** @summary Get Ownership Transfers In Period */
 export function useGetOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -577,25 +555,11 @@ export const getGetTotalOwnershipTransfersInPeriodUrl = (params: GetTotalOwnersh
 export const getTotalOwnershipTransfersInPeriod = async (paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalOwnershipTransfersInPeriodParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalOwnershipTransfersInPeriodResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalOwnershipTransfersInPeriodResponse>(getGetTotalOwnershipTransfersInPeriodUrl(params),
+  return customInstance<getTotalOwnershipTransfersInPeriodResponse>(getGetTotalOwnershipTransfersInPeriodUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsWithMandatoryPeriodDto)
   }
 );}
@@ -635,6 +599,7 @@ export type GetTotalOwnershipTransfersInPeriodQueryResult = NonNullable<Awaited<
 export type GetTotalOwnershipTransfersInPeriodQueryError = ErrorType<void>
 
 
+/** @summary Get Total Ownership Transfers In Period */
 export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalOwnershipTransfersInPeriodParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError, TData>> & Pick<
@@ -646,6 +611,7 @@ export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers In Period */
 export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError, TData>> & Pick<
@@ -657,15 +623,13 @@ export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers In Period */
 export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Ownership Transfers In Period
- */
-
+/** @summary Get Total Ownership Transfers In Period */
 export function useGetTotalOwnershipTransfersInPeriod<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalOwnershipTransfersInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -731,25 +695,11 @@ export const getOwnershipTransfersReceivedByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersReceivedByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getOwnershipTransfersReceivedByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getOwnershipTransfersReceivedByResellerIdResponse>(getGetOwnershipTransfersReceivedByResellerIdUrl(id,params),
+  return customInstance<getOwnershipTransfersReceivedByResellerIdResponse>(getGetOwnershipTransfersReceivedByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -791,6 +741,7 @@ export type GetOwnershipTransfersReceivedByResellerIdQueryResult = NonNullable<A
 export type GetOwnershipTransfersReceivedByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Ownership Transfers Received By Reseller Id */
 export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -803,6 +754,7 @@ export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<Ret
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers Received By Reseller Id */
 export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -815,16 +767,14 @@ export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<Ret
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers Received By Reseller Id */
 export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersReceivedByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersReceivedByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Ownership Transfers Received By Reseller Id
- */
-
+/** @summary Get Ownership Transfers Received By Reseller Id */
 export function useGetOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -891,25 +841,11 @@ export const getTotalOwnershipTransfersReceivedByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersReceivedByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalOwnershipTransfersReceivedByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalOwnershipTransfersReceivedByResellerIdResponse>(getGetTotalOwnershipTransfersReceivedByResellerIdUrl(id,params),
+  return customInstance<getTotalOwnershipTransfersReceivedByResellerIdResponse>(getGetTotalOwnershipTransfersReceivedByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -951,6 +887,7 @@ export type GetTotalOwnershipTransfersReceivedByResellerIdQueryResult = NonNulla
 export type GetTotalOwnershipTransfersReceivedByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Total Ownership Transfers Received By Reseller Id */
 export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -963,6 +900,7 @@ export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaite
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers Received By Reseller Id */
 export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -975,16 +913,14 @@ export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaite
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers Received By Reseller Id */
 export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersReceivedByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersReceivedByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Ownership Transfers Received By Reseller Id
- */
-
+/** @summary Get Total Ownership Transfers Received By Reseller Id */
 export function useGetTotalOwnershipTransfersReceivedByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersReceivedByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1051,25 +987,11 @@ export const getOwnershipTransfersGivenByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersGivenByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getOwnershipTransfersGivenByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getOwnershipTransfersGivenByResellerIdResponse>(getGetOwnershipTransfersGivenByResellerIdUrl(id,params),
+  return customInstance<getOwnershipTransfersGivenByResellerIdResponse>(getGetOwnershipTransfersGivenByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -1111,6 +1033,7 @@ export type GetOwnershipTransfersGivenByResellerIdQueryResult = NonNullable<Awai
 export type GetOwnershipTransfersGivenByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Ownership Transfers Given By Reseller Id */
 export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1123,6 +1046,7 @@ export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<Return
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers Given By Reseller Id */
 export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1135,16 +1059,14 @@ export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<Return
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Ownership Transfers Given By Reseller Id */
 export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetOwnershipTransfersGivenByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersGivenByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Ownership Transfers Given By Reseller Id
- */
-
+/** @summary Get Ownership Transfers Given By Reseller Id */
 export function useGetOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1211,25 +1133,11 @@ export const getTotalOwnershipTransfersGivenByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersGivenByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalOwnershipTransfersGivenByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalOwnershipTransfersGivenByResellerIdResponse>(getGetTotalOwnershipTransfersGivenByResellerIdUrl(id,params),
+  return customInstance<getTotalOwnershipTransfersGivenByResellerIdResponse>(getGetTotalOwnershipTransfersGivenByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -1271,6 +1179,7 @@ export type GetTotalOwnershipTransfersGivenByResellerIdQueryResult = NonNullable
 export type GetTotalOwnershipTransfersGivenByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Total Ownership Transfers Given By Reseller Id */
 export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1283,6 +1192,7 @@ export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<R
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers Given By Reseller Id */
 export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -1295,16 +1205,14 @@ export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<R
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Ownership Transfers Given By Reseller Id */
 export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetTotalOwnershipTransfersGivenByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalOwnershipTransfersGivenByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Ownership Transfers Given By Reseller Id
- */
-
+/** @summary Get Total Ownership Transfers Given By Reseller Id */
 export function useGetTotalOwnershipTransfersGivenByResellerId<TData = Awaited<ReturnType<typeof getTotalOwnershipTransfersGivenByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,

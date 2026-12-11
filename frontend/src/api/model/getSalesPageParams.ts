@@ -9,42 +9,30 @@ import type { GetSalesPagePaymentMethodItem } from './getSalesPagePaymentMethodI
 import type { GetSalesPageStatusItem } from './getSalesPageStatusItem';
 
 export type GetSalesPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por nome do cliente ou da revendedora.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: saleDate, totalAmount, status, paymentMethod, customerName, resellerName.
- */
-sort?: string;
-status?: GetSalesPageStatusItem[];
-paymentMethod?: GetSalesPagePaymentMethodItem[];
-/**
- * Ids de revendedoras.
- */
-resellerId?: string[];
-/**
- * Ids de clientes.
- */
-customerId?: string[];
-/**
- * Total mínimo.
- */
-minTotal?: number;
-/**
- * Total máximo.
- */
-maxTotal?: number;
-soldFrom?: string;
-soldTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por nome do cliente ou da revendedora.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: saleDate, totalAmount, status, paymentMethod, customerName, resellerName. */
+  sort?: string;
+  status?: GetSalesPageStatusItem[];
+  paymentMethod?: GetSalesPagePaymentMethodItem[];
+  /** Ids de revendedoras. */
+  resellerId?: string[];
+  /** Ids de clientes. */
+  customerId?: string[];
+  /** Total mínimo. */
+  minTotal?: number;
+  /** Total máximo. */
+  maxTotal?: number;
+  soldFrom?: string;
+  soldTo?: string;
 };

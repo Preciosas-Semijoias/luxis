@@ -2,7 +2,8 @@
   "name": "monorepo",
   "workspaces": [
     "backend",
-    "frontend"
+    "frontend",
+    "site"
   ],
   "private": true,
   "engines": {
@@ -10,21 +11,24 @@
     "npm": ">=11.9.0"
   },
   "scripts": {
-    "start": "docker compose up -d --wait postgres mailpit mocks && concurrently -k -n BACKEND,FRONTEND -c cyan.bgGray,green.bgGray --prefix \"[{name}:{pid}]\" \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\"",
-    "dev:setup": "docker compose --profile app up -d --wait && npm run dev:reset && node dev/urls.mjs",
+    "start": "docker compose up -d --wait postgres mailpit mocks && concurrently -k -n BACKEND,FRONTEND,SITE -c cyan.bgGray,green.bgGray,magenta.bgGray --prefix \"[{name}:{pid}]\" \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\" \"npm --prefix site run dev\"",
+    "dev:setup": "docker compose up -d --wait cognito-local && node dev/cognito-local-setup.mjs && docker compose --profile app up -d --wait && npm run dev:reset && node dev/urls.mjs",
     "dev:up": "docker compose --profile app up -d --wait && node dev/urls.mjs",
+    "dev:repair": "docker compose --profile app stop backend frontend site && docker compose --profile app run --rm deps && docker compose --profile app up -d --wait && node dev/urls.mjs",
     "dev:reset": "docker compose exec backend npm run seed:dev",
-    "dev:infra": "docker compose up -d --wait postgres mailpit mocks && node dev/urls.mjs",
-    "dev:logs": "docker compose --profile app logs -f --tail 100 backend frontend mocks",
+    "dev:infra": "docker compose up -d --wait postgres mailpit mocks cognito-local && node dev/urls.mjs",
+    "dev:logs": "docker compose --profile app logs -f --tail 100 backend frontend site mocks",
     "dev:down": "docker compose --profile app down",
     "dev:urls": "node dev/urls.mjs",
-    "api:generate": "npm run generate:spec -w backend && npm run generate:api -w frontend && npm run generate:types -w frontend",
-    "api:check": "npm run api:generate && git diff --exit-code --stat -- backend/openapi.json frontend/src/api frontend/src/types/openapi.d.ts",
+    "api:generate": "npm run generate:spec -w backend && npm run generate:api -w frontend && npm run generate:types -w frontend && npm run generate:api -w site",
+    "api:check": "npm run api:generate && git diff --exit-code --stat -- backend/openapi.json frontend/src/api frontend/src/types/openapi.d.ts site/src/api",
     "dev:mobile-check": "node dev/mobile-check.mjs",
-    "check": "biome check backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs",
-    "format": "biome format --write backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs",
-    "lint": "biome lint backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs",
-    "typecheck": "cd frontend && npx tsc --noEmit && cd ../backend && npx tsc --noEmit",
+    "dev:mocks-test": "node --test dev/mock-services/server.test.mjs",
+    "dev:lighthouse": "node dev/lighthouse-site.mjs",
+    "check": "biome check backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs site/src site/*.ts site/*.mts site/*.mjs",
+    "format": "biome format --write backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs site/src site/*.ts site/*.mts site/*.mjs",
+    "lint": "biome lint backend/src backend/test frontend/src frontend/*.ts frontend/*.mts frontend/*.mjs site/src site/*.ts site/*.mts site/*.mjs",
+    "typecheck": "cd frontend && npx tsc --noEmit && cd ../site && npx tsc --noEmit && cd ../backend && npx tsc --noEmit",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:reset": "docker compose rm -sfv postgres && docker volume rm -f preciosas_postgres_data && docker compose up -d --wait postgres",
@@ -32,10 +36,21 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.13",
+    "chrome-launcher": "^1.2.3",
     "concurrently": "^10.0.5",
     "jest-util": "^30.5.1",
+    "lighthouse": "^13.7.0",
     "puppeteer-core": "^24.43.1",
     "typeorm": "^1.1.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "exceljs": {
+      "glob": "^14.0.7",
+      "uuid": "^14.0.2"
+    },
+    "@fastify/static": {
+      "glob": "^14.0.7"
+    }
   }
 }

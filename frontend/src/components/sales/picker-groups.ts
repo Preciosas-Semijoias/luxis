@@ -1,5 +1,6 @@
 import type { GetAvailableCategoriesDto } from '@/lib/api-types'
 import type { GetSaleProductDto } from '@/api/model'
+import { isSellableStatus } from '@/lib/quality'
 import { type PickerGroup, readPrice, readValue } from '@/components/form'
 
 /**
@@ -47,11 +48,15 @@ export function categoriesToPickerGroups(
         title: model.modelName,
         subtitle: category.categoryName,
         imageUrl: model.imageUrl || undefined,
-        items: model.products.map((product) => ({
-          id: String(product.id),
-          label: readValue(product.serialNumber),
-          price: readPrice(product.salePrice)
-        }))
+        items: model.products
+          .filter((product) =>
+            isSellableStatus((product as { status?: string }).status)
+          )
+          .map((product) => ({
+            id: String(product.id),
+            label: readValue(product.serialNumber),
+            price: readPrice(product.salePrice)
+          }))
       }
     })
   )

@@ -7,7 +7,14 @@ import { PoliciesGuard } from '@/shared/infra/auth/guards/policies.guard'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import { ReadInventoryPolicy } from '@/shared/infra/auth/policies/inventory/read-inventory.policy'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
-import { UseGuards, Controller, Get, HttpCode, Param } from '@nestjs/common'
+import {
+  UseGuards,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe
+} from '@nestjs/common'
 import {
   ApiTags,
   ApiBearerAuth,
@@ -42,10 +49,10 @@ export class InventoryController {
   @Get(':id')
   async getAll(
     @CurrentUser() user: UserPayload,
-    @Param('id') id: UUID
+    @Param('id', ParseUUIDPipe) id: UUID
   ): Promise<GetInventoryByIdReturnDto> {
     this.logger.log(
-      `Getting inventory for reseller ${id} - Requested by user ${user.email}`,
+      `Getting inventory for reseller ${id} - Requested by user ${user.id}`,
       'InventoryController'
     )
     return await this.getInventoryByIdUseCase.execute(id, user)

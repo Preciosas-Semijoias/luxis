@@ -22,4 +22,12 @@ export class SaleProductTypeOrmEntity {
 
   @Column('int', { name: 'position' })
   position: number
+
+  @Column('numeric', {
+    name: 'applied_price',
+    precision: 10,
+    scale: 2,
+    nullable: true
+  })
+  appliedPrice: string | null
 }

@@ -49,6 +49,10 @@ import { GetTotalOwnershipTransfersGivenByResellerIdKpiUseCase } from '@/modules
 import { OwnershipTransferTypeOrmEntity } from '@/shared/infra/persistence/typeorm/ownership-transfer/ownership-transfer.typeorm.entity'
 import { ReturnTypeOrmEntity } from '@/shared/infra/persistence/typeorm/return/return.typeorm.entity'
 import { GetSalesAggregatedByDayUseCase } from '@/modules/kpi/admin/application/use-cases/sale/get-sales-aggregated-by-day-kpi.use-case'
+import { AdminOrderKpiController } from '@/modules/kpi/admin/presentation/order-kpi.controller'
+import { GetOrderKpiSummaryUseCase } from '@/modules/kpi/admin/application/use-cases/order/get-order-kpi-summary-kpi.use-case'
+import { GetOrdersByResellerUseCase } from '@/modules/kpi/admin/application/use-cases/order/get-orders-by-reseller-kpi.use-case'
+import { OrderReadTypeormRepository } from '@/shared/infra/persistence/typeorm/kpi/admin/order-read.typeorm.repository'
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -64,7 +68,8 @@ import { GetSalesAggregatedByDayUseCase } from '@/modules/kpi/admin/application/
     AdminProductKpiController,
     AdminSaleKpiController,
     AdminReturnKpiController,
-    AdminOwnershipTransferKpiController
+    AdminOwnershipTransferKpiController,
+    AdminOrderKpiController
   ],
   providers: [
     CustomLogger,
@@ -101,12 +106,15 @@ import { GetSalesAggregatedByDayUseCase } from '@/modules/kpi/admin/application/
     GetTotalOwnershipTransfersReceivedByResellerIdKpiUseCase,
     GetOwnershipTransfersGivenByResellerIdKpiUseCase,
     GetTotalOwnershipTransfersGivenByResellerIdKpiUseCase,
+    GetOrderKpiSummaryUseCase,
+    GetOrdersByResellerUseCase,
     { provide: 'CaslAbilityFactory', useClass: CaslAbilityFactory },
     {
       provide: 'ProductReadRepository',
       useClass: ProductReadTypeormRepository
     },
     { provide: 'SaleReadRepository', useClass: SaleReadTypeormRepository },
+    { provide: 'OrderReadRepository', useClass: OrderReadTypeormRepository },
     { provide: 'ReturnReadRepository', useClass: ReturnReadTypeormRepository },
     {
       provide: 'OwnershipTransferReadRepository',

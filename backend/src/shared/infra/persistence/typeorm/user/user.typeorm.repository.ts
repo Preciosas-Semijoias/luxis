@@ -36,13 +36,20 @@ export class UserTypeOrmRepository implements UserRepository {
     private readonly repository: Repository<UserTypeOrmEntity>
   ) {}
 
-  async findPage(query: UserPageQueryDto): Promise<UserPage> {
+  async findPage(
+    query: UserPageQueryDto,
+    options: { emailHidden?: boolean } = {}
+  ): Promise<UserPage> {
+    const hidden = options.emailHidden === true
     const base = () =>
-      this.applyFilters(this.repository.createQueryBuilder('u'), query)
+      this.applyFilters(this.repository.createQueryBuilder('u'), query, hidden)
     return runPage({
       base,
       alias: 'u',
-      sortColumns: SORT_COLUMNS,
+      // Sem acesso ao e-mail, ordenar por ele vazaria a ordem dos endereços.
+      sortColumns: hidden
+        ? { ...SORT_COLUMNS, email: SORT_COLUMNS.fullName }
+        : SORT_COLUMNS,
       defaultSort: ['fullName', 'ASC'],
       query,
       toDomain: (entities) => entities.map(UserMapper.toDomain)
@@ -51,12 +58,16 @@ export class UserTypeOrmRepository implements UserRepository {
 
   private applyFilters(
     qb: SelectQueryBuilder<UserTypeOrmEntity>,
-    query: UserPageQueryDto
+    query: UserPageQueryDto,
+    emailHidden = false
   ) {
     const search = query.search?.trim()
+    // Quem não vê o e-mail também não o usa como filtro (acertar o filtro revelaria o dado).
     if (search)
       qb.andWhere(
-        "(CONCAT(u.name, ' ', u.surname) ILIKE :term OR u.email ILIKE :term OR u.phone ILIKE :term)",
+        emailHidden
+          ? "(CONCAT(u.name, ' ', u.surname) ILIKE :term OR u.phone ILIKE :term)"
+          : "(CONCAT(u.name, ' ', u.surname) ILIKE :term OR u.email ILIKE :term OR u.phone ILIKE :term)",
         { term: likeTerm(search) }
       )
     if (query.role?.length)
@@ -129,6 +140,24 @@ export class UserTypeOrmRepository implements UserRepository {
     const updatedEntity = await this.repository.findOne({ where: { id } })
     if (!updatedEntity) throw new NotFoundException('User not found')
     return UserMapper.toDomain(updatedEntity)
+  }
+
+  async updateLocation(
+    id: UUID,
+    lat: number | null,
+    lng: number | null
+  ): Promise<User> {
+    await this.repository.update(id, { lat, lng })
+    const entity = await this.repository.findOne({ where: { id } })
+    if (!entity) throw new NotFoundException('User not found')
+    return UserMapper.toDomain(entity)
+  }
+
+  async updateOrdersOptIn(id: UUID, enabled: boolean): Promise<User> {
+    await this.repository.update(id, { ordersOptIn: enabled })
+    const entity = await this.repository.findOne({ where: { id } })
+    if (!entity) throw new NotFoundException('User not found')
+    return UserMapper.toDomain(entity)
   }
 
   async updateStatus(id: UUID, status: UserStatus): Promise<User> {

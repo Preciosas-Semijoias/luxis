@@ -5,12 +5,17 @@ import {
   CircleHelp,
   Cog,
   FileBox,
+  GalleryHorizontalEnd,
+  Inbox,
+  Megaphone,
   Package,
   PackageOpen,
   PackagePlus,
   type LucideIcon,
   Repeat,
+  ShieldAlert,
   RotateCcw,
+  Tag,
   ShoppingBag,
   ShoppingCart,
   Store,
@@ -30,6 +35,8 @@ export type PageEntry = {
   group: 'overview' | 'registers' | 'operations' | 'people' | 'support'
   /** Atalhos de criação que a página entende via `?new=1`. */
   createHref?: string
+  /** Só ADMIN vê a página no ⌘K. */
+  adminOnly?: boolean
 }
 
 /**
@@ -53,6 +60,27 @@ export const PAGE_INDEX: Record<PageArea, PageEntry[]> = {
       icon: FileBox,
       group: 'registers',
       createHref: '/home/models?new=1'
+    },
+    {
+      id: 'catalog',
+      href: '/home/catalog',
+      icon: GalleryHorizontalEnd,
+      group: 'registers',
+      adminOnly: true
+    },
+    {
+      id: 'promotions',
+      href: '/home/promotions',
+      icon: Tag,
+      group: 'registers',
+      adminOnly: true
+    },
+    {
+      id: 'campaigns',
+      href: '/home/campaigns',
+      icon: Megaphone,
+      group: 'registers',
+      adminOnly: true
     },
     {
       id: 'batches',
@@ -90,7 +118,20 @@ export const PAGE_INDEX: Record<PageArea, PageEntry[]> = {
       group: 'operations',
       createHref: '/home/transfers?new=1'
     },
+    {
+      id: 'quality',
+      href: '/home/quality',
+      icon: ShieldAlert,
+      group: 'operations'
+    },
+    { id: 'orders', href: '/home/orders', icon: Inbox, group: 'operations' },
     { id: 'users', href: '/home/users', icon: Users, group: 'people' },
+    {
+      id: 'customers',
+      href: '/home/customers',
+      icon: UserRound,
+      group: 'people'
+    },
     { id: 'help', href: '/home/help', icon: CircleHelp, group: 'support' },
     { id: 'settings', href: '/home/settings', icon: Cog, group: 'support' },
     {
@@ -120,6 +161,12 @@ export const PAGE_INDEX: Record<PageArea, PageEntry[]> = {
       icon: UserRound,
       group: 'people',
       createHref: '/my-space/customers?new=1'
+    },
+    {
+      id: 'orders',
+      href: '/my-space/orders',
+      icon: Inbox,
+      group: 'people'
     },
     {
       id: 'sales',

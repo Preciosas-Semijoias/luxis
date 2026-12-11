@@ -13,6 +13,7 @@ import { SaleReturnDto } from '@/modules/kpi/admin/application/dtos/sale/sale-re
 import { SalesInPeriodDto } from '@/modules/kpi/admin/application/dtos/sale/sales-in-period.dto'
 import {
   buildProductMap,
+  appliedPricesSql,
   mapProducts
 } from '@/modules/kpi/admin/application/helpers/sale-read.helpers'
 
@@ -39,6 +40,7 @@ export async function salesInPeriod(
       'sale.installmentsPaid as "installmentsPaid"',
       'sale.status as "status"',
       `COALESCE((SELECT array_agg(sale_product.product_id ORDER BY sale_product.position) FROM sale_products sale_product WHERE sale_product.sale_id = sale.id), sale.product_ids) as "productIds"`,
+      appliedPricesSql(),
       'reseller.id as "resellerId"',
       `CONCAT(reseller.name, ' ', reseller.surname) as "resellerName"`,
       'reseller.phone as "resellerPhone"',
@@ -87,7 +89,7 @@ export async function salesInPeriod(
     resellerId: row.resellerId,
     resellerName: row.resellerName,
     resellerPhone: row.resellerPhone,
-    products: mapProducts(row.productIds, productMap)
+    products: mapProducts(row.productIds, productMap, row.appliedPrices)
   }))
 
   return {

@@ -40,6 +40,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -101,25 +121,11 @@ export const getGetTotalProductsInStockUrl = (params?: GetTotalProductsInStockPa
 export const getTotalProductsInStock = async (paramsDto: ParamsDto,
     params?: GetTotalProductsInStockParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalProductsInStockResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalProductsInStockResponse>(getGetTotalProductsInStockUrl(params),
+  return customInstance<getTotalProductsInStockResponse>(getGetTotalProductsInStockUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -159,6 +165,7 @@ export type GetTotalProductsInStockQueryResult = NonNullable<Awaited<ReturnType<
 export type GetTotalProductsInStockQueryError = ErrorType<void>
 
 
+/** @summary Get Total Products In Stock */
 export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof getTotalProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetTotalProductsInStockParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsInStock>>, TError, TData>> & Pick<
@@ -170,6 +177,7 @@ export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products In Stock */
 export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof getTotalProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsInStock>>, TError, TData>> & Pick<
@@ -181,15 +189,13 @@ export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products In Stock */
 export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof getTotalProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsInStock>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Products In Stock
- */
-
+/** @summary Get Total Products In Stock */
 export function useGetTotalProductsInStock<TData = Awaited<ReturnType<typeof getTotalProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsInStock>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -253,25 +259,11 @@ export const getGetProductsInStockUrl = (params?: GetProductsInStockParams,) => 
 export const getProductsInStock = async (paramsDto: ParamsDto,
     params?: GetProductsInStockParams, options?: Parameters<typeof customInstance>[1]): Promise<getProductsInStockResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getProductsInStockResponse>(getGetProductsInStockUrl(params),
+  return customInstance<getProductsInStockResponse>(getGetProductsInStockUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -311,6 +303,7 @@ export type GetProductsInStockQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetProductsInStockQueryError = ErrorType<void>
 
 
+/** @summary Get Products In Stock */
 export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetProductsInStockParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsInStock>>, TError, TData>> & Pick<
@@ -322,6 +315,7 @@ export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProdu
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock */
 export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsInStock>>, TError, TData>> & Pick<
@@ -333,15 +327,13 @@ export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProdu
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock */
 export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsInStock>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Products In Stock
- */
-
+/** @summary Get Products In Stock */
 export function useGetProductsInStock<TData = Awaited<ReturnType<typeof getProductsInStock>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsInStockParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsInStock>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -405,25 +397,11 @@ export const getGetProductsWithResellersUrl = (params?: GetProductsWithResellers
 export const getProductsWithResellers = async (paramsDto: ParamsDto,
     params?: GetProductsWithResellersParams, options?: Parameters<typeof customInstance>[1]): Promise<getProductsWithResellersResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getProductsWithResellersResponse>(getGetProductsWithResellersUrl(params),
+  return customInstance<getProductsWithResellersResponse>(getGetProductsWithResellersUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -463,6 +441,7 @@ export type GetProductsWithResellersQueryResult = NonNullable<Awaited<ReturnType
 export type GetProductsWithResellersQueryError = ErrorType<void>
 
 
+/** @summary Get Products With Resellers */
 export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof getProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetProductsWithResellersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsWithResellers>>, TError, TData>> & Pick<
@@ -474,6 +453,7 @@ export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products With Resellers */
 export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof getProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsWithResellers>>, TError, TData>> & Pick<
@@ -485,15 +465,13 @@ export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products With Resellers */
 export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof getProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsWithResellers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Products With Resellers
- */
-
+/** @summary Get Products With Resellers */
 export function useGetProductsWithResellers<TData = Awaited<ReturnType<typeof getProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsWithResellers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -557,25 +535,11 @@ export const getGetTotalProductsWithResellersUrl = (params?: GetTotalProductsWit
 export const getTotalProductsWithResellers = async (paramsDto: ParamsDto,
     params?: GetTotalProductsWithResellersParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalProductsWithResellersResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalProductsWithResellersResponse>(getGetTotalProductsWithResellersUrl(params),
+  return customInstance<getTotalProductsWithResellersResponse>(getGetTotalProductsWithResellersUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -615,6 +579,7 @@ export type GetTotalProductsWithResellersQueryResult = NonNullable<Awaited<Retur
 export type GetTotalProductsWithResellersQueryError = ErrorType<void>
 
 
+/** @summary Get Total Products With Resellers */
 export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetTotalProductsWithResellersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError, TData>> & Pick<
@@ -626,6 +591,7 @@ export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products With Resellers */
 export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError, TData>> & Pick<
@@ -637,15 +603,13 @@ export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products With Resellers */
 export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Products With Resellers
- */
-
+/** @summary Get Total Products With Resellers */
 export function useGetTotalProductsWithResellers<TData = Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalProductsWithResellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsWithResellers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -711,25 +675,11 @@ export const getProductsInStockForMoreThanXDays = async (days: number,
     paramsDto: ParamsDto,
     params?: GetProductsInStockForMoreThanXDaysParams, options?: Parameters<typeof customInstance>[1]): Promise<getProductsInStockForMoreThanXDaysResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getProductsInStockForMoreThanXDaysResponse>(getGetProductsInStockForMoreThanXDaysUrl(days,params),
+  return customInstance<getProductsInStockForMoreThanXDaysResponse>(getGetProductsInStockForMoreThanXDaysUrl(days,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -771,6 +721,7 @@ export type GetProductsInStockForMoreThanXDaysQueryResult = NonNullable<Awaited<
 export type GetProductsInStockForMoreThanXDaysQueryError = ErrorType<void>
 
 
+/** @summary Get Products In Stock For More Than X Days */
 export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
@@ -783,6 +734,7 @@ export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock For More Than X Days */
 export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
@@ -795,16 +747,14 @@ export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock For More Than X Days */
 export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
     params?: GetProductsInStockForMoreThanXDaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductsInStockForMoreThanXDays>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Products In Stock For More Than X Days
- */
-
+/** @summary Get Products In Stock For More Than X Days */
 export function useGetProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
@@ -903,6 +853,7 @@ export type GetStaleStockByModelQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetStaleStockByModelQueryError = ErrorType<void>
 
 
+/** @summary Get Products In Stock For More Than X Days, grouped by model */
 export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getStaleStockByModel>>, TError = ErrorType<void>>(
  days: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaleStockByModel>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -913,6 +864,7 @@ export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getSta
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock For More Than X Days, grouped by model */
 export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getStaleStockByModel>>, TError = ErrorType<void>>(
  days: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaleStockByModel>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -923,14 +875,12 @@ export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getSta
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Products In Stock For More Than X Days, grouped by model */
 export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getStaleStockByModel>>, TError = ErrorType<void>>(
  days: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaleStockByModel>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Products In Stock For More Than X Days, grouped by model
- */
-
+/** @summary Get Products In Stock For More Than X Days, grouped by model */
 export function useGetStaleStockByModel<TData = Awaited<ReturnType<typeof getStaleStockByModel>>, TError = ErrorType<void>>(
  days: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaleStockByModel>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -995,25 +945,11 @@ export const getTotalProductsInStockForMoreThanXDays = async (days: number,
     paramsDto: ParamsDto,
     params?: GetTotalProductsInStockForMoreThanXDaysParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalProductsInStockForMoreThanXDaysResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalProductsInStockForMoreThanXDaysResponse>(getGetTotalProductsInStockForMoreThanXDaysUrl(days,params),
+  return customInstance<getTotalProductsInStockForMoreThanXDaysResponse>(getGetTotalProductsInStockForMoreThanXDaysUrl(days,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -1055,6 +991,7 @@ export type GetTotalProductsInStockForMoreThanXDaysQueryResult = NonNullable<Awa
 export type GetTotalProductsInStockForMoreThanXDaysQueryError = ErrorType<void>
 
 
+/** @summary Get Total Products In Stock For More Than X Days */
 export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getTotalProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
@@ -1067,6 +1004,7 @@ export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<Retur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products In Stock For More Than X Days */
 export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getTotalProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
@@ -1079,16 +1017,14 @@ export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<Retur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Products In Stock For More Than X Days */
 export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getTotalProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,
     params?: GetTotalProductsInStockForMoreThanXDaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalProductsInStockForMoreThanXDays>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Products In Stock For More Than X Days
- */
-
+/** @summary Get Total Products In Stock For More Than X Days */
 export function useGetTotalProductsInStockForMoreThanXDays<TData = Awaited<ReturnType<typeof getTotalProductsInStockForMoreThanXDays>>, TError = ErrorType<void>>(
  days: number,
     paramsDto: ParamsDto,

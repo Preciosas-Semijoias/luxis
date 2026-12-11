@@ -54,6 +54,12 @@ export class CustomerPortfolioTypeOrmRepository {
     )
   }
 
+  async countByCustomerId(customerId: UUID): Promise<number> {
+    return this.dataSource
+      .getRepository(CustomerPortfolioCustomerTypeOrmEntity)
+      .count({ where: { customerId } })
+  }
+
   async deleteByResellerId(resellerId: UUID): Promise<void> {
     const entity = await this.repository.findOne({ where: { resellerId } })
     if (!entity) return

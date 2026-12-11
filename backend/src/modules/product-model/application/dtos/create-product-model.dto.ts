@@ -6,7 +6,6 @@ import {
   IsUUID,
   IsUrl
 } from 'class-validator'
-import { UploadedFile } from '@/shared/types/uploaded-file'
 import { UUID } from 'crypto'
 import { ApiProperty } from '@nestjs/swagger'
 
@@ -55,22 +54,12 @@ export class CreateProductModelDto {
   description?: string
 
   @ApiProperty({
-    description: 'Photo of the product model',
-    type: String,
-    format: 'binary',
-    required: false
-  })
-  @IsOptional()
-  // Accept either a base64 string / remote URL or an uploaded file object (fallback)
-  photo?: string | UploadedFile
-
-  @ApiProperty({
     description: 'The photo URL of the product model (direct upload)',
-    example: 'https://res.cloudinary.com/.../image.jpg',
+    example: 'https://cdn.example.com/product-models/<uuid>.jpg',
     type: String,
     required: false
   })
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   @IsOptional()
   photoUrl?: string
 }

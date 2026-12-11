@@ -5,15 +5,23 @@ import {
   BarChart3,
   Box,
   CircleHelp,
+  ClipboardCheck,
   FileBox,
+  GalleryHorizontalEnd,
+  Globe,
   HandCoins,
+  Inbox,
+  Megaphone,
   PackageOpen,
   PartyPopper,
   Search,
+  ShieldAlert,
   ShoppingBag,
   Sparkles,
   Store,
+  Tag,
   Truck,
+  UserRound,
   Users
 } from 'lucide-react'
 import type { Placement } from './tour-geometry'
@@ -118,9 +126,24 @@ const STEPS: Record<TourRole, TourStep[]> = {
     kpis,
     menuStep('suppliers', Store, '/home/suppliers'),
     menuStep('batches', PackageOpen, '/home/batches'),
+    // Qualidade (ADMIN e ASSISTANT): fica no menu, no grupo Estoque, depois de Peças.
+    menuStep('quality', ShieldAlert, '/home/quality'),
+    // Combinado e conferência (2b): vive no detalhe do lote, no menu Lotes.
+    menuStep('conference', ClipboardCheck, '/home/batches'),
     menuStep('shipments', Truck, '/home/shipments'),
     menuStep('sales', ShoppingBag, '/home/sales'),
     menuStep('returns', ArrowLeftRight, '/home/returns', '/home/transfers'),
+    // Pedidos (só ADMIN): no menu fica no grupo Loja online; aqui vem depois das movimentações.
+    menuStep('orders', Inbox, '/home/orders'),
+    // Catálogo do site (só ADMIN): dois passos apontando para o mesmo item do menu.
+    menuStep('catalog', GalleryHorizontalEnd, '/home/catalog'),
+    menuStep('catalogOrder', GalleryHorizontalEnd, '/home/catalog'),
+    // Promoções (só ADMIN): grupo Loja online, logo depois do Catálogo.
+    menuStep('promotions', Tag, '/home/promotions'),
+    // Campanhas (só ADMIN): grupo Loja online, logo depois de Promoções.
+    menuStep('campaigns', Megaphone, '/home/campaigns'),
+    menuStep('customers', UserRound, '/home/customers'),
+    menuStep('siteSettings', Globe, '/home/site-settings'),
     search,
     notifications,
     { id: 'done', kind: 'outro', icon: PartyPopper, href: '/home/suppliers' }
@@ -128,6 +151,9 @@ const STEPS: Record<TourRole, TourStep[]> = {
   ASSISTANT: [
     { id: 'welcome', kind: 'intro', icon: Sparkles },
     menuStep('models', FileBox, '/home/models'),
+    menuStep('quality', ShieldAlert, '/home/quality'),
+    // Combinado e comparação de fornecedores: no detalhe do modelo.
+    menuStep('conference', ClipboardCheck, '/home/models'),
     menuStep('shipments', Truck, '/home/shipments'),
     menuStep('returns', ArrowLeftRight, '/home/returns', '/home/transfers'),
     search,

@@ -46,7 +46,7 @@ export class ResellerProductKpiController {
     @Body() qParams: ParamsDto
   ): Promise<SellingProductDto[]> {
     this.logger.log(
-      `Getting top selling products - Requested by user ${user.email}`,
+      `Getting top selling products - Requested by user ${user.id}`,
       'ResellerProductKpiController'
     )
     return this.getTopSellingProductsUseCase.execute(user.id, qParams)
@@ -65,7 +65,7 @@ export class ResellerProductKpiController {
     @Body() qParams: ParamsDto
   ): Promise<ProductInInventoryDto[]> {
     this.logger.log(
-      `Getting products with longest time in inventory - Requested by user ${user.email}`,
+      `Getting products with longest time in inventory - Requested by user ${user.id}`,
       'ResellerProductKpiController'
     )
     return this.getProductsWithLongestTimeInInventoryUseCase.execute(

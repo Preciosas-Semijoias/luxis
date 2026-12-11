@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm'
 import { GetCustomerPageUseCase } from '@/modules/customer/application/use-cases/get-customer-page.use-case'
 import { CustomerController } from '@/modules/customer/presentation/customer.controller'
 import { CreateCustomerUseCase } from '@/modules/customer/application/use-cases/create-customer.use-case'
@@ -21,15 +22,34 @@ import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factor
 import { CustomerCreatedHandler } from '@/modules/customer-portfolio/application/handlers/customer-created.handler'
 import { CustomerDeletedHandler } from '@/modules/customer-portfolio/application/handlers/customer-deleted.handler'
 import { CustomerTransferredHandler } from '@/modules/customer-portfolio/application/handlers/customer-transferred.handler'
+import { CustomerCpfService } from '@/modules/customer/application/services/customer-cpf.service'
+import { CpfHasher } from '@/shared/infra/crypto/cpf-hasher'
+import { CPF_VAULT } from '@/shared/infra/crypto/cpf-vault.port'
+import {
+  createCpfVault,
+  LazyCpfVault
+} from '@/shared/infra/crypto/cpf-vault.factory'
+import { CustomerAuthModule } from '@/modules/customer-auth/customer-auth.module'
+import { GeocodingModule } from '@/shared/infra/geocoding/geocoding.module'
+import { CustomerProfileController } from '@/modules/customer/presentation/customer-profile.controller'
+import {
+  CUSTOMER_EXPORT_CONTRIBUTORS,
+  CustomerProfileService
+} from '@/modules/customer/application/services/customer-profile.service'
+import { createOrderExportContributor } from '@/modules/customer/application/services/order-export.contributor'
+import { createFavoritesExportContributor } from '@/modules/favorite/application/services/favorites-export.contributor'
+import { CustomerProfileLimits } from '@/modules/customer/application/services/customer-profile-limits'
 @Module({
   imports: [
+    CustomerAuthModule,
+    GeocodingModule,
     TypeOrmModule.forFeature([
       CustomerTypeOrmEntity,
       CustomerPortfolioTypeOrmEntity
     ]),
     forwardRef(() => AppModule)
   ],
-  controllers: [CustomerController],
+  controllers: [CustomerController, CustomerProfileController],
   providers: [
     CustomLogger,
     AppConfigService,
@@ -44,6 +64,41 @@ import { CustomerTransferredHandler } from '@/modules/customer-portfolio/applica
     CustomerCreatedHandler,
     CustomerDeletedHandler,
     CustomerTransferredHandler,
+    CustomerCpfService,
+    CustomerProfileService,
+    CustomerProfileLimits,
+    {
+      // pedidos da própria cliente entram na exportação LGPD (GET /me/export)
+      provide: CUSTOMER_EXPORT_CONTRIBUTORS,
+      useFactory: (dataSource: DataSource) => [
+        createOrderExportContributor(dataSource),
+        createFavoritesExportContributor(dataSource)
+      ],
+      inject: [DataSource]
+    },
+    {
+      provide: 'CpfHasher',
+      useFactory: (config: AppConfigService) =>
+        new CpfHasher(config.getCpfHashKey()),
+      inject: [AppConfigService]
+    },
+    {
+      // Fora de produção resolve o adaptador só no uso (o arranque não depende
+      // do cofre); em produção resolve já no boot: configuração errada derruba a subida.
+      provide: CPF_VAULT,
+      useFactory: (config: AppConfigService) => {
+        const build = () =>
+          createCpfVault({
+            provider: config.getCpfVaultProvider(),
+            isProduction: config.isProduction(),
+            vaultKey: config.getCpfVaultKey(),
+            kmsKeyId: config.getCpfKmsKeyId(),
+            region: config.getAwsRegion()
+          })
+        return config.isProduction() ? build() : new LazyCpfVault(build)
+      },
+      inject: [AppConfigService]
+    },
     { provide: 'CustomerRepository', useClass: CustomerTypeOrmRepository },
     {
       provide: 'CustomerPortfolioRepository',

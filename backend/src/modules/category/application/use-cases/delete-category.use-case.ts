@@ -1,6 +1,17 @@
 import { CategoryRepository } from '@/modules/category/domain/repositories/category.repository'
-import { Injectable, Inject, NotFoundException } from '@nestjs/common'
+import {
+  ConflictException,
+  Injectable,
+  Inject,
+  NotFoundException
+} from '@nestjs/common'
 import { UUID } from 'crypto'
+import {
+  isForeignKeyViolation,
+  PROMOTION_TARGET_DELETE_MESSAGE,
+  PROMOTION_TARGET_FKS,
+  violatedConstraint
+} from '@/shared/common/utils/pg-errors'
 
 @Injectable()
 export class DeleteCategoryUseCase {
@@ -15,6 +26,18 @@ export class DeleteCategoryUseCase {
       throw new NotFoundException('Category not found')
     }
 
-    return this.CategoryRepository.delete(id)
+    try {
+      return await this.CategoryRepository.delete(id)
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        const constraint = violatedConstraint(error)
+        throw new ConflictException(
+          constraint && PROMOTION_TARGET_FKS.includes(constraint)
+            ? `Esta categoria ${PROMOTION_TARGET_DELETE_MESSAGE}`
+            : 'Esta categoria tem registros vinculados e não pode ser excluída.'
+        )
+      }
+      throw error
+    }
   }
 }

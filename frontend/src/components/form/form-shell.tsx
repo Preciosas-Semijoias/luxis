@@ -49,7 +49,8 @@ import { FormStepper } from './form-stepper'
 import {
   type FormLayout,
   FormLayoutContext,
-  useIsFormMobile
+  useIsFormMobile,
+  useIsFormWide
 } from './use-form-layout'
 
 export type FormShellSection<T extends FieldValues> = {
@@ -93,6 +94,8 @@ export type FormShellProps<T extends FieldValues> = {
   /** `auto`: passo a passo no mobile quando há mais de uma seção. */
   wizard?: 'auto' | 'always' | 'never'
   isSubmitting?: boolean
+  /** Desabilita o botão de enviar (ex.: falta algo que o formulário não consegue corrigir). */
+  submitDisabled?: boolean
   /** Erro do envio (ex.: resposta da API), mostrado acima do rodapé. */
   error?: ReactNode
   /** Resumo no rodapé (ex.: "3 peças · R$ 450,00"). */
@@ -109,6 +112,13 @@ export type FormShellProps<T extends FieldValues> = {
    * seletores que precisam de espaço).
    */
   mobilePresentation?: 'drawer' | 'fullscreen'
+  /**
+   * Conteúdo fixo ao lado do formulário (ex.: preview ao vivo). Só aparece em
+   * `variant="sheet"` a partir de 1024px: o painel ocupa a tela toda, com
+   * este conteúdo à esquerda e o formulário à direita. Em telas menores
+   * não é renderizado (mostre o mesmo conteúdo numa seção).
+   */
+  sidePanel?: ReactNode
   className?: string
 }
 
@@ -131,12 +141,14 @@ export function FormShell<T extends FieldValues>({
   title,
   description,
   variant = 'sheet',
+  sidePanel,
   open = true,
   onClose,
   submitLabel,
   cancelLabel,
   wizard = 'auto',
   isSubmitting: isSubmittingProp,
+  submitDisabled = false,
   error,
   footerSummary,
   isDirty: isDirtyProp,
@@ -147,6 +159,7 @@ export function FormShell<T extends FieldValues>({
 }: FormShellProps<T>) {
   const t = useTranslations('Forms')
   const isMobile = useIsFormMobile()
+  const isWide = useIsFormWide()
   const visible = useMemo(() => sections.filter((s) => !s.hidden), [sections])
   const isWizard =
     wizard === 'always' || (wizard === 'auto' && isMobile && visible.length > 1)
@@ -452,6 +465,7 @@ export function FormShell<T extends FieldValues>({
             type="submit"
             size="lg"
             loading={isSubmitting}
+            disabled={submitDisabled}
             className={cn('min-w-28', isMobile && 'flex-[1.4]')}
           >
             {primaryLabel}
@@ -636,6 +650,7 @@ export function FormShell<T extends FieldValues>({
 
     const drawerLike =
       variant === 'dialog' || (isMobile && mobilePresentation === 'drawer')
+    const withSide = !!sidePanel && variant === 'sheet' && !isMobile && isWide
     return (
       <Sheet open={open} onOpenChange={(next) => !next && requestClose()}>
         <SheetContent
@@ -651,9 +666,11 @@ export function FormShell<T extends FieldValues>({
                 )
               : cn(
                   'h-dvh data-[side=right]:w-full data-[side=right]:sm:max-w-none',
-                  size === 'lg'
-                    ? 'md:data-[side=right]:max-w-[44rem]'
-                    : 'md:data-[side=right]:max-w-[38rem]'
+                  withSide
+                    ? 'flex-row md:data-[side=right]:max-w-none'
+                    : size === 'lg'
+                      ? 'md:data-[side=right]:max-w-[44rem]'
+                      : 'md:data-[side=right]:max-w-[38rem]'
                 )
           )}
           {...guardProps}
@@ -664,7 +681,26 @@ export function FormShell<T extends FieldValues>({
               className="bg-muted-foreground/30 absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full"
             />
           )}
-          {frame}
+          {withSide ? (
+            <>
+              <aside
+                data-testid="form-side-panel"
+                className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-6"
+              >
+                {sidePanel}
+              </aside>
+              <div
+                className={cn(
+                  'bg-background flex h-full min-h-0 shrink-0 flex-col border-l',
+                  size === 'lg' ? 'w-[44rem]' : 'w-[38rem]'
+                )}
+              >
+                {frame}
+              </div>
+            </>
+          ) : (
+            frame
+          )}
         </SheetContent>
       </Sheet>
     )

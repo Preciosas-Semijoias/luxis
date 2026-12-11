@@ -7,6 +7,11 @@ import type { Category, Product, ProductModel } from '@/lib/api-types'
 import { ProductDialog } from '@/components/products/product-dialog'
 import { ProductsTable } from '@/components/products/products-table'
 import { type UpdateProductDto, useChangeProduct } from '@/hooks/use-products'
+import {
+  OpenOccurrenceDialog,
+  type OpenOccurrenceTarget
+} from '@/components/quality/open-occurrence-dialog'
+import { useOpenOccurrence } from '@/hooks/use-quality'
 import { useGetCategories } from '@/hooks/use-categories'
 import { useGetModels } from '@/hooks/use-product-models'
 import { useGetSuppliers } from '@/hooks/use-suppliers'
@@ -35,8 +40,12 @@ type SharedProps = {
 /** Lista do admin/assistente: cruza lotes, romaneios e transferências. */
 function AdminProducts({
   onEdit,
+  onReportProblem,
   ...props
-}: SharedProps & { onEdit?: (product: Product) => void }) {
+}: SharedProps & {
+  onEdit?: (product: Product) => void
+  onReportProblem?: (product: Product) => void
+}) {
   const { data: batches, isLoading: isLoadingBatches } = useBatchesSummary()
   const { data: suppliers } = useGetSuppliers()
   const supplierList = useMemo(
@@ -51,6 +60,7 @@ function AdminProducts({
       suppliers={supplierList}
       batches={batches ?? EMPTY}
       onEdit={onEdit}
+      onReportProblem={onReportProblem}
     />
   )
 }
@@ -79,7 +89,11 @@ export function ProductsPage() {
     isError: isErrorModels,
     refetch: refetchModels
   } = useGetModels()
-  const { mutate: changeProduct } = useChangeProduct(useQueryClient())
+  const queryClient = useQueryClient()
+  const { mutate: changeProduct } = useChangeProduct(queryClient)
+  const openOccurrence = useOpenOccurrence(queryClient)
+  const [problemTarget, setProblemTarget] =
+    useState<OpenOccurrenceTarget | null>(null)
 
   const isLoading = isLoadingCategories || isLoadingModels
   const isError = isErrorCategories || isErrorModels
@@ -157,9 +171,30 @@ export function ProductsPage() {
                   }
                 : undefined
             }
+            onReportProblem={
+              can(role, 'create', 'quality')
+                ? (product) =>
+                    setProblemTarget({
+                      id: product.id,
+                      serial: product.serialNumber.value,
+                      modelName:
+                        (models ?? EMPTY).find((m) => m.id === product.modelId)
+                          ?.name.value ?? ''
+                    })
+                : undefined
+            }
           />
         )}
       </KpiStripBody>
+
+      {!isReseller && (
+        <OpenOccurrenceDialog
+          target={problemTarget}
+          busy={openOccurrence.isPending}
+          onClose={() => setProblemTarget(null)}
+          onSubmit={(data) => openOccurrence.mutateAsync({ data })}
+        />
+      )}
 
       {!isReseller && (
         <ProductDialog

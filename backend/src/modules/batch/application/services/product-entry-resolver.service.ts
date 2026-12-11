@@ -45,7 +45,7 @@ export class ProductEntryResolver {
     }
 
     if (!model) {
-      model = await this.productModelRepo.create(
+      model = await this.productModelRepo.findOrCreate(
         new ProductModel(
           crypto.randomUUID(),
           new ModelName(entry.modelName!),

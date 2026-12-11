@@ -8,29 +8,23 @@
 import type { GetReturnsPageStatusItem } from './getReturnsPageStatusItem';
 
 export type GetReturnsPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por nome da revendedora, série ou modelo das peças.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: createdAt, status, resellerName, itemCount.
- */
-sort?: string;
-status?: GetReturnsPageStatusItem[];
-/**
- * Ids de revendedoras.
- */
-resellerId?: string[];
-createdFrom?: string;
-createdTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por nome da revendedora, série ou modelo das peças.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: createdAt, status, resellerName, itemCount. */
+  sort?: string;
+  status?: GetReturnsPageStatusItem[];
+  /** Ids de revendedoras. */
+  resellerId?: string[];
+  createdFrom?: string;
+  createdTo?: string;
 };

@@ -1,15 +1,10 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException
-} from '@nestjs/common'
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 
 import { Product } from '@/modules/product/domain/entities/product.entity'
 import { ProductRepository } from '@/modules/product/domain/repositories/product.repository'
 import { UpdateProductDto } from '@/modules/product/application/dtos/update-product.dto'
 import { UUID } from 'crypto'
-import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
+import { assertProductEditable } from '@/modules/product/domain/services/product-edit-rules'
 import { Currency } from '@/shared/common/value-object/currency.vo'
 
 @Injectable()
@@ -23,11 +18,14 @@ export class UpdateProductUseCase {
     if (!product) {
       throw new NotFoundException('Peça não encontrada.')
     }
-    if (product.status === ProductStatus.SOLD) {
-      throw new ConflictException(
-        `A peça ${product.serialNumber.getValue()} já foi vendida e não pode ser alterada.`
-      )
-    }
+    assertProductEditable(
+      {
+        status: product.status,
+        serial: product.serialNumber.getValue(),
+        unitCost: product.unitCost.getValue()
+      },
+      input.unitCost
+    )
     product! = new Product(
       product.id,
       product.serialNumber,

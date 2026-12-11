@@ -10,8 +10,15 @@ import { UserRepository } from '@/modules/user/domain/repositories/user.reposito
 import { IInventoryService } from '@/modules/inventory/domain/services/inventory.interface'
 import { ProductRepository } from '@/modules/product/domain/repositories/product.repository'
 import { ProductModelRepository } from '@/modules/product-model/domain/repositories/product-model.repository'
+import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
 import { UserProductDto } from '@/modules/user/application/dtos/user-product.dto'
 import { Role } from '@/modules/user/domain/enums/user-role.enum'
+
+const LISTABLE_STATUSES = [
+  ProductStatus.IN_STOCK,
+  ProductStatus.ASSIGNED,
+  ProductStatus.SOLD
+]
 
 @Injectable()
 export class GetUserProductsUseCase {
@@ -52,8 +59,10 @@ export class GetUserProductsUseCase {
     }
 
     // Buscar produtos do inventário
+    // Peça em quarentena, no fornecedor ou perdida não é estoque: não lista.
     const products = await this.productRepository.findManyByIds(
-      inventory.products
+      inventory.products,
+      LISTABLE_STATUSES
     )
     if (products.length === 0) {
       return []

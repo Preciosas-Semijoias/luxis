@@ -33,7 +33,8 @@ import {
   Patch,
   Delete,
   HttpCode,
-  Query
+  Query,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -84,7 +85,7 @@ export class SaleController {
   @HttpCode(204)
   @Patch(':id/confirm')
   async confirmSale(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @CurrentUser() user: UserPayload
   ): Promise<void> {
     await this.confirmSaleUseCase.execute(id, user)
@@ -139,7 +140,7 @@ export class SaleController {
     @Query() query: SalePageQueryDto
   ): Promise<SalePageResponseDto> {
     this.logger.log(
-      `Getting sales page - Requested by user ${user.email}`,
+      `Getting sales page - Requested by user ${user.id}`,
       'SaleController'
     )
     return await this.getSalesPageUseCase.execute(query, user)
@@ -163,7 +164,7 @@ export class SaleController {
     @CurrentUser() user: UserPayload
   ): Promise<GetAvailableProductsToSellDto> {
     this.logger.log(
-      `Getting available products to sell - Requested by user ${user.email}`,
+      `Getting available products to sell - Requested by user ${user.id}`,
       'SaleController'
     )
     return await this.getAvailableProductsToSellUseCase.execute(user)
@@ -182,9 +183,12 @@ export class SaleController {
   @CheckPolicies(new ReadSalePolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting sale ${id} - Requested by user ${user.email}`,
+      `Getting sale ${id} - Requested by user ${user.id}`,
       'SaleController'
     )
     return await this.getOneSaleUseCase.execute(id, user)
@@ -204,7 +208,7 @@ export class SaleController {
   @Post()
   async create(@Body() dto: CreateSaleDto, @CurrentUser() user: UserPayload) {
     this.logger.warn(
-      `Creating new sale - Requested by user ${user.email}`,
+      `Creating new sale - Requested by user ${user.id}`,
       'SaleController'
     )
     const sale = await this.createSaleUseCase.execute(dto, user)
@@ -225,12 +229,12 @@ export class SaleController {
   @HttpCode(200)
   @Patch(':id')
   async update(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateSaleDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating sale ${id} - Requested by user ${user.email}`,
+      `Updating sale ${id} - Requested by user ${user.id}`,
       'SaleController'
     )
     const sale = await this.updateSaleUseCase.execute(id, dto, user)
@@ -248,9 +252,12 @@ export class SaleController {
   @CheckPolicies(new DeleteSalePolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting sale ${id} - Requested by user ${user.email}`,
+      `Deleting sale ${id} - Requested by user ${user.id}`,
       'SaleController'
     )
     return await this.deleteSaleUseCase.execute(id, user)
@@ -273,12 +280,12 @@ export class SaleController {
   @HttpCode(200)
   @Patch(':id/installments/mark-paid')
   async markInstallmentPaid(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: MarkInstallmentPaidDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Marking installment ${dto.installmentNumber} as paid for sale ${id} - Requested by user ${user.email}`,
+      `Marking installment ${dto.installmentNumber} as paid for sale ${id} - Requested by user ${user.id}`,
       'SaleController'
     )
     const sale = await this.markInstallmentPaidUseCase.execute(id, dto, user)
@@ -302,12 +309,12 @@ export class SaleController {
   @HttpCode(200)
   @Patch(':id/status')
   async updateStatus(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateSaleStatusDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating status for sale ${id} to ${dto.status} - Requested by user ${user.email}`,
+      `Updating status for sale ${id} to ${dto.status} - Requested by user ${user.id}`,
       'SaleController'
     )
     const sale = await this.updateSaleStatusUseCase.execute(id, dto, user)

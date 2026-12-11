@@ -50,8 +50,16 @@ export class UpdateSaleResellerStrategy implements UpdateSaleStrategy {
       user
     )
 
+    // Peças que ficam mantêm o preço aplicado; a nova usa o salePrice e a
+    // removida perde o dela junto com a linha de sale_products.
+    const appliedPrices = new Map(
+      [...sale.appliedPrices].filter(([productId]) =>
+        dto.productIds.includes(productId)
+      )
+    )
     const totalAmount = await this.salePriceCalculator.calculateTotal(
-      dto.productIds
+      dto.productIds,
+      appliedPrices
     )
 
     sale = new Sale(
@@ -66,7 +74,9 @@ export class UpdateSaleResellerStrategy implements UpdateSaleStrategy {
       sale.status,
       sale.installmentsInterval,
       sale.installmentsPaid,
-      sale.getInstallments()
+      sale.getInstallments(),
+      sale.orderId,
+      appliedPrices
     )
 
     return this.saleRepository.update(sale)

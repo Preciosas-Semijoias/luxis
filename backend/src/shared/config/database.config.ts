@@ -14,10 +14,9 @@ export const databaseConfig = (
     case 'production':
       return {
         type: 'postgres',
-        url: appConfigService.getDatabaseUrl(),
+        ...appConfigService.getPostgresConnection(),
         entities,
-        synchronize: false,
-        ssl: { rejectUnauthorized: false }
+        synchronize: false
       }
 
     case 'development':

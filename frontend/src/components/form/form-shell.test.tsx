@@ -24,12 +24,14 @@ function Harness({
   variant = 'page',
   onSubmit = vi.fn(),
   onClose = vi.fn(),
-  wizard
+  wizard,
+  sidePanel
 }: {
   variant?: 'page' | 'sheet' | 'dialog'
   onSubmit?: (v: Values) => void
   onClose?: () => void
   wizard?: 'auto' | 'always' | 'never'
+  sidePanel?: React.ReactNode
 }) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -40,6 +42,7 @@ function Harness({
       variant={variant}
       open
       wizard={wizard}
+      sidePanel={sidePanel}
       form={form}
       onSubmit={onSubmit}
       onClose={onClose}
@@ -92,6 +95,21 @@ function setViewport(mobile: boolean) {
     'matchMedia',
     vi.fn().mockImplementation((query: string) => ({
       matches: mobile,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    }))
+  )
+}
+
+/** `wide`: ≥1024px; `narrow`: desktop estreito (768–1023px); `mobile`: <768px. */
+function setWidth(kind: 'wide' | 'narrow' | 'mobile') {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('max-width')
+        ? kind === 'mobile'
+        : kind === 'wide' && query.includes('min-width: 1024px'),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn()
@@ -264,6 +282,29 @@ describe('FormShell', () => {
       fireEvent.click(screen.getByRole('button', { name: 'cancel' }))
       expect(await screen.findByText('discardTitle')).toBeInTheDocument()
       expect(onClose).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('sidePanel (preview ao lado, só no sheet largo)', () => {
+    const panel = <div data-testid="lado">preview ao vivo</div>
+
+    it('aparece ao lado do formulário no desktop largo', () => {
+      setWidth('wide')
+      render(<Harness variant="sheet" sidePanel={panel} />)
+      expect(screen.getByTestId('lado')).toBeInTheDocument()
+      expect(textbox(/Nome/)).toBeInTheDocument()
+    })
+
+    it.each(['narrow', 'mobile'] as const)('some em %s', (kind) => {
+      setWidth(kind)
+      render(<Harness variant="sheet" sidePanel={panel} />)
+      expect(screen.queryByTestId('lado')).toBeNull()
+    })
+
+    it('não aparece fora do sheet', () => {
+      setWidth('wide')
+      render(<Harness variant="page" sidePanel={panel} />)
+      expect(screen.queryByTestId('lado')).toBeNull()
     })
   })
 })

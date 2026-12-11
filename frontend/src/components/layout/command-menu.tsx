@@ -25,6 +25,7 @@ import {
 import { useTheme } from '@/components/theme-provider'
 import { usePathname, useRouter } from '@/lib/i18n/navigation'
 import { PAGE_INDEX, type PageArea } from '@/components/layout/page-index'
+import { useAuthStore } from '@/stores/use-auth-store'
 
 export type CommandRecord = {
   id: string
@@ -124,7 +125,8 @@ export function CommandMenuProvider({
 
   const value = useMemo(() => ({ open: () => setIsOpen(true), setSource }), [])
 
-  const pages = PAGE_INDEX[area]
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN')
+  const pages = PAGE_INDEX[area].filter((page) => !page.adminOnly || isAdmin)
   const RecordIcon = source?.icon
 
   return (

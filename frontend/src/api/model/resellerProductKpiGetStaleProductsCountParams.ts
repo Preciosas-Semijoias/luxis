@@ -7,5 +7,5 @@
  */
 
 export type ResellerProductKpiGetStaleProductsCountParams = {
-days?: number;
+  days?: number;
 };

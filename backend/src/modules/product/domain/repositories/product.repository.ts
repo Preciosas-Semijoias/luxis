@@ -40,6 +40,12 @@ export abstract class ProductRepository {
   ): Promise<Product[]>
   abstract findByBatchId(batchId: UUID): Promise<Product[]>
   abstract findByBatchIds(batchIds: UUID[]): Promise<Product[]>
+  /**
+   * Das peças dadas, as que nasceram de troca com o fornecedor (referenciadas
+   * por `quality_occurrences.exchange_product_id`): não entram nos totais de
+   * compra do lote.
+   */
+  abstract findExchangeBornIds(productIds: UUID[]): Promise<Set<UUID>>
   abstract create(product: Product): Promise<Product>
   abstract update(product: Product): Promise<Product>
   abstract updateStatus(id: UUID, status: ProductStatus): Promise<Product>

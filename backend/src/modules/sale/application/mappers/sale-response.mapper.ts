@@ -16,7 +16,8 @@ export class SaleResponseMapper {
   static toProductDto(
     product: Product,
     model: ProductModel,
-    category: Category
+    category: Category,
+    appliedPrice: string | null = null
   ): GetSaleProductDto {
     return {
       id: product.id,
@@ -24,6 +25,7 @@ export class SaleResponseMapper {
       categoryId: model.categoryId,
       serialNumber: product.serialNumber.getValue(),
       salePrice: product.salePrice.getValue(),
+      appliedPrice,
       modelName: model.name.getValue(),
       categoryName: category.name.getValue()
     }

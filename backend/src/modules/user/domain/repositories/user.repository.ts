@@ -12,7 +12,11 @@ export type UserPage = {
 }
 
 export abstract class UserRepository {
-  abstract findPage(query: UserPageQueryDto): Promise<UserPage>
+  /** `emailHidden`: busca e ordenação ignoram o e-mail (assistente). */
+  abstract findPage(
+    query: UserPageQueryDto,
+    options?: { emailHidden?: boolean }
+  ): Promise<UserPage>
   abstract findAll(): Promise<User[]>
   abstract findAllPending(): Promise<User[]>
   abstract findById(id: UUID): Promise<User | null>
@@ -21,6 +25,13 @@ export abstract class UserRepository {
   abstract update(user: User): Promise<User>
   abstract updateRole(id: UUID, role: Role, status?: UserStatus): Promise<User>
   abstract updateStatus(id: UUID, status: UserStatus): Promise<User>
+  /** Grava só as coordenadas (grosseiras); nulas = sem localização. */
+  abstract updateLocation(
+    id: UUID,
+    lat: number | null,
+    lng: number | null
+  ): Promise<User>
+  abstract updateOrdersOptIn(id: UUID, enabled: boolean): Promise<User>
   abstract delete(id: UUID): Promise<void>
   abstract disable(id: UUID): Promise<User>
   abstract findManyByIds(ids: UUID[]): Promise<User[]>

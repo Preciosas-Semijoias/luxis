@@ -16,4 +16,7 @@ export const ProductInStockDtoStatus = {
   IN_STOCK: 'IN_STOCK',
   ASSIGNED: 'ASSIGNED',
   SOLD: 'SOLD',
+  QUARANTINE: 'QUARANTINE',
+  AT_SUPPLIER: 'AT_SUPPLIER',
+  LOST: 'LOST',
 } as const;

@@ -52,6 +52,8 @@
     "neighborhood": "Neighborhood",
     "city": "City",
     "federativeUnit": "State",
+    "federativeUnitSearch": "Search state",
+    "federativeUnitEmpty": "No state found",
     "postalCode": "ZIP Code",
     "postalCodePlaceholder": "00000-000",
     "select": "Select",
@@ -176,8 +178,10 @@
       "profile": "Your personal data and address",
       "security": "Sign-in password",
       "appearance": "Interface theme",
-      "tour": "Guided tour of the system"
-    }
+      "tour": "Guided tour of the system",
+      "contacts": "Customers who ask for a piece on the site"
+    },
+    "contacts": "Site contacts"
   },
   "Returns": {
     "title": "Returns"
@@ -401,7 +405,10 @@
     "statuses": {
       "IN_STOCK": "In stock",
       "SOLD": "Sold",
-      "ASSIGNED": "Assigned"
+      "ASSIGNED": "Assigned",
+      "QUARANTINE": "Reserved",
+      "AT_SUPPLIER": "At supplier",
+      "LOST": "Lost"
     },
     "records": "Products",
     "search": "Search serial number, model…",
@@ -418,12 +425,16 @@
     "origin": "Origin (batch)",
     "sell": "Register sale",
     "viewBatch": "View batches",
+    "reportProblem": "Report a problem",
     "holder": {
       "stock": "Central stock",
       "reseller": "Reseller",
       "you": "With you",
       "sold": "Sold",
-      "soldBy": "Sold by {name}"
+      "soldBy": "Sold by {name}",
+      "quarantine": "Reserved (central stock)",
+      "atSupplier": "Supplier",
+      "lost": "Lost"
     },
     "views": {
       "all": "All"
@@ -436,7 +447,7 @@
     "photo": "Photo",
     "name": "Name",
     "categoryName": "Category name",
-    "suggestedPrice": "Suggested price",
+    "suggestedPrice": "List price",
     "status": "Status",
     "actions": "Actions",
     "noPhoto": "No photo",
@@ -472,7 +483,14 @@
     "views": {
       "all": "All"
     },
-    "category": "Category"
+    "category": "Category",
+    "catalog": "Catalog",
+    "priceRange": "Price range (pieces)",
+    "prices": "Piece prices",
+    "pricesAside": "Qty.",
+    "noPriceLines": "No pieces of this model yet.",
+    "noStockPrices": "Out of stock: showing the prices of all pieces.",
+    "priceLineSubtitle": "Batches {batches} · {suppliers} · arrived {date}"
   },
   "ModelsPage": {
     "emptyTitle": "No models found!",
@@ -528,14 +546,17 @@
     "statuses": {
       "IN_STOCK": "In stock",
       "ASSIGNED": "Assigned",
-      "SOLD": "Sold"
+      "SOLD": "Sold",
+      "QUARANTINE": "Reserved",
+      "AT_SUPPLIER": "At supplier",
+      "LOST": "Lost"
     }
   },
   "ModelDialog": {
     "title": "Edit product model",
     "description": "Edit the selected model details.",
     "name": "Name *",
-    "suggestedPrice": "Suggested price (R$) *",
+    "suggestedPrice": "List price (R$) *",
     "category": "Category",
     "descriptionField": "Description",
     "status": "Status",
@@ -555,7 +576,8 @@
       "ACTIVE": "Active",
       "USED": "Used",
       "ARCHIVED": "Archived"
-    }
+    },
+    "priceOutOfRange": "Outside the current range of the pieces ({range}). You can still save."
   },
   "NewModelDialog": {
     "title": "New model",
@@ -565,14 +587,16 @@
     "searchCategory": "Search category...",
     "noCategoriesFound": "No categories found.",
     "createNewCategory": "Create new category",
-    "suggestedPrice": "Suggested price *",
+    "suggestedPrice": "List price *",
     "suggestedPricePlaceholder": "123.45",
     "optionalImage": "Image (optional)",
     "imagePreviewAlt": "preview",
     "uploadImageError": "Error uploading image",
     "requiredFieldsError": "Fill in all required fields",
     "cancel": "Cancel",
-    "add": "Add"
+    "add": "Add",
+    "existingModel": "A model with this name already exists in this category.",
+    "useExisting": "Use the existing one"
   },
   "ShipmentCreateDialog": {
     "title": "New shipment",
@@ -927,6 +951,44 @@
     "cancelEffectPending": "The sale has not been confirmed yet, so stock does not change."
   },
   "HookFeedback": {
+    "specs": {
+      "unexpectedError": "unexpected error",
+      "modelSaveSuccess": "Agreed spec saved.",
+      "modelSaveError": "Failed to save the agreed spec: {message}",
+      "modelDeleteSuccess": "Agreed spec removed.",
+      "modelDeleteError": "Failed to remove the agreed spec: {message}",
+      "itemSaveSuccess": "Check saved.",
+      "itemSaveError": "Failed to save the check: {message}",
+      "weightSuccess": "Piece weight saved.",
+      "weightError": "Failed to save the weight: {message}",
+      "openSuccess": "Occurrences opened.",
+      "openError": "Failed to open the occurrences: {message}",
+      "openPartial": "Some pieces failed to open; see the list.",
+      "openNone": "No piece could be opened; see the reasons."
+    },
+    "quality": {
+      "unexpectedError": "unexpected error",
+      "openSuccess": "Piece reserved.",
+      "openError": "Failed to report the problem: {message}",
+      "cancelSuccess": "Piece returned to stock.",
+      "cancelError": "Failed to return the piece: {message}",
+      "discardSuccess": "Loss recorded.",
+      "discardError": "Failed to record the loss: {message}",
+      "createDispatchSuccess": "Dispatch created.",
+      "createDispatchError": "Failed to create the dispatch: {message}",
+      "addSuccess": "Pieces added.",
+      "addError": "Failed to add pieces: {message}",
+      "removeSuccess": "Piece removed from the dispatch.",
+      "removeError": "Failed to remove the piece: {message}",
+      "sendSuccess": "Dispatch sent.",
+      "sendError": "Failed to send the dispatch: {message}",
+      "closeSuccess": "Dispatch closed.",
+      "closeError": "Failed to close the dispatch: {message}",
+      "cancelDispatchSuccess": "Dispatch cancelled.",
+      "cancelDispatchError": "Failed to cancel the dispatch: {message}",
+      "resolveSuccess": "Outcome recorded.",
+      "resolveError": "Failed to record the outcome: {message}"
+    },
     "batches": {
       "createSuccess": "Batch created successfully",
       "createError": "Error creating batch",
@@ -1052,8 +1114,10 @@
       "cancelSuccess": "Transfer cancelled!",
       "cancelError": "Failed to cancel the transfer: {message}"
     },
-    "cloudinary": {
-      "uploadError": "Error uploading image"
+    "media": {
+      "uploadError": "Error uploading the image",
+      "tooBig": "The image is over 10 MB",
+      "badType": "Use a JPEG, PNG or WebP image"
     }
   },
   "ReceiptPreview": {
@@ -1145,6 +1209,42 @@
           "title": "All set!",
           "description": "Start by registering your first supplier. If you get stuck, Help in the menu has step-by-step guides.",
           "cta": "Register supplier"
+        },
+        "catalog": {
+          "title": "Catalog: see the website before customers do",
+          "description": "Here you see the website the way customers see it, on a phone or a computer. It is not a copy of Models: Models is the piece registry, the Catalog is what goes live."
+        },
+        "catalogOrder": {
+          "title": "Order, highlights and pieces that are off",
+          "description": "Drag pieces to change the order; the home page shows only 4 highlights. The Off the site tab says why a piece is not shown (including pieces scheduled for a future date) and takes you straight to fixing it. Photos show at 3:4 (adjust the focus point) and the favorites count sits next to each piece."
+        },
+        "orders": {
+          "title": "Requests from website customers",
+          "description": "Each request from a website customer carries one or more pieces and arrives with the reseller who received it. Check what you have, confirm, and the sale is created. A New order with no progress for 14 days becomes Expired."
+        },
+        "customers": {
+          "title": "Customers",
+          "description": "All customers, from resellers and from the website, read-only. The CPF is partly hidden."
+        },
+        "siteSettings": {
+          "title": "Site settings",
+          "description": "The administration WhatsApp, service radius and tie band. Requests with no reseller go to the WhatsApp set here, so use the real number."
+        },
+        "quality": {
+          "title": "Quality: faulty pieces and suppliers",
+          "description": "When a piece arrives or comes back faulty, log the problem: it is reserved and leaves sellable stock. Then build a supplier dispatch, send it and check piece by piece what came back. Each outcome has its own cost (rebathing, exchange, refund or loss). A piece out of agreement also becomes an occurrence."
+        },
+        "conference": {
+          "title": "Agreement and arrival check",
+          "description": "In the batch detail, check what arrived (average weight, plating and metal from the report) against the agreement with the supplier. The item comes out Within agreement, Out of agreement or Not checked, and you can open occurrences for the pieces out. In Models, compare suppliers side by side."
+        },
+        "promotions": {
+          "title": "Promotions: from/to price with dates and limit",
+          "description": "Here you create website promotions: pick the model, the category or the whole catalog, the fixed price or the percentage, the dates and, per model, how many pieces apply. The promotion is only used up when the order is confirmed. The Rules and coupons tab holds the cart discounts: a coupon with a usage limit, discount by quantity or amount, buy X get Y and bundles."
+        },
+        "campaigns": {
+          "title": "Campaigns: site theme, header and home",
+          "description": "Create a campaign to change, within a date window, the colors, the Catalog header and the home block. Pick the palette, the format (text, banner or hero) and drag the images. Promotions and cart rules can be linked to the campaign and follow its window."
         }
       }
     },
@@ -1183,6 +1283,14 @@
           "title": "All set!",
           "description": "Want to see the full flow before you start? Help has everything in one place.",
           "cta": "Open Help"
+        },
+        "quality": {
+          "title": "Quality: faulty pieces and suppliers",
+          "description": "When a piece arrives or comes back faulty, log the problem: it is reserved and leaves sellable stock. Then build a supplier dispatch, send it and check piece by piece what came back. Each outcome has its own cost (rebathing, exchange, refund or loss). A piece out of agreement also becomes an occurrence."
+        },
+        "conference": {
+          "title": "Agreement and supplier comparison",
+          "description": "In the model detail, see each supplier's agreement (weight, plating and metal) and compare what came in each batch. An item out of agreement, beyond the tolerance, can become a quality occurrence."
         }
       }
     },
@@ -1271,7 +1379,8 @@
       "flow": "How it works",
       "howTo": "How do I…",
       "status": "Statuses",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "siteCatalog": "Website catalog"
     },
     "flow": {
       "title": "How it works",
@@ -1408,6 +1517,211 @@
             "Move from Pending to Approved and, when everything is right, to Returned (return) or Finished (transfer).",
             "Returned: pieces go back to central stock. Finished: pieces leave one reseller's stock and enter the other's."
           ]
+        },
+        {
+          "title": "Change the order or the highlights of the website",
+          "steps": [
+            "In the menu, open Catalog and stay on the Featured tab (home page) or the Catalog tab (full grid).",
+            "Drag the piece to its new position, or use the Earlier and Later buttons below it.",
+            "To feature or unfeature, tap the star. The home page shows at most 4 highlights.",
+            "The change is saved right away. If something goes wrong, the order goes back to what it was and the system tells you."
+          ]
+        },
+        {
+          "title": "Schedule the publication of a piece",
+          "steps": [
+            "In the menu, open Catalog and tap Edit on the piece (it needs at least one photo). Shortcut: in the Off the site tab, tap Schedule on the piece's own row.",
+            "Turn on Published in the catalog and, under When to publish, choose Schedule.",
+            "Pick the Day and Time the piece should go on the website. The date must be in the future.",
+            "Save. The piece stays in Off the site as Scheduled and goes live by itself on the chosen date.",
+            "To change or cancel, open Edit again: change the day and time, choose Now (publishes right away) or turn off Published."
+          ]
+        },
+        {
+          "title": "Find out why a piece is not on the website",
+          "steps": [
+            "In the menu, open Catalog and go to the Off the site tab.",
+            "Find the piece: under the name is the reason (no photo, no piece available, inactive category, not published...).",
+            "Tap Fix in the catalog to correct it, Publish now when publishing is the only thing missing, or Schedule to pick the day and time it goes on the website."
+          ]
+        },
+        {
+          "title": "See how the website looks on a phone and on a computer",
+          "steps": [
+            "In the menu, open Catalog.",
+            "Choose Phone or Computer at the top of the page.",
+            "Tap a piece to see its page the way customers see it. The Add to cart button is only illustrative."
+          ]
+        },
+        {
+          "title": "Follow requests from website customers",
+          "steps": [
+            "In the menu, open Orders. Each request from a website customer becomes an order.",
+            "The indicators at the top show, for the chosen period (30 days, 90 days or all): how many requests arrived, how many became a sale, how long the first contact took and how many fell to the administration.",
+            "In the table, see the pieces (an order can have several), the customer, the reseller who received it and how she was chosen: Nearest, Round robin or Administration for lack of a reseller. The distance is on the same row.",
+            "Tap the row for details. Under Actions you mark the progress: Contacted and then Confirmed or Lost.",
+            "A New order with no progress for 14 days becomes Expired on its own, and that status is final. An order already marked Contacted does not expire."
+          ]
+        },
+        {
+          "title": "Handle a website order",
+          "steps": [
+            "In the menu, open Orders and tap the order row. The order code is the same one the customer sent on WhatsApp: the message carries only the code, never amounts.",
+            "Under Items, check each piece and mark I have it or I don't have it. When a piece is missing, Who has it nearby shows who holds that model.",
+            "What to do about what is missing: ask for a short packing list with what the other reseller has, make a transfer between resellers, or return the piece to central stock when it has to go back. If the piece is not going, remove it at confirmation.",
+            "Talk to the customer with WhatsApp or Call and mark Contacted."
+          ]
+        },
+        {
+          "title": "Confirm an order",
+          "steps": [
+            "Open the order and tap Confirm order.",
+            "Choose the pieces for each item, in the quantity ordered. If one is not going, tap Remove: the sale is partial and the order shows Removed.",
+            "The price is recalculated at today's price. If it changed since the order, the notice The price changed since the order shows the order price and the current one.",
+            "The sale uses the current price. Only the administration can choose Keep the order price, and must give the reason (at least 5 characters).",
+            "Enter payment method, installments and date and tap Confirm and create sale. The order becomes Confirmed and the sale is created as Awaiting confirmation: in the reseller's stock, or in central stock if the order belongs to the administration.",
+            "If the order had a promotional price, confirming it uses up the promotion. If the promotion ended only by date, it is extended for that order. If the limit ran out first, the item goes back to the current price and the notice The price changed since the order shows the difference; only administrators can keep the order price.",
+            "If the order had cart rules (coupon, tier, buy X get Y, bundle), confirming recomputes the discount on the pieces that actually leave and shows Rules with discount. A rule that no longer holds appears under Rules that stopped applying since the order, with the reason (condition, usage limit, per-customer limit or rule unavailable). With Keep the order price, the order's discounts also hold, in proportion to the pieces kept. Rule uses are spent right after the order becomes Confirmed, before the sale is created, and are given back if the confirmation fails.",
+            "The commission of whoever yields a piece to another reseller is not calculated yet: it stays open."
+          ]
+        },
+        {
+          "title": "See the registered customers",
+          "steps": [
+            "In the menu, open Customers. Here you see all customers, the resellers own and the ones who created an account on the website.",
+            "The page is read-only: the administration does not edit or sell from here. The CPF shows partially hidden.",
+            "The Origin column tells whether the customer has a website account."
+          ]
+        },
+        {
+          "title": "Adjust the website settings",
+          "steps": [
+            "In the menu, open Website settings.",
+            "Enter the administration WhatsApp (digits only: 55, area code and number). Requests without a reseller land on this number, so use the real one.",
+            "Check the Instagram and the business name.",
+            "Set the Service radius (km): only resellers within this distance of the customer receive the request.",
+            "The Tie band (km) splits requests in rotation among resellers at almost the same distance. With 0 the rotation is off.",
+            "Tap Save changes."
+          ]
+        },
+        {
+          "title": "Reserve a faulty piece",
+          "steps": [
+            "Open Products (or the batch detail) and find the piece in stock.",
+            "Tap Report a problem, choose the reason (damage, tarnish, tone mismatch or other, with a note) and the origin (checked on arrival or found later).",
+            "Tap Reserve piece. The piece becomes Reserved and leaves sellable stock: it cannot go in a waybill, a sale or the site catalog.",
+            "Was it a mistake? In Quality, on the Occurrences tab, tap Return to stock. There is no cost. Only pieces in stock can be reserved."
+          ]
+        },
+        {
+          "title": "Send pieces to the supplier (dispatch)",
+          "steps": [
+            "In the menu, open Quality, go to the Dispatches tab and tap New dispatch.",
+            "Choose the supplier and its reserved pieces. A dispatch belongs to a single supplier.",
+            "Save. The dispatch is Being assembled: you can still add or remove pieces, or cancel it.",
+            "When the pieces leave, tap Mark as sent. The pieces become At supplier and the day count starts."
+          ]
+        },
+        {
+          "title": "Check what came back and close the dispatch",
+          "steps": [
+            "Open the sent dispatch (Quality, Dispatches tab) and check piece by piece: for each one, tap Check and choose what the supplier did.",
+            "Rebathed: the piece returns to stock; the cost is the informed cost, default 0.",
+            "Exchanged: a new piece of the same model and batch comes in, and the original leaves with no loss cost; cost 0.",
+            "Refunded: the supplier gave money back (at most the piece cost); the cost is the piece cost minus the amount returned. A full refund costs 0.",
+            "Unresolved: the supplier kept the piece; the cost is the whole piece cost (full loss).",
+            "When you tap Close dispatch, whatever did not come back stays pending: the pieces stay at the supplier and can go in a new dispatch without resetting the count. Pending for more than 30 days shows as Overdue.",
+            "In Quality, on the Suppliers tab, see pending items, outcomes and total cost per supplier."
+          ]
+        },
+        {
+          "title": "Agree on weight, plating and metal with the supplier",
+          "steps": [
+            "Open the model detail (Models menu) and go to Agreement by supplier. Tap Add agreement and pick the supplier.",
+            "Enter the agreed weight per piece (in grams), the plating in thousandths and the base metal. All are optional: anything left blank is not checked.",
+            "The weight tolerance defaults to 5%. A weight exactly at the tolerance is accepted, and a weight above the agreement never fails.",
+            "Changing the agreement later does not change batches already checked: each batch keeps a copy of what applied at its first check."
+          ]
+        },
+        {
+          "title": "Check a batch on arrival (weight and report)",
+          "steps": [
+            "Open the batch detail (Batches menu). Each model in the batch is an item, with a Within agreement, Out of agreement or Not checked badge.",
+            "Tap Check on the item and enter the weighed average weight, plating and base metal from the report. You can also note the report reference.",
+            "To weigh a single piece, use Weigh piece: its weight enters the item average. To go back to the item default, clear the piece weight.",
+            "An item with nothing recorded never shows as Within agreement: it stays Not checked. Pieces born from an exchange are not in the average."
+          ]
+        },
+        {
+          "title": "Open occurrences for pieces out of agreement",
+          "steps": [
+            "On the item out of agreement, tap Open occurrences (Out of agreement) and, if you want, add a note.",
+            "The system reserves each in-stock piece of the item, as with the usual problem log. Pieces already sold, in a shipment, reserved or from a batch without supplier are skipped and listed with the reason.",
+            "Then follow the normal Quality flow: supplier dispatch and an outcome for each piece."
+          ]
+        },
+        {
+          "title": "Compare suppliers",
+          "steps": [
+            "In the model detail, the comparison shows each supplier's agreement side by side with what actually came in the checked batches.",
+            "In Quality, Suppliers tab, see per supplier how many items were checked, how many fell out of agreement and the average weight deviation.",
+            "These screens are for administration and support only: resellers never see agreements, reports or checks."
+          ]
+        },
+        {
+          "title": "Create a promotion",
+          "steps": [
+            "In the menu, open Promotions (only administrators see this page) and tap New promotion.",
+            "Give it a name and choose the type: Fixed price (only for one model) or Percentage (works for a model, a category or the whole catalog).",
+            "Under Target, choose the model, the category or the whole catalog and enter the value: the price in reais or the discount in %. The price preview shows what the chosen model becomes; the final price must stay below the current price and above zero.",
+            "Enter the Start and the End. The time is your browser's and is stored with the time zone.",
+            "To cap it, fill in Unit limit (per model only). Empty means no limit.",
+            "Tap Create promotion. It shows in the list as Scheduled or Active, depending on the dates."
+          ]
+        },
+        {
+          "title": "End, duplicate or edit a promotion",
+          "steps": [
+            "In the Promotions list, tap the row for details: the status, the window, the targets and the usage (consumed, reserved and limit).",
+            "End stops the promotion right away, on the website and for new orders. It cannot be undone; to bring it back, create or duplicate another one.",
+            "Duplicate opens a form with the promotion's data, without dates. Nothing is saved until you confirm.",
+            "Edit: before it starts, anything can change. Once started, only the name, the end and a higher limit (the limit never goes down). Once ended, only the name."
+          ]
+        },
+        {
+          "title": "Create a rule or coupon",
+          "steps": [
+            "In the menu, open Promotions, Rules and coupons tab (only the administration sees this tab), and tap New rule.",
+            "Give it a name and pick the type: Order discount (percentage or amount in reais, with a cap and tiers by pieces or by total), Buy X get Y (every X+Y pieces, the cheapest Y of the group get the discount, 100% = free) or Bundle (a set of pieces for a closed price, below the sum of their current prices).",
+            "In Coupon code, enter 3 to 32 characters (A-Z, numbers, _ or -) for the customer to type in the cart. Empty = automatic rule, applied without a coupon. A cart accepts one coupon only. The coupon's per-customer limit starts at 1 use (leave it empty for no limit).",
+            "In Scope and conditions, pick the whole catalog or pieces and categories (a bundle must cover all of its pieces). Optionally: exclude pieces already on promotion, a minimum order in reais or pieces, first purchase only and exclusive customers.",
+            "Set Stacks with other rules and the Priority (lower number applies first, default 100). A rule that does not stack only applies if its discount alone is greater than the sum of the stacking ones; on a tie the stacking ones stay.",
+            "Enter the Start and End and, if you want, the Usage limit and the Per-customer limit. Empty = no limit. Tap Create rule: it appears as Scheduled or Active, depending on the dates."
+          ]
+        },
+        {
+          "title": "End, duplicate or edit a rule",
+          "steps": [
+            "In the Rules and coupons tab, tap the row for details: status, window, scope, conditions and uses (consumed, reserved, remaining and limit).",
+            "Reserved uses come from orders still open (New or Contacted); the reservation does not expire by itself and only goes away when the order is confirmed, lost or expired.",
+            "End stops the rule right away, on the website and for new orders. It cannot be undone.",
+            "Duplicate opens a form with the rule's data, without dates or code. Nothing is saved until you confirm.",
+            "Edit: before it starts, everything can change. Once started, only the name, the end and increasing the usage limits (a limit never decreases). Ended, only the name."
+          ]
+        },
+        {
+          "title": "Set up a seasonal campaign (Christmas, Mother's Day…)",
+          "steps": [
+            "In the menu, open Campaigns and tap New campaign. Give it a name and pick the window (start and end): only one campaign is active at a time, and the window cannot overlap another's.",
+            "Pick the color palette. Palettes are a closed catalog and already pass the contrast test, so text stays readable on the site.",
+            "Pick the Catalog header: Text (title and line over the palette background), Banner (image only, one for mobile and one for desktop) or Hero (image and text side by side; you choose the side).",
+            "Drag the image onto the area or click to choose (JPEG, PNG or WebP, up to 10 MB). Use Adjust focus to mark the point that must not be cropped. Below the recommended size the system only warns.",
+            "If you want, fill in the home block (its own title, text and images). Anything left empty keeps the default home, and the header images are never used here.",
+            "In the Preview section, switch between Desktop and Mobile and drop an image onto the preview's image to replace it. Save when it looks right.",
+            "To link promotions and cart rules, use the Campaign field in their forms (or the campaign's Linked offers section). The offer must fit the window; picking the campaign adjusts the dates to it.",
+            "To change the dates, use Change window: the system shows what happens to linked offers (those past the new end are shortened, those that ended with the campaign can be extended, those left outside are unlinked) and only saves after you confirm. End early uses the same path, with the end set to now.",
+            "The site may take up to 60 seconds to reflect the change."
+          ]
         }
       ],
       "assistant": [
@@ -1453,6 +1767,78 @@
             "In the menu, open Sales.",
             "Use the filters to pick the reseller and the status Payment pending or Overdue installments.",
             "The installments column shows how many were already paid."
+          ]
+        },
+        {
+          "title": "See the registered customers",
+          "steps": [
+            "In the menu, open Customers.",
+            "The page is read-only: support sees all customers, but does not edit or register sales from here.",
+            "The Origin column tells whether the customer has a website account or was registered by the reseller."
+          ]
+        },
+        {
+          "title": "Reserve a faulty piece",
+          "steps": [
+            "Open Products (or the batch detail) and find the piece in stock.",
+            "Tap Report a problem, choose the reason (damage, tarnish, tone mismatch or other, with a note) and the origin (checked on arrival or found later).",
+            "Tap Reserve piece. The piece becomes Reserved and leaves sellable stock: it cannot go in a waybill, a sale or the site catalog.",
+            "Was it a mistake? In Quality, on the Occurrences tab, tap Return to stock. There is no cost. Only pieces in stock can be reserved."
+          ]
+        },
+        {
+          "title": "Send pieces to the supplier (dispatch)",
+          "steps": [
+            "In the menu, open Quality, go to the Dispatches tab and tap New dispatch.",
+            "Choose the supplier and its reserved pieces. A dispatch belongs to a single supplier.",
+            "Save. The dispatch is Being assembled: you can still add or remove pieces, or cancel it.",
+            "When the pieces leave, tap Mark as sent. The pieces become At supplier and the day count starts."
+          ]
+        },
+        {
+          "title": "Check what came back and close the dispatch",
+          "steps": [
+            "Open the sent dispatch (Quality, Dispatches tab) and check piece by piece: for each one, tap Check and choose what the supplier did.",
+            "Rebathed: the piece returns to stock; the cost is the informed cost, default 0.",
+            "Exchanged: a new piece of the same model and batch comes in, and the original leaves with no loss cost; cost 0.",
+            "Refunded: the supplier gave money back (at most the piece cost); the cost is the piece cost minus the amount returned. A full refund costs 0.",
+            "Unresolved: the supplier kept the piece; the cost is the whole piece cost (full loss).",
+            "When you tap Close dispatch, whatever did not come back stays pending: the pieces stay at the supplier and can go in a new dispatch without resetting the count. Pending for more than 30 days shows as Overdue.",
+            "In Quality, on the Suppliers tab, see pending items, outcomes and total cost per supplier."
+          ]
+        },
+        {
+          "title": "Agree on weight, plating and metal with the supplier",
+          "steps": [
+            "Open the model detail (Models menu) and go to Agreement by supplier. Tap Add agreement and pick the supplier.",
+            "Enter the agreed weight per piece (in grams), the plating in thousandths and the base metal. All are optional: anything left blank is not checked.",
+            "The weight tolerance defaults to 5%. A weight exactly at the tolerance is accepted, and a weight above the agreement never fails.",
+            "Changing the agreement later does not change batches already checked: each batch keeps a copy of what applied at its first check."
+          ]
+        },
+        {
+          "title": "Check a batch on arrival (weight and report)",
+          "steps": [
+            "Open the batch detail (Batches menu). Each model in the batch is an item, with a Within agreement, Out of agreement or Not checked badge.",
+            "Tap Check on the item and enter the weighed average weight, plating and base metal from the report. You can also note the report reference.",
+            "To weigh a single piece, use Weigh piece: its weight enters the item average. To go back to the item default, clear the piece weight.",
+            "An item with nothing recorded never shows as Within agreement: it stays Not checked. Pieces born from an exchange are not in the average."
+          ]
+        },
+        {
+          "title": "Open occurrences for pieces out of agreement",
+          "steps": [
+            "On the item out of agreement, tap Open occurrences (Out of agreement) and, if you want, add a note.",
+            "The system reserves each in-stock piece of the item, as with the usual problem log. Pieces already sold, in a shipment, reserved or from a batch without supplier are skipped and listed with the reason.",
+            "Then follow the normal Quality flow: supplier dispatch and an outcome for each piece."
+          ]
+        },
+        {
+          "title": "Compare suppliers",
+          "steps": [
+            "In the model detail, the comparison shows each supplier's agreement side by side with what actually came in the checked batches.",
+            "In Quality, Suppliers tab, see per supplier how many items were checked, how many fell out of agreement and the average weight deviation.",
+            "These screens are for administration and support only: resellers never see agreements, reports or checks."
           ]
         }
       ],
@@ -1518,6 +1904,37 @@
             "Right after creating the sale, the confirmation screen has the Download receipt (PDF) button.",
             "Later, in Sales, open the sale menu and tap Download receipt.",
             "Send the PDF to the customer."
+          ]
+        },
+        {
+          "title": "Receive contacts from website customers",
+          "steps": [
+            "In the menu, open Settings and the Website contacts section.",
+            "Turn on the switch to receive contacts. When a website customer closes an order with a piece you have in stock and lives near you, she talks to you on WhatsApp.",
+            "For this the system uses an approximate location taken from the ZIP code of your profile. If it says No location registered, check the ZIP code in your profile or ask the administration.",
+            "Your address is never shown to the customer or the website."
+          ]
+        },
+        {
+          "title": "Handle a website order",
+          "steps": [
+            "In the menu, open My orders and tap the order. The code is the same one the customer sent on WhatsApp: the message carries only the code, never amounts.",
+            "Under Items, check each piece and mark I have it or I don't have it. When a piece is missing, Who has it nearby shows who holds that model, and you can arrange a short packing list or a transfer.",
+            "On each order, tap WhatsApp or Call to talk to the customer.",
+            "Mark the progress: Contacted and, to sell, Confirm order (see Confirm an order). A New order with no progress for 14 days becomes Expired.",
+            "When you contact or sell, the customer enters your portfolio and shows up in Customers."
+          ]
+        },
+        {
+          "title": "Confirm an order",
+          "steps": [
+            "Open the order and tap Confirm order.",
+            "Choose the pieces from your stock for each item. If one is not going, tap Remove: the sale is partial and the order shows Removed.",
+            "The price is recalculated at today's price. If it changed since the order, the notice The price changed since the order shows both amounts. Only the administration can keep the order price.",
+            "Enter payment method, installments and date and tap Confirm and create sale. The order becomes Confirmed and the sale is created as Awaiting confirmation.",
+            "Order with a promotion: the promotional price holds at confirmation, even if the date has ended. If the limit ran out first, the item goes back to the current price and only administrators can keep the order price.",
+            "If the order had a coupon or cart rule, confirming recomputes the discount using only the pieces that leave and shows Rules with discount. A rule that stopped applying appears with the reason, and the footer total already excludes it. Only the administration can keep the order price and discounts.",
+            "The commission of whoever yields a piece to another reseller is not calculated yet: it stays open."
           ]
         }
       ]
@@ -1639,6 +2056,140 @@
               "meaning": "The transfer was cancelled. Stock does not change."
             }
           ]
+        },
+        {
+          "id": "order",
+          "title": "Order (website customer request)",
+          "items": [
+            {
+              "name": "New",
+              "meaning": "The request arrived and nobody has marked any progress yet."
+            },
+            {
+              "name": "Contacted",
+              "meaning": "The reseller (or the administration) has already talked to the customer."
+            },
+            {
+              "name": "Confirmed",
+              "meaning": "The order was confirmed and the sale was created (partial, if a piece was retired)."
+            },
+            {
+              "name": "Lost",
+              "meaning": "The customer gave up or there was no sale."
+            },
+            {
+              "name": "Expired",
+              "meaning": "The order stayed New, with no progress, for more than 14 days and the system marked it on its own (daily routine). It is a final status: it cannot be changed. Orders older than 24 months are deleted."
+            }
+          ]
+        },
+        {
+          "id": "quality",
+          "title": "Quality (faulty piece and dispatch)",
+          "items": [
+            {
+              "name": "Reserved",
+              "meaning": "The piece had a problem logged and left sellable stock. It cannot go in a waybill, a sale or the site."
+            },
+            {
+              "name": "At supplier",
+              "meaning": "The piece was sent in a dispatch and awaits an outcome. Days count from the first shipment; over 30 days is Overdue."
+            },
+            {
+              "name": "Lost",
+              "meaning": "The piece does not return to stock (refund, loss or the original of an exchange). It stays on record for history."
+            },
+            {
+              "name": "Rebathed",
+              "meaning": "The piece returned to stock. Supplier cost: the informed rebathing cost (default 0)."
+            },
+            {
+              "name": "Exchanged",
+              "meaning": "The supplier sent another piece instead. Cost 0: the original becomes Lost, with no loss cost."
+            },
+            {
+              "name": "Refunded",
+              "meaning": "The supplier returned part or all of the value. Cost: piece cost minus the amount returned (a full refund costs 0)."
+            },
+            {
+              "name": "Unresolved",
+              "meaning": "The supplier kept the piece and returned nothing. Cost: the whole piece cost."
+            }
+          ]
+        },
+        {
+          "id": "specs",
+          "title": "Agreement and check (weight, plating and metal)",
+          "items": [
+            {
+              "name": "Agreement",
+              "meaning": "What the supplier committed to deliver for a model: weight per piece, plating in thousandths and base metal. Each supplier can have its own."
+            },
+            {
+              "name": "Report",
+              "meaning": "What was weighed or declared when the batch arrived (average weight, plating, base metal and the report reference)."
+            },
+            {
+              "name": "Tolerance",
+              "meaning": "How far below the agreed weight a piece may be without failing (default 5%). Exactly at the tolerance is still accepted; a higher weight never fails."
+            },
+            {
+              "name": "Within agreement",
+              "meaning": "Data was recorded and no criterion fell below the agreement. A criterion with no data neither fails nor passes."
+            },
+            {
+              "name": "Out of agreement",
+              "meaning": "At least one criterion failed: weight below the tolerance, lower plating or a different metal. You can open occurrences for the item's pieces."
+            },
+            {
+              "name": "Not checked",
+              "meaning": "Nothing was recorded to compare with the agreement. It is never treated as within agreement."
+            }
+          ]
+        },
+        {
+          "id": "promotion",
+          "title": "Promotion",
+          "items": [
+            {
+              "name": "Scheduled",
+              "meaning": "The promotion has not started yet. It only shows on the website after the start."
+            },
+            {
+              "name": "Active",
+              "meaning": "The promotion is running: the website shows the from/to price and new orders get the promotional price."
+            },
+            {
+              "name": "Ended",
+              "meaning": "The end passed or an administrator ended it by hand. Orders already made with it can still be confirmed at the promotional price (the promotion is extended for them)."
+            },
+            {
+              "name": "Exhausted",
+              "meaning": "All units under a limit were used up by confirmed orders. The piece goes back to the normal price."
+            }
+          ]
+        },
+        {
+          "id": "cartRule",
+          "title": "Cart rule",
+          "items": [
+            {
+              "name": "Scheduled",
+              "meaning": "The rule has not started yet. It only applies in the cart after the start."
+            },
+            {
+              "name": "Active",
+              "meaning": "The rule is in force: an automatic one enters the cart by itself; one with a code applies when the customer types the coupon."
+            },
+            {
+              "name": "Ended",
+              "meaning": "The end has passed or the administration ended it by hand. It stops applying to new carts, but orders already placed with it keep the discount at confirmation (they only lose it if the condition, the usage limit or the per-customer limit no longer holds)."
+            },
+            {
+              "name": "Exhausted",
+              "meaning": "The (total) usage limit was all spent by confirmed orders. The rule stops applying; the coupon warns the customer."
+            }
+          ]
         }
       ]
     },
@@ -1664,6 +2215,54 @@
         {
           "q": "A reseller says she signed up and cannot sign in",
           "a": "The sign-up must be approved. Open Users, Approvals tab, and approve as Reseller."
+        },
+        {
+          "q": "I published the piece, but it does not show on the website",
+          "a": "Open Catalog, Off the site tab, and see the reason (for example, no piece in stock or inactive category). If everything is right, wait up to 1 minute: the website updates by itself within that time."
+        },
+        {
+          "q": "A piece disappeared from the website after a sale",
+          "a": "When the last available piece of the model is sold, the website stops showing it. It comes back by itself when a new batch or a return arrives."
+        },
+        {
+          "q": "I have a featured piece that does not show on the home page",
+          "a": "The home page shows at most 4 highlights. In the Featured tab of the Catalog, the extra ones stay in a separate list: remove another highlight or change the order."
+        },
+        {
+          "q": "Who gets the request from a website customer?",
+          "a": "The nearest reseller who turned on receiving, has the piece in stock and lives inside the service radius. If there is none, the request goes to the administration, on the WhatsApp from Website settings. See each case in Orders."
+        },
+        {
+          "q": "I reserved a piece and it vanished from stock",
+          "a": "That is expected: a Reserved piece stays out of sellable stock (waybill, sale and site) until the outcome. It returns if you cancel the occurrence in Quality or if the supplier rebathes it. Exchanged, refunded or unresolved pieces become Lost."
+        },
+        {
+          "q": "Why did the order value change?",
+          "a": "The order keeps the price from the moment the customer closed the cart. On confirmation, Preciosas Semijoias recalculates with the model's current price and shows the difference. The sale uses the current price; only the administration can keep the order price, and must give the reason."
+        },
+        {
+          "q": "What goes in the customer's WhatsApp message?",
+          "a": "Only the order code and the piece names. Amounts never go in the message: the price is stored in the order, on the server, and the customer cannot change it."
+        },
+        {
+          "q": "What happens to the promotion when the order is confirmed?",
+          "a": "Confirmation is when the promotion is used up: each unit sold counts toward the limit. If the date ended after the order, the promotion is extended for it. If the limit ran out first, the piece goes back to the normal (base) price and the confirmation diff shows the change; only administrators can keep the order price, and then the unit goes above the limit and is not counted. In a partial confirmation only the pieces that leave in the sale count."
+        },
+        {
+          "q": "How many pieces are left? Why does the website number take time to change?",
+          "a": "Remaining = limit minus consumed minus reserved. Reserved are the pieces in New or Contacted orders with the promotion; a reservation does not expire by itself, it only goes away when the order is confirmed, lost or expired. The number shown on the website can take about 6 minutes to reflect changes (cache). Orders above what is left come out in two lines: the promotional part and the excess at the normal price."
+        },
+        {
+          "q": "What happens to the coupon and the rules when the order is confirmed?",
+          "a": "Confirming recomputes the rules with what actually leaves: withdrawn or out-of-stock pieces reduce the discount, and a rule that no longer holds (condition, usage limit, per-customer limit or deleted rule) is lost and shown in the notice. A rule that expired or was ended by hand still holds for an order already placed, and exclusivity and first purchase hold as they were when the order was placed. Each rule's discount is split across the order lines and, within a line, across the pieces; the total shown is already the sale's. Uses are spent right after the order becomes Confirmed and before the sale is created, and are given back if the confirmation fails; every applied rule records its use, even without a limit (then only for counting). Returning or cancelling the sale does not give the use back. With Keep the order price (administration only), the order's discounts hold in proportion to the pieces kept."
+        },
+        {
+          "q": "What is a first purchase and why did the customer's coupon not apply?",
+          "a": "First purchase means a customer with no sale in a status other than Pending and Cancelled and no order already Confirmed. A first-purchase rule is only consumed once per customer: two open orders both quote as first purchase, but only the first one confirmed gets the discount. A customer who is not logged in is not recognized as a first purchase and sees the notice in the cart. Other common reasons: exhausted coupon (total limit or the customer's own), outside the window, a scope that does not cover the pieces or an order below the minimum. Reserved uses come from open orders and do not expire by themselves."
+        },
+        {
+          "q": "I created the campaign but the site did not change",
+          "a": "Check that the window has started and that the campaign is not archived. The site refreshes the active campaign every 60 seconds, so it can take up to a minute. Only one campaign is active at a time; if the window overlaps another, the system refuses on save and names the other one."
         }
       ],
       "assistant": [
@@ -1678,6 +2277,10 @@
         {
           "q": "The reseller says the piece does not show in her stock",
           "a": "Check in Shipments whether the shipment is Delivered. While Pending or Approved, the piece has not entered her stock yet."
+        },
+        {
+          "q": "I reserved a piece and it vanished from stock",
+          "a": "That is expected: a Reserved piece stays out of sellable stock (waybill, sale and site) until the outcome. It returns if you cancel the occurrence in Quality or if the supplier rebathes it. Exchanged, refunded or unresolved pieces become Lost."
         }
       ],
       "reseller": [
@@ -1700,13 +2303,567 @@
         {
           "q": "I forgot my password",
           "a": "On the login screen, tap Forgot your password and enter your e-mail. The administrator approves and sends you a link to create a new password."
+        },
+        {
+          "q": "I turned receiving on, but no contact arrived",
+          "a": "You only receive when the customer asks for a piece that is in your stock and lives inside the service radius. Check that the ZIP code in your profile is right and that you have the piece in stock (pieces already sold do not count)."
+        },
+        {
+          "q": "Why did the order value change?",
+          "a": "The order keeps the price from the moment the customer closed the cart. On confirmation, Preciosas Semijoias recalculates with the model's current price and shows the difference. The sale uses the current price; only the administration can keep the order price, and must give the reason."
+        },
+        {
+          "q": "What goes in the customer's WhatsApp message?",
+          "a": "Only the order code and the piece names. Amounts never go in the message: the price is stored in the order, on the server, and the customer cannot change it."
+        },
+        {
+          "q": "Why did the order come with a promotional price?",
+          "a": "The customer closed the cart during an administrator promotion and the server stored the promotional price in the order. You see that price in the order items and at confirmation. If the promotion ran out before you confirm, the price goes back to normal and the notice shows the difference."
+        },
+        {
+          "q": "Why did the order come with a coupon or rule discount?",
+          "a": "The customer closed the cart with a coupon or an automatic rule from the administration, and the server stored the discount in the order. At confirmation the discount is recomputed using only the pieces that leave; if the rule stopped applying, the notice shows the reason."
+        }
+      ]
+    },
+    "siteCatalog": {
+      "title": "Website catalog",
+      "intro": "The Catalog page (in the menu) shows the website exactly the way customers will see it, before any customer does. There you take care of what is shown, the order and the highlights.",
+      "sections": [
+        {
+          "title": "Models or Catalog: what is the difference?",
+          "body": [
+            "Models is the piece registry: name, description, price, category and whether it is active. Catalog is what the website shows: whether the piece is published, whether it is featured, the order and the photos.",
+            "The name, description and price customers see come from the registry in Models. To change the price, edit the model in Models."
+          ]
+        },
+        {
+          "title": "How to publish a piece",
+          "body": [
+            "1. Open Catalog and tap Edit on the piece (or use the Fix button in the Off the site tab).",
+            "2. Add at least one photo to the gallery. The first photo is the main one.",
+            "3. Turn on Published in the catalog. Under When to publish, keep Now to go live when you save, or choose Schedule to pick the day and time.",
+            "4. Save. Without a photo the system will not let you publish.",
+            "The website can take up to 1 minute to show the change."
+          ]
+        },
+        {
+          "title": "How to schedule a publication",
+          "body": [
+            "Scheduling lets you prepare a piece now and have it go on the website by itself, on the day and time you choose. You do not need to be there to publish.",
+            "Until the date arrives, the piece stays in the Off the site tab with the reason Scheduled for (date). In the Catalog table it shows the Scheduled badge.",
+            "The date must be in the future and the piece must have a photo. To change the date, open Edit and pick another day or time. To publish earlier, tap Publish now in the Off the site tab or choose Now in the editor (for a piece that is already published, the option is called Already published). To cancel the schedule, turn off Published.",
+            "Even on the chosen date, the piece only shows if it still has an available piece, a photo and an active category."
+          ]
+        },
+        {
+          "title": "What makes a piece show up on the website",
+          "body": [
+            "It must be published, with the model active (not archived) and the category active.",
+            "It must have at least one photo.",
+            "It must have at least one piece in stock or with a reseller. A piece that was already sold does not count."
+          ]
+        },
+        {
+          "title": "What makes a piece disappear from the website",
+          "body": [
+            "The Off the site tab lists every piece customers cannot see and says why: Not published, Scheduled (the publication date has not arrived yet; the piece goes live by itself on that date), No photo, No piece available (the last piece was sold), Inactive category or Archived model.",
+            "Each row has buttons to fix it: Fix in the catalog opens the editor; Publish now and Schedule show up when the only thing missing is publishing. Schedule opens a window to pick the day and time, and becomes Reschedule on a piece that is already scheduled."
+          ]
+        },
+        {
+          "title": "How the order works",
+          "body": [
+            "Featured pieces always come first. Inside each group (featured and the others) the order you set applies. If two pieces tie, the most recently published comes first.",
+            "To change the order, drag the piece or use the Earlier and Later buttons (the buttons also work with the keyboard). The change is saved right away and the preview shows the result."
+          ]
+        },
+        {
+          "title": "Home page highlights",
+          "body": [
+            "The highlights strip on the home page shows at most 4 pieces. If there are more featured pieces, the extra ones only show in the catalog, and the Featured tab tells you how many were left out.",
+            "Use the star to feature or unfeature a piece. Only pieces that also show on the website enter the strip."
+          ]
+        },
+        {
+          "title": "Phone and computer",
+          "body": [
+            "At the top of the tab choose Phone or Computer to see the website at the width of each device (on the phone the grid has 2 columns, on the computer 4).",
+            "Turn off Editing controls to see the clean page, like a customer. The preview is a good approximation of the website: there may be small differences in font and spacing."
+          ]
+        },
+        {
+          "title": "Where the photos are kept",
+          "body": [
+            "Photos are uploaded in the catalog editor (gallery, up to 10 per piece) and kept in the cloud (AWS), not on your computer or phone. JPG, PNG and WebP up to 10 MB are accepted.",
+            "To change the main photo, change the order in the gallery: the first one is the one shown on the cards."
+          ]
+        },
+        {
+          "title": "3:4 photos and the focus point",
+          "body": [
+            "The website shows every photo at 3:4 (portrait), on the card, on the piece page and in the cart. A photo is never stretched: when it has another ratio, the edges are cropped.",
+            "To choose what stays in the crop, tap Adjust focus on the gallery photo and click the point that must not be cut off (the jewel's face, the pendant). The box beside it shows the 3:4 crop. Photos without an adjustment stay centered."
+          ]
+        },
+        {
+          "title": "Favorites and the indicator",
+          "body": [
+            "Every piece has a heart on the website. Visitors who are not signed in keep the list on their own device; signed-in customers carry the list to their profile (up to 100 pieces) and see it under Favorites in the header.",
+            "In the system you see numbers only, never who favorited: the Favorites column in Models, the indicator in the Catalog and in the Categories dialog show the total, how many come from signed-in customers and how many from anonymous devices. Use it to learn which pieces attract interest.",
+            "If a favorited piece leaves the catalog, the customer sees it as no longer in the catalog and can remove it from the list."
+          ]
+        },
+        {
+          "title": "Cart and order",
+          "body": [
+            "The customer builds the cart in her own browser, with pieces and quantities. Nothing is sent to the server until she closes the cart.",
+            "When she closes it, the website asks for login, creates the order with a short code and stores each piece's price on the server. The customer sends no amounts and cannot change them.",
+            "WhatsApp opens with a ready message that carries only the order ID (code), with no amounts.",
+            "The same cart from the same customer within 10 minutes returns the order that already exists. A different cart, before she opens WhatsApp, expires the previous New order and the new one stands.",
+            "The reseller, or the administration, opens the order in the system, checks what she has (I have it or I don't have it) and confirms: confirmation creates the sale."
+          ]
+        },
+        {
+          "title": "Promotions on the storefront",
+          "body": [
+            "An active promotion shows on the card, on the piece page and in the cart with the from/to price, the badge and the deadline. With a limit, the website shows how many pieces are left.",
+            "A logged-in customer who shared a location also sees how many pieces are in the region (a count only, identifying no one).",
+            "The promotional price is computed on the server and stored in the order; the promotion is only used up when the reseller or an administrator confirms the order.",
+            "Cart discounts (Rules and coupons tab, in the admin) show up in the customer's cart: a typed coupon, discount by quantity or amount, buy X get Y and bundles. The cart quote is computed on the server and the customer never sends any amount.",
+            "A coupon is a code the customer types in the cart. An invalid (including one exclusive to another customer), ended, exhausted or not-yet-started coupon shows a notice and is dropped from the browser; a coupon with no effect on the cart items shows the notice and stays saved; one coupon per order.",
+            "The rule use is spent when the reseller or the administration confirms the order (before the sale is created, and given back if the confirmation fails). Returns and cancellations afterwards do not give the coupon use back."
+          ]
         }
       ]
     }
   },
+  "SiteSettings": {
+    "title": "Site settings",
+    "description": "Public data of the institutional site: contact and social links.",
+    "adminOnly": "Only the administrator can edit the site settings.",
+    "loadError": "Could not load the site settings.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Site settings saved!",
+    "saveError": "Error saving the settings: {message}",
+    "unexpectedError": "unexpected error",
+    "fields": {
+      "adminWhatsapp": "Administrator WhatsApp",
+      "adminWhatsappHint": "Country code 55 + area code + number, digits only. E.g.: 5511987654321.",
+      "adminWhatsappPlaceholder": "5511987654321",
+      "instagramUrl": "Instagram",
+      "instagramUrlHint": "Full profile address, starting with https://instagram.com/.",
+      "businessName": "Business name",
+      "businessNameHint": "Use between 2 and 80 characters.",
+      "radiusKm": "Service radius (km)",
+      "radiusKmHint": "Only resellers within this distance of the customer receive the request. From 1 to 500.",
+      "tieBandKm": "Tie band (km)",
+      "tieBandKmHint": "Resellers whose distance difference is within this band share requests in rotation. From 0 to 50; 0 turns rotation off."
+    },
+    "errors": {
+      "adminWhatsapp": "Invalid WhatsApp. Digits only: 55 + area code + number (12 to 13 digits).",
+      "instagramUrl": "Use an https address on instagram.com.",
+      "businessName": "The name must be between 2 and 80 characters.",
+      "radiusKm": "The radius must be a whole number from 1 to 500.",
+      "tieBandKm": "The band must be a whole number from 0 to 50."
+    },
+    "ordersTitle": "Orders",
+    "placeholderWarning": "This number is temporary: requests without a reseller will fall to it. Enter the administration's real WhatsApp."
+  },
+  "Specs": {
+    "sectionBatch": "Arrival check",
+    "sectionModel": "Agreed spec by supplier",
+    "sectionComparison": "Compare suppliers",
+    "status": {
+      "WITHIN": "Within spec",
+      "OUT": "Out of spec",
+      "NOT_CONFERRED": "Not checked"
+    },
+    "criteria": {
+      "weight": "Weight",
+      "plating": "Plating",
+      "metal": "Metal"
+    },
+    "criterionState": {
+      "OK": "ok",
+      "OUT": "out",
+      "NO_DATA": "no data"
+    },
+    "criterionLine": "{criterion}: {state}",
+    "metals": {
+      "BRASS": "Brass",
+      "ZAMAC": "Zamak",
+      "COPPER": "Copper",
+      "STEEL": "Steel",
+      "OTHER": "Other"
+    },
+    "noMetal": "Not informed",
+    "noData": "no data",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "noCountablePieces": "No countable pieces (only exchange pieces, or removed from the batch)",
+    "agreed": "Agreed",
+    "agreedLine": "{weight} · {plating} · {metal} · tolerance {tolerance}%",
+    "platingValue": "{value} thousandths",
+    "measuredWeight": "Weighed average weight",
+    "declaredPlating": "Report thousandths",
+    "declaredMetal": "Report metal",
+    "report": "Report",
+    "deviation": "Weight deviation",
+    "effectiveWeight": "Effective average weight (with weighed pieces)",
+    "heavy": {
+      "title": "Confirm {weight} g per piece?",
+      "description": "This value is above {limit} g per piece. Check it is not the weight of several items or a misplaced comma.",
+      "confirm": "Confirm",
+      "back": "Fix it"
+    },
+    "criteriaLabel": "By criterion",
+    "register": "Record check",
+    "edit": "Edit check",
+    "weighPiece": "Weigh piece",
+    "ownWeights": "Pieces with own weight",
+    "removeOwnWeight": "Remove",
+    "removeOwnWeightAria": "Remove weight of {serial}",
+    "removeConfirmTitle": "Remove the own weight of {serial}?",
+    "removeConfirmDescription": "The piece goes back to the item average weight in the check.",
+    "removeConfirm": "Remove weight",
+    "removeConfirmBack": "Back",
+    "neverFails": {
+      "notice": "The current agreement (0 g or 100% tolerance) means weight never fails. If that is not intended, fix the values.",
+      "title": "With 0 g or 100% the weight never fails",
+      "description": "With an agreement of 0 g or a tolerance of 100%, any weight passes the check. Save this only if that is what you want.",
+      "confirm": "Save anyway",
+      "back": "Fix"
+    },
+    "openOutOfSpec": "Open out-of-spec occurrence",
+    "batchEmpty": "This batch has no items to check.",
+    "loading": "Loading…",
+    "batchHint": "Average weight, thousandths and metal of what arrived, checked against the batch's agreed spec.",
+    "itemDialog": {
+      "title": "Check: {model}",
+      "description": "{supplier}. Weight, thousandths and metal of what arrived, checked against this batch's agreed spec.",
+      "agreedSection": "Agreed in this batch",
+      "cameSection": "What arrived",
+      "agreedWeight": "Agreed weight (g)",
+      "agreedPlating": "Agreed thousandths",
+      "agreedMetal": "Agreed metal",
+      "tolerance": "Weight tolerance (%)",
+      "measuredWeight": "Weighed average weight (g)",
+      "declaredPlating": "Report thousandths",
+      "declaredMetal": "Report metal",
+      "reportRef": "Report reference",
+      "reportRefPlaceholder": "Report number or name",
+      "weightHint": "Use a comma for decimals (2,357). A lone dot is also a decimal: 1.250 means 1.25 g, not one thousand two hundred fifty.",
+      "weightPlaceholder": "e.g. 2.357",
+      "platingPlaceholder": "e.g. 3.5",
+      "save": "Save check",
+      "cancel": "Cancel",
+      "confirmTitle": "Change this batch's agreed spec?",
+      "confirmDescription": "This item was already checked. The batch's agreed spec is a copy: changing it here does not change the model's record, and the check result will use the new value.",
+      "confirm": "Change agreed spec",
+      "back": "Back"
+    },
+    "pieceDialog": {
+      "weightHint": "Use a comma for decimals (2,357). A lone dot is also a decimal: 1.250 means 1.25 g, not one thousand two hundred fifty.",
+      "title": "Weight per piece",
+      "description": "{model}. A piece's own weight takes precedence over the item's average in the check.",
+      "piece": "Piece",
+      "piecePlaceholder": "Choose the piece",
+      "weight": "Piece weight (g)",
+      "save": "Save weight",
+      "remove": "Remove own weight",
+      "cancel": "Cancel",
+      "pieceRequired": "Choose the piece.",
+      "current": "Current weight: {weight}",
+      "currentNone": "No own weight: the item average applies."
+    },
+    "oosDialog": {
+      "title": "Open out-of-spec occurrence",
+      "description": "{model}: only pieces in stock become occurrences; the others are listed as skipped (sold, reserved, in a shipment or already with an occurrence).",
+      "note": "Note",
+      "notePlaceholder": "Optional: kept on every occurrence",
+      "submit": "Open occurrences",
+      "cancel": "Cancel",
+      "close": "Close",
+      "resultTitle": "Occurrences opened",
+      "resultDescription": "See below what happened to the item's pieces.",
+      "opened": "{count, plural, one {# piece opened} other {# pieces opened}}",
+      "failed": "{count, plural, one {# piece failed} other {# pieces failed}}",
+      "skipped": "{count, plural, one {# piece skipped} other {# pieces skipped}}"
+    },
+    "skipReasons": {
+      "NOT_IN_STOCK": "is not in stock",
+      "IN_PENDING_SHIPMENT": "is in a pending shipment",
+      "IN_PENDING_SALE": "is in a pending sale",
+      "ALREADY_OPEN": "already has an open occurrence",
+      "NO_SUPPLIER": "the batch has no supplier",
+      "UNKNOWN": "could not be opened"
+    },
+    "model": {
+      "empty": "No agreed spec registered for this model.",
+      "add": "Add agreed spec",
+      "edit": "Edit agreed spec of {supplier}",
+      "remove": "Remove agreed spec of {supplier}",
+      "hint": "Weight per piece, plating thousandths and base metal agreed with each supplier.",
+      "dialogTitle": "Agreed spec with the supplier",
+      "dialogDescription": "{model}. Weight per piece, plating thousandths and base metal agreed with the supplier.",
+      "supplier": "Supplier",
+      "supplierPlaceholder": "Choose the supplier",
+      "supplierRequired": "Choose the supplier.",
+      "suppliersError": "Could not load the suppliers.",
+      "noSupplierLeft": "Every supplier already has an agreed spec.",
+      "weight": "Agreed weight (g)",
+      "plating": "Agreed thousandths",
+      "metal": "Agreed metal",
+      "tolerance": "Weight tolerance (%)",
+      "weightHint": "Use a comma for decimals (2,357). A lone dot is also a decimal: 1.250 means 1.25 g, not one thousand two hundred fifty.",
+      "toleranceHint": "Empty keeps the current tolerance (default 5%).",
+      "save": "Save agreed spec",
+      "cancel": "Cancel",
+      "removeTitle": "Remove the agreed spec?",
+      "removeDescription": "The agreed spec of {model} with {supplier} will no longer exist. Batches already checked keep the copy they stored.",
+      "removeConfirm": "Remove",
+      "back": "Back"
+    },
+    "comparison": {
+      "empty": "No supplier with an agreed spec or batch for this model.",
+      "hint": "Only checked items count; weight is the average weighted by pieces.",
+      "agreedWeight": "Agreed weight",
+      "agreedPlating": "Agreed thousandths",
+      "agreedMetal": "Agreed metal",
+      "avgMeasured": "Weighed average weight",
+      "deviation": "Weight deviation",
+      "absDeviation": "Absolute weight deviation",
+      "conferred": "Items checked",
+      "outOfSpec": "Items out of spec",
+      "occurrences": "Out-of-spec occurrences"
+    },
+    "errors": {
+      "invalid": "Invalid number.",
+      "negative": "Do not use a negative value.",
+      "decimals": "Use at most {places, plural, one {# decimal place} other {# decimal places}}.",
+      "range": "Use a value between 0 and {max, number}.",
+      "required": "Enter the weight.",
+      "positive": "The piece weight must be greater than 0 g. To go back to the item average, use Remove own weight."
+    }
+  },
+  "QualityPage": {
+    "title": "Quality",
+    "description": "Piece problems, supplier dispatches and cost per supplier",
+    "keywords": "Quality rebathing supplier damage tarnish tone exchange refund loss dispatch occurrence",
+    "noAccessTitle": "No access to this area",
+    "noAccessDescription": "You do not have access to the Quality screen. Talk to the administration.",
+    "tabs": {
+      "occurrences": "Occurrences",
+      "dispatches": "Dispatches",
+      "suppliers": "Suppliers"
+    },
+    "newDispatch": "New dispatch",
+    "loadError": "Could not load the quality data.",
+    "retry": "Try again",
+    "occurrencesHint": "Pieces with problems. A reserved piece leaves sellable stock until it is resolved.",
+    "dispatchesHint": "Dispatches sent to suppliers, checked piece by piece.",
+    "suppliersHint": "Pending items, outcomes and cost per supplier."
+  },
+  "QualityOccurrences": {
+    "serial": "Piece",
+    "model": "Model",
+    "supplier": "Supplier",
+    "reason": "Reason",
+    "origin": "Origin",
+    "status": "Status",
+    "outcome": "Outcome",
+    "daysColumn": "Time at supplier",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "cost": "Cost",
+    "opened": "Opened on",
+    "actions": "Actions",
+    "reasons": {
+      "DAMAGE": "Damage",
+      "TARNISH": "Tarnish",
+      "TONE_MISMATCH": "Tone mismatch",
+      "OUT_OF_SPEC": "Out of spec",
+      "OTHER": "Other"
+    },
+    "origins": {
+      "ARRIVAL": "Checked on arrival",
+      "LATER": "Found later"
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "CANCELLED": "Cancelled"
+    },
+    "outcomes": {
+      "REBATHED": "Rebathed",
+      "EXCHANGED": "Exchanged",
+      "REFUNDED": "Refunded",
+      "UNRESOLVED_LOSS": "Unresolved"
+    },
+    "notSent": "Not sent",
+    "overdue": "Overdue",
+    "noOutcome": "Pending",
+    "cancelAction": "Return to stock",
+    "discardAction": "Discard as loss",
+    "resolveAction": "Check",
+    "filterAll": "All",
+    "empty": "No occurrences here.",
+    "emptyHint": "Report a problem on an in-stock piece, in Products or in the batch.",
+    "cancelTitle": "Return the piece to stock?",
+    "cancelDescription": "The occurrence is cancelled at no cost and the piece becomes available for sale again.",
+    "discardTitle": "Discard the piece as a loss?",
+    "discardDescription": "The full loss is recorded without a supplier dispatch and the piece leaves stock. This cannot be undone.",
+    "back": "Back",
+    "confirm": "Confirm",
+    "reasonNote": "Details: {note}",
+    "views": {
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "CANCELLED": "Cancelled"
+    },
+    "overline": "Occurrence",
+    "search": "Search piece, model or supplier",
+    "exportFileName": "quality-occurrences",
+    "records": "Quality occurrences",
+    "closedAt": "Closed on",
+    "detailsSection": "Details"
+  },
+  "QualityOpen": {
+    "title": "Report a problem on the piece",
+    "description": "{serial} · {model}. The piece is reserved and leaves sellable stock.",
+    "reason": "Reason",
+    "origin": "When it was noticed",
+    "note": "Problem details",
+    "notePlaceholder": "Tell what happened (required for \"Other\")",
+    "noteRequired": "Describe the problem when the reason is \"Other\".",
+    "submit": "Reserve piece",
+    "cancel": "Back"
+  },
+  "QualityResolve": {
+    "title": "Check {serial}",
+    "description": "{model} · {supplier}. Piece cost: {cost}.",
+    "outcome": "What the supplier did",
+    "hints": {
+      "REBATHED": "Goes back to central stock. The rebathing cost is optional.",
+      "EXCHANGED": "A new piece of the same model enters the same batch at the same cost. The original leaves as a loss with no cost.",
+      "REFUNDED": "The supplier returned money. The cost is the piece cost minus the refund.",
+      "UNRESOLVED_LOSS": "The supplier kept the piece: full loss of its cost."
+    },
+    "rebathCost": "Rebathing cost (R$)",
+    "refundAmount": "Refunded amount (R$)",
+    "refundHint": "At most the piece cost ({max}).",
+    "errors": {
+      "refundRequired": "Enter the refunded amount.",
+      "refundTooHigh": "The refund cannot exceed the piece cost ({max}).",
+      "rebathInvalid": "Enter a valid rebathing cost (zero or more).",
+      "moneyInvalid": "Invalid amount. Type digits only, with a comma before the cents (Brazilian format): 1.200,50 means one thousand two hundred reais and fifty cents.",
+      "moneyNegative": "The amount cannot be negative.",
+      "moneyDecimals": "Use at most 2 decimal places (cents)."
+    },
+    "submit": "Record outcome",
+    "cancel": "Back"
+  },
+  "QualityDispatch": {
+    "columns": {
+      "supplier": "Supplier",
+      "status": "Status",
+      "items": "Pieces",
+      "returned": "Checked",
+      "pending": "Pending",
+      "created": "Created on",
+      "sent": "Sent on"
+    },
+    "statuses": {
+      "OPEN": "Being assembled",
+      "SENT": "Sent",
+      "CLOSED": "Closed",
+      "CANCELLED": "Cancelled"
+    },
+    "empty": "No dispatches here.",
+    "emptyHint": "Assemble a dispatch with a supplier's reserved pieces.",
+    "view": "Open",
+    "createTitle": "New supplier dispatch",
+    "createDescription": "Choose the supplier and its reserved pieces. A dispatch belongs to a single supplier.",
+    "supplier": "Supplier",
+    "supplierPlaceholder": "Select the supplier",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional",
+    "pieces": "Reserved pieces",
+    "noPieces": "This supplier has no reserved pieces.",
+    "selectedCount": "{count, plural, one {# piece selected} other {# pieces selected}}",
+    "selectAtLeastOne": "Choose at least one piece.",
+    "createSubmit": "Create dispatch",
+    "cancel": "Back",
+    "detailTitle": "Dispatch to {supplier}",
+    "detailDescription": "{returned} of {items} checked · {pending} pending",
+    "send": "Mark as sent",
+    "close": "Close dispatch",
+    "closeHint": "Anything without an outcome stays pending at the supplier, counting days from the first dispatch.",
+    "cancelDispatch": "Cancel dispatch",
+    "remove": "Remove from dispatch",
+    "addPieces": "Add pieces",
+    "addSubmit": "Add selected",
+    "resolve": "Check",
+    "sentAt": "Sent on {date}",
+    "returnedAt": "Checked on {date}",
+    "pendingBadge": "Pending",
+    "cancelConfirmTitle": "Cancel the dispatch?",
+    "cancelConfirmDescription": "The pieces go back to reserved, at no cost.",
+    "sendConfirmTitle": "Mark as sent?",
+    "sendConfirmDescription": "The pieces are now at the supplier and the day count starts.",
+    "closeConfirmTitle": "Close the dispatch?",
+    "back": "Back",
+    "confirm": "Confirm",
+    "emptyItems": "No pieces in this dispatch.",
+    "overline": "Dispatch",
+    "search": "Search supplier",
+    "exportFileName": "supplier-dispatches",
+    "records": "Supplier dispatches",
+    "viewAll": "All",
+    "piecesSection": "Pieces",
+    "piecesAside": "Outcome",
+    "stampDescriptions": {
+      "OPEN": "Being assembled",
+      "SENT": "At the supplier",
+      "CLOSED": "Dispatch closed",
+      "CANCELLED": "Pieces are reserved again"
+    }
+  },
+  "QualitySuppliers": {
+    "supplier": "Supplier",
+    "occurrences": "Occurrences",
+    "open": "Pending",
+    "overdue": "Overdue",
+    "rebathed": "Rebathed",
+    "exchanged": "Exchanged",
+    "refunded": "Refunded",
+    "lost": "Losses",
+    "avgDays": "Average turnaround",
+    "totalCost": "Total cost",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "noAverage": "—",
+    "empty": "No suppliers with occurrences.",
+    "emptyHint": "When a piece has a problem, its supplier shows up here.",
+    "overline": "Supplier",
+    "search": "Search supplier",
+    "exportFileName": "supplier-quality",
+    "records": "Quality by supplier",
+    "outcomesSection": "Outcomes",
+    "itemsConferred": "Items checked",
+    "itemsOutOfSpec": "Items out of spec",
+    "avgWeightDeviation": "Average weight deviation",
+    "avgAbsWeightDeviation": "Mean absolute weight deviation",
+    "noDeviation": "—",
+    "conferenceSection": "Arrival check",
+    "resultsSection": "Summary"
+  },
   "AdminSidebar": {
-    "groupRegisters": "Registrations",
+    "quality": "Quality",
+    "siteSettings": "Site settings",
+    "groupStock": "Stock",
+    "groupOnline": "Online store",
     "groupResellers": "Resellers",
+    "customers": "Customers",
     "groupPeople": "People",
     "help": "Help",
     "pending": "Pending items"
@@ -2338,6 +3495,21 @@
         "keywords": "Product model management categories price catalog",
         "createLabel": "New model"
       },
+      "catalog": {
+        "title": "Catalog",
+        "description": "Publication, highlight, order and photos of the models on the website",
+        "keywords": "catalog site publish publication schedule scheduled scheduling date time featured showcase photos gallery order health"
+      },
+      "campaigns": {
+        "title": "Campaigns",
+        "description": "Site theme, header and home in a date window, with linked offers",
+        "keywords": "campaigns seasonal christmas mothers day easter black friday theme palette banner header home window"
+      },
+      "promotions": {
+        "title": "Promotions",
+        "description": "Was/now pricing per model, category or the whole catalog, with dates and limits",
+        "keywords": "promotions discount fixed price percentage sale offer limit units schedule end duplicate"
+      },
       "batches": {
         "title": "Batches",
         "description": "View, create, edit and delete catalog batches",
@@ -2367,6 +3539,11 @@
         "keywords": "Returns management pieces back",
         "createLabel": "New return"
       },
+      "quality": {
+        "title": "Quality",
+        "description": "Piece problems, supplier dispatches and cost per supplier",
+        "keywords": "Quality rebathing supplier damage tarnish tone exchange refund loss dispatch occurrence"
+      },
       "transfers": {
         "title": "Transfers",
         "description": "Track pieces passed between resellers",
@@ -2382,6 +3559,11 @@
         "title": "Help",
         "description": "Guides, business rules and product tour",
         "keywords": "help support questions how it works tour"
+      },
+      "siteSettings": {
+        "title": "Site settings",
+        "description": "WhatsApp, Instagram and name of the institutional site",
+        "keywords": "institutional site whatsapp instagram business name contact"
       },
       "settings": {
         "title": "Settings",
@@ -2407,6 +3589,16 @@
         "title": "Receipt preview",
         "description": "Preview the receipt PDF",
         "keywords": "receipt pdf preview"
+      },
+      "orders": {
+        "title": "Orders",
+        "description": "Requests from website customers, with filters and indicators",
+        "keywords": "orders requests website customers cart items have don't have confirm sale whatsapp conversion reseller assignment"
+      },
+      "customers": {
+        "title": "Customers",
+        "description": "All customers, with email, masked CPF and status",
+        "keywords": "customers registry email cpf status site origin purchases"
       }
     },
     "reseller": {
@@ -2473,6 +3665,11 @@
         "title": "Receipt preview",
         "description": "Preview the receipt PDF",
         "keywords": "receipt pdf preview"
+      },
+      "orders": {
+        "title": "My orders",
+        "description": "Website customers who asked for a piece and were sent to you",
+        "keywords": "contacts orders customers website cart items have don't have confirm sale whatsapp call request confirmed lost"
       }
     }
   },
@@ -2838,6 +4035,18 @@
     "modelsInBatch": "{count, plural, one {# model} other {# models}}",
     "totalInvested": "Total invested"
   },
+  "UserProducts": {
+    "title": "Products of {name}",
+    "description": "Products in the reseller's inventory",
+    "loadError": "Could not load products",
+    "empty": "This user has no products in the inventory",
+    "product": "Product",
+    "serial": "Serial no.",
+    "kind": "Type",
+    "status": "Status",
+    "price": "Price",
+    "total": "{count, plural, one {Total: # product} other {Total: # products}}"
+  },
   "UsersTable": {
     "records": "Users",
     "overline": "User",
@@ -2896,7 +4105,10 @@
     "productStatuses": {
       "IN_STOCK": "In stock",
       "ASSIGNED": "Assigned",
-      "SOLD": "Sold"
+      "SOLD": "Sold",
+      "QUARANTINE": "Reserved",
+      "AT_SUPPLIER": "At supplier",
+      "LOST": "Lost"
     },
     "rejectTitle": "Reject sign-up?",
     "rejectDescription": "{name}'s sign-up will be deleted and this cannot be undone.",
@@ -2958,7 +4170,21 @@
     "newSale": "New sale",
     "call": "Call",
     "whatsapp": "WhatsApp",
-    "edit": "Edit"
+    "edit": "Edit",
+    "email": "E-mail",
+    "cpf": "CPF",
+    "status": "Status",
+    "origin": "Origin",
+    "statuses": {
+      "LEGACY": "Legacy",
+      "PENDING_PROFILE": "Profile pending",
+      "ACTIVE": "Active",
+      "DELETED": "Removed"
+    },
+    "origins": {
+      "site": "With website account",
+      "manual": "No website account"
+    }
   },
   "CategoriesDialog": {
     "title": "Categories",
@@ -3405,6 +4631,8 @@
     "search": "Search...",
     "noResults": "Nothing found.",
     "refineSearch": "{count} more result(s). Refine your search.",
+    "time": "Time",
+    "selectDateTime": "Select date and time",
     "selectDate": "Pick a date",
     "discardTitle": "Discard changes?",
     "discardDescription": "You filled in data that hasn't been saved. If you leave now, it will be lost.",
@@ -3542,5 +4770,1047 @@
     "back": "Back",
     "resolve": "Resolve",
     "confirmResolve": "Mark as resolved"
+  },
+  "CatalogAdmin": {
+    "title": "Catalog: {name}",
+    "description": "Control how this model appears on the site. Only admins see this screen.",
+    "publicationTitle": "Publishing",
+    "published": "Published in the catalog",
+    "publishedHint": "Customers see the model on the site when it has a photo and an available piece.",
+    "when": "When to publish",
+    "whenNow": "Now",
+    "whenSchedule": "Schedule",
+    "scheduleDate": "Day",
+    "scheduleTime": "Time",
+    "scheduleHint": "The model appears on the site by itself at that date and time, if it has a photo and an available piece.",
+    "whenLive": "Already published",
+    "scheduleNeedsDate": "Pick the day and time to schedule.",
+    "schedulePast": "The schedule must be in the future.",
+    "publishNeedsPhoto": "To publish, add at least one photo to the gallery.",
+    "featured": "Featured",
+    "featuredHint": "Shown in the home page showcase.",
+    "sortOrder": "Catalog order",
+    "sortOrderHint": "Lower numbers come first.",
+    "invalidOrder": "Enter a whole number from 0 to 1000000.",
+    "slug": "Address (slug)",
+    "slugHint": "Generated automatically from the name; it cannot be edited here.",
+    "slugPending": "Generated on save",
+    "galleryTitle": "Photo gallery",
+    "uploadError": "Could not upload the photo. Try again.",
+    "saveError": "Could not save the catalog. Try again.",
+    "saved": "Catalog updated",
+    "save": "Save",
+    "cancel": "Cancel",
+    "gallery": {
+      "count": "{count} of {max} photos. The first one is the main photo.",
+      "empty": "No photos yet. Add at least one to publish.",
+      "listLabel": "Model photos",
+      "photoAlt": "Photo {position}",
+      "main": "Main photo",
+      "position": "Photo {position}",
+      "moveUp": "Move photo {position} up",
+      "moveDown": "Move photo {position} down",
+      "remove": "Remove photo {position}",
+      "add": "Add photos",
+      "uploading": "Uploading...",
+      "full": "10-photo limit reached",
+      "adjustFocus": "Adjust focus of photo {position}",
+      "lowRes": "{count, plural, one {1 photo is} other {# photos are}} smaller than 900 × 1200 px and may look soft. Upload continues normally."
+    },
+    "focus": {
+      "title": "Adjust focus",
+      "hint": "Click the point that must not be cropped. The photo shows as 3:4 on the site.",
+      "areaLabel": "Full photo: click to set the focus",
+      "original": "Full photo",
+      "preview": "3:4 crop",
+      "cancel": "Cancel",
+      "save": "Save focus"
+    },
+    "health": {
+      "title": "Catalog health",
+      "allGood": "Healthy catalog: {count, plural, =0 {no published models} one {1 published model, with photo and an available piece} other {# published models, all with photo and an available piece}}.",
+      "summary": "{count, plural, one {1 published model needs attention} other {# published models need attention}} (of {published} published)",
+      "noPhoto": "No photo",
+      "noStock": "No available piece",
+      "fix": "Fix"
+    }
+  },
+  "CatalogPage": {
+    "title": "Catalog",
+    "adminOnly": "Only the administrator manages the website catalog.",
+    "name": "Model",
+    "category": "Category",
+    "photos": "Photos",
+    "photoCount": "{count, plural, =0 {No photos} one {1 photo} other {# photos}}",
+    "available": "Available pieces",
+    "availableCount": "{count, plural, one {1 available} other {# available}}",
+    "publication": "Publication",
+    "featured": {
+      "title": "Home page highlights",
+      "intro": "This is the strip customers see right on the home page of the website. It fits {limit} pieces, in the order shown. Drag or use the buttons to change the order.",
+      "fits": "{shown} of {limit} spots used",
+      "overflow": "{count, plural, one {# extra featured piece does not fit} other {# extra featured pieces do not fit}} on the home page (limit of {limit}). It only shows up if you remove or move another featured piece.",
+      "frameLabel": "Preview of the website home page",
+      "overflowTitle": "Featured, but no room on the home page",
+      "overflowHint": "These pieces come first in the catalog, but not in the home page strip.",
+      "addLabel": "Feature another piece",
+      "addPlaceholder": "Choose the piece",
+      "addSearch": "Search piece by name",
+      "addEmpty": "No piece found.",
+      "addNone": "Every piece on the site is already featured",
+      "addButton": "Feature it"
+    },
+    "featuredYes": "Featured",
+    "featuredNo": "No",
+    "featuredLabel": "Featured",
+    "order": "Order",
+    "health": "Health",
+    "healthOk": "No issues",
+    "states": {
+      "published": "Published",
+      "scheduled": "Scheduled",
+      "draft": "Draft"
+    },
+    "views": {
+      "all": "All",
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "featured": "Featured",
+      "problems": "With issues"
+    },
+    "search": "Search catalog model",
+    "exportFileName": "catalog",
+    "records": "Catalog models",
+    "edit": "Edit in catalog",
+    "viewOnSite": "View on site",
+    "viewOnSiteNamed": "View {name} on the site (opens in a new tab)",
+    "noPhoto": "No photo",
+    "loading": "Loading the catalog...",
+    "tabsLabel": "Website preview modes",
+    "tabs": {
+      "featured": "Featured ({count})",
+      "catalog": "Catalog ({count})",
+      "piece": "Piece",
+      "hidden": "Off the site ({count})",
+      "list": "List"
+    },
+    "device": {
+      "label": "Device",
+      "mobile": "Phone",
+      "desktop": "Computer"
+    },
+    "controls": {
+      "label": "Editing controls"
+    },
+    "card": {
+      "favoriteInactive": "Favorites heart (illustrative in the preview)",
+      "open": "See {name} as the customer sees it",
+      "controls": "Controls for {name}",
+      "before": "Move {name} earlier",
+      "after": "Move {name} later",
+      "beforeShort": "Earlier",
+      "afterShort": "Later",
+      "feature": "Feature {name}",
+      "unfeature": "Remove {name} from featured",
+      "featureShort": "Feature",
+      "unfeatureShort": "Remove from featured",
+      "edit": "Edit {name} in the catalog",
+      "editShort": "Edit"
+    },
+    "catalog": {
+      "title": "Website catalog",
+      "intro": "The /catalogo page as customers see it, in the same order: featured first, then the manual order and the most recent publications.",
+      "frameLabel": "Preview of the website catalog page",
+      "hint": "Featured pieces always come before the others; to move a piece to the other group, use the star."
+    },
+    "piece": {
+      "title": "Piece page",
+      "intro": "Choose a piece to see the page customers open when they tap it.",
+      "pick": "Piece",
+      "pickPlaceholder": "Choose a piece",
+      "pickSearch": "Search piece by name",
+      "pickEmpty": "No piece found.",
+      "groupVisible": "Shown on the site",
+      "groupHidden": "Off the site",
+      "empty": "Choose a piece above, or tap a piece in the other tabs.",
+      "hiddenWarning": "This piece is not shown on the site right now: {reasons}.",
+      "edit": "Edit in the catalog",
+      "frameLabel": "Preview of the piece page",
+      "galleryLabel": "Piece photos",
+      "photo": "See photo {n}",
+      "wantNote": "The buttons are only illustrative here: they do not send any request."
+    },
+    "hidden": {
+      "title": "Off the site",
+      "intro": "Registered pieces customers do not see, and what each one needs to show up.",
+      "empty": "Every registered piece is shown on the site.",
+      "reasonsLabel": "Reasons {name} is not shown",
+      "edit": "Fix in the catalog",
+      "editNamed": "Fix {name} in the catalog",
+      "publishNow": "Publish now",
+      "scheduleShort": "Schedule",
+      "reschedule": "Reschedule",
+      "scheduleNamed": "Schedule the publication of {name}",
+      "schedule": {
+        "title": "Schedule {name}",
+        "intro": "The piece goes on the website by itself on the chosen day and time, if it still has a photo and an available piece.",
+        "confirm": "Schedule",
+        "cancel": "Cancel"
+      },
+      "publishNamed": "Publish {name} now",
+      "reasons": {
+        "archived": "Archived model",
+        "draft": "Not published",
+        "scheduled": "Scheduled for {date}",
+        "categoryInactive": "Inactive category",
+        "noPhoto": "No photo",
+        "noStock": "No piece available"
+      },
+      "hints": {
+        "archived": "Set the model back to active on the Models page.",
+        "draft": "Publish when the piece is ready.",
+        "scheduled": "It shows up by itself on the chosen date, or publish now.",
+        "categoryInactive": "Activate the category on the Models page.",
+        "noPhoto": "Add at least one photo to the gallery.",
+        "noStock": "It needs at least one piece in stock or with a reseller."
+      },
+      "showMore": "Show more ({count} left)"
+    },
+    "toast": {
+      "orderSaved": "Order updated.",
+      "orderError": "Could not save the order. Everything is back as it was.",
+      "featuredOn": "{name} is now featured.",
+      "featuredOff": "{name} is no longer featured.",
+      "featuredError": "Could not change the highlight. Everything is back as it was.",
+      "published": "{name} was published.",
+      "publishError": "Could not publish. Nothing was changed.",
+      "scheduled": "{name} scheduled for {date}.",
+      "scheduleError": "Could not schedule. Nothing was changed."
+    },
+    "site": {
+      "address": "preciosas.com.br",
+      "brand": "Preciosas Semijoias",
+      "navHome": "Início",
+      "navCatalog": "Catálogo",
+      "navAbout": "Sobre",
+      "featuredTitle": "Destaques do catálogo",
+      "featuredListLabel": "Peças em destaque",
+      "featuredAll": "Ver todo o catálogo",
+      "featuredEmpty": "Os destaques aparecem aqui assim que forem publicados. Enquanto isso, veja as novidades no Instagram.",
+      "catalogTitle": "Catálogo",
+      "catalogLead": "Escolha sua próxima semijoia. Toque em uma peça para ver as fotos e os detalhes.",
+      "searchLabel": "Buscar peça",
+      "searchPlaceholder": "Buscar por nome ou descrição",
+      "categoriesLabel": "Categorias",
+      "allCategories": "Todas",
+      "clearFilters": "Limpar filtros",
+      "listLabel": "Peças do catálogo",
+      "resultCount": "{count, plural, =0 {Nenhuma peça} one {# peça} other {# peças}}",
+      "emptyTitle": "Nenhuma peça encontrada",
+      "emptyText": "Tente outra busca ou outra categoria. Você também pode ver as novidades no Instagram.",
+      "paginationLabel": "Paginação do catálogo",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página",
+      "pageOf": "Página {page} de {total}",
+      "backToCatalog": "Voltar ao catálogo",
+      "category": "Categoria",
+      "available": "Disponível",
+      "descriptionTitle": "Sobre a peça",
+      "noImage": "Sem foto",
+      "want": "Quero esta peça",
+      "talkDirect": "Falar direto com a loja"
+    }
+  },
+  "OrdersOptIn": {
+    "title": "Receive contacts from site customers",
+    "description": "When a customer on the site asks for a piece you have in stock and lives near you, she can reach you on WhatsApp.",
+    "privacy": "Your address is never shown. We only use an approximate location (from your postal code) to find the nearest reseller.",
+    "noLocationTitle": "No location on file",
+    "noLocationBody": "Until there is an approximate location you will not receive contacts, even with the switch on. Check the postal code in your profile or ask the administration to adjust it.",
+    "loadError": "Could not load your preference. Try again.",
+    "enabledToast": "You will receive contacts from site customers",
+    "disabledToast": "You will no longer receive contacts from site customers",
+    "saveError": "Could not save. Try again."
+  },
+  "Orders": {
+    "statuses": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "CONFIRMED": "Confirmed",
+      "LOST": "Lost",
+      "EXPIRED": "Expired"
+    },
+    "toast": {
+      "updated": "Status updated.",
+      "portfolio": "Status updated. The customer joined your portfolio.",
+      "error": "Could not update the status. Nothing was changed.",
+      "conflict": "This contact already changed status. The list was refreshed."
+    }
+  },
+  "MyOrders": {
+    "title": "My orders",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "noPhone": "No phone",
+    "details": "View order",
+    "actions": {
+      "CONTACTED": "Mark as contacted",
+      "CONFIRMED": "Confirmed",
+      "LOST": "Lost"
+    },
+    "filterLabel": "Filter by status",
+    "filterAll": "All",
+    "emptyTitle": "No contacts yet.",
+    "empty": "Turn on contact reception in Settings > Website contacts.",
+    "goToSettings": "Open settings",
+    "emptyFilter": "No contact with this status.",
+    "errorTitle": "Could not load your contacts",
+    "errorDescription": "Check your connection and try again.",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "OrderDetail": {
+    "overline": "Order",
+    "loading": "Loading...",
+    "loadError": "Could not open the order",
+    "retry": "Try again",
+    "migrated": "Legacy order",
+    "assignedTo": {
+      "RESELLER": "With the reseller",
+      "ADMIN": "With the administration"
+    },
+    "customer": "Customer",
+    "name": "Name",
+    "phone": "Phone",
+    "noPhone": "No phone",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "items": "Items",
+    "appliedRules": "Applied rules",
+    "automatic": "Automatic",
+    "discountValue": "-{value}",
+    "ruleDiscount": "Rules discount: -{value}",
+    "total": "Total",
+    "availabilityOf": "Stock check for {name}",
+    "availability": {
+      "UNKNOWN": "Not checked",
+      "HAVE": "I have it",
+      "MISSING": "I don't have it"
+    },
+    "availabilityError": "Could not save the stock check. Nothing was changed.",
+    "nearbyTitle": "Who has it nearby",
+    "nearbyUnits": "{count, plural, one {# unit} other {# units}}",
+    "nearbyEmpty": "Nobody nearby has this piece",
+    "actions": {
+      "CONTACTED": "Contacted",
+      "LOST": "Lost"
+    },
+    "confirm": "Confirm order"
+  },
+  "ConfirmOrder": {
+    "title": "Confirm order #{code}",
+    "description": "Choose the pieces that go to the customer. The sale is created with them.",
+    "sections": {
+      "items": "Order pieces",
+      "itemsShort": "Pieces",
+      "payment": "Sale and payment",
+      "paymentShort": "Payment",
+      "price": "Applied price",
+      "priceShort": "Price"
+    },
+    "unit": "{count}× {price}",
+    "pieces": "{chosen} of {needed, plural, one {# piece} other {# pieces}}",
+    "retire": "Remove",
+    "retired": "Removed: {count}",
+    "retireLess": "Remove fewer of {name}",
+    "retireMore": "Remove more of {name}",
+    "pickerTitle": "Pieces of {name}",
+    "pickerDescription": "Choose the pieces of this model that go to the customer.",
+    "noStock": "No piece of this model available",
+    "nothingLeft": "Every piece was removed. If nothing will be sold, mark the order as Lost.",
+    "priceDiff": {
+      "title": "The price changed since the order",
+      "order": "Order {price}",
+      "current": "Now {price}",
+      "limitExhausted": "The promotion's unit limit ran out: this item is sold at the current regular price.",
+      "discountLabel": "Rules discount:",
+      "discountTitle": "The rules discount changed since the order",
+      "discountOrder": "Order -{value}",
+      "discountCurrent": "Now -{value}"
+    },
+    "rules": {
+      "appliedTitle": "Rules with a discount",
+      "discount": "-{value}",
+      "lostTitle": "Rules that stopped applying since the order",
+      "lost": {
+        "CONDITION_NOT_MET": "the rule's conditions no longer hold",
+        "LIMIT_EXHAUSTED": "the rule's usage limit ran out",
+        "CUSTOMER_LIMIT": "the customer already used the rule the maximum number of times",
+        "RULE_UNAVAILABLE": "the rule is no longer available"
+      }
+    },
+    "previewLoading": "Checking current prices...",
+    "previewError": "Could not check the prices.",
+    "previewRetry": "Try again",
+    "totalLabel": "{count, plural, one {# piece} other {# pieces}} · {total}",
+    "keepPrice": "Keep the order price",
+    "keepPriceHint": "The sale uses the price agreed with the customer, not the model's current price.",
+    "keepPriceReason": "Reason",
+    "keepPriceReasonPlaceholder": "Why keep the order price",
+    "validation": {
+      "piecesCount": "Choose exactly {expected, plural, one {# piece} other {# pieces}} for this item (chosen: {count}).",
+      "nothingLeft": "There are no pieces to sell. Mark the order as Lost.",
+      "reason": "Enter the reason (at least 5 characters).",
+      "installments": "Enter the installments (at least 1).",
+      "interval": "Enter the interval in days."
+    },
+    "submit": "Confirm and create sale",
+    "cancel": "Back",
+    "error": "Could not confirm the order.",
+    "toast": {
+      "success": "Order confirmed and sale created"
+    }
+  },
+  "AdminCustomers": {
+    "adminOnly": "Only the administration and assistants can access all customers."
+  },
+  "CartRules": {
+    "overline": "Rule",
+    "new": "New rule",
+    "search": "Search rule or coupon",
+    "exportFileName": "rules-and-coupons",
+    "empty": "No rules yet. Create the first one: order discount, buy X get Y or bundle.",
+    "name": "Name",
+    "kind": "Type",
+    "code": "Code",
+    "status": "Status",
+    "window": "Window",
+    "usage": "Uses",
+    "usageHint": "consumed / reserved / limit",
+    "automatic": "Automatic",
+    "statuses": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "EXHAUSTED": "Exhausted"
+    },
+    "kinds": {
+      "ORDER_DISCOUNT": "Order discount",
+      "BUY_X_GET_Y": "Buy X get Y",
+      "BUNDLE": "Bundle"
+    },
+    "edit": "Edit",
+    "end": "End",
+    "duplicate": "Duplicate",
+    "cancel": "Cancel",
+    "starts": "Start",
+    "ends": "End",
+    "endedAt": "Ended on",
+    "ruleTitle": "Rule",
+    "usageTitle": "Uses",
+    "conditionsTitle": "Conditions",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied.",
+    "codeCopyError": "Could not copy the code.",
+    "scope": {
+      "label": "Applies to",
+      "all": "Whole catalog",
+      "models": "{count, plural, one {# item} other {# items}}",
+      "categories": "{count, plural, one {# category} other {# categories}}"
+    },
+    "usageStats": {
+      "consumed": "Consumed",
+      "reserved": "Reserved",
+      "remaining": "Left",
+      "limit": "Limit"
+    },
+    "perCustomerUses": "Limit per customer",
+    "priority": "Priority",
+    "stackableShort": "Stacks with other rules",
+    "excludePromotedShort": "Excludes promoted items",
+    "firstPurchaseOnlyShort": "First purchase only",
+    "minOrderTotalShort": "Minimum order",
+    "minItemsShort": "Minimum items",
+    "exclusiveShort": "Exclusive to",
+    "exclusiveCount": "{count, plural, one {# customer} other {# customers}}",
+    "yes": "Yes",
+    "no": "No",
+    "endConfirm": {
+      "title": "End the rule now?",
+      "description": "The rule \"{name}\" stops applying immediately, on the site and in new orders. This cannot be undone.",
+      "confirm": "End now"
+    },
+    "duplicateConfirm": {
+      "title": "Duplicate the rule?",
+      "description": "Opens a form with the data from \"{name}\", without dates or code. Nothing is saved until you confirm.",
+      "confirm": "Duplicate rule"
+    },
+    "toast": {
+      "created": "Rule created.",
+      "updated": "Rule updated.",
+      "ended": "Rule ended.",
+      "error": "Could not complete. Try again."
+    },
+    "summary": {
+      "orderPercent": "{value}% off the order",
+      "orderAmount": "{value} off the order",
+      "tiers": "{count, plural, one {# tier} other {# tiers}}",
+      "bxgy": "Buy {buy}, get {get} at {percent}% off",
+      "bundle": "Bundle of {count, plural, one {# item} other {# items}} for {price}"
+    },
+    "form": {
+      "createTitle": "New rule",
+      "editTitle": "Edit rule",
+      "description": "Order discount, buy X get Y or bundle, with an optional coupon.",
+      "create": "Create rule",
+      "save": "Save",
+      "cancel": "Cancel",
+      "sections": {
+        "basics": "Rule details",
+        "rule": "The rule",
+        "conditions": "Scope and conditions"
+      },
+      "short": {
+        "basics": "Details",
+        "rule": "Rule",
+        "conditions": "Conditions"
+      },
+      "name": "Name",
+      "namePlaceholder": "E.g. 10% off for Christmas",
+      "code": "Coupon code",
+      "codeHint": "Empty = automatic rule, applied without a coupon. 3 to 32 characters: A-Z, digits, \"_\" or \"-\".",
+      "kind": "Type",
+      "kindHint": {
+        "ORDER_DISCOUNT": "Percentage or amount off the order, with optional cap and tiers.",
+        "BUY_X_GET_Y": "For every X+Y items, the Y cheapest in the group get a discount.",
+        "BUNDLE": "A set of items for a fixed price."
+      },
+      "startsAt": "Start",
+      "endsAt": "End",
+      "discountKind": "Discount type",
+      "discountKinds": {
+        "PERCENT": "Percentage",
+        "AMOUNT": "Amount in R$"
+      },
+      "valuePercent": "Discount (%)",
+      "valueAmount": "Discount (R$)",
+      "maxDiscount": "Discount cap (R$)",
+      "maxDiscountHint": "Empty = no cap.",
+      "tiersBy": "Tiers",
+      "tiersHint": "The bigger the order, the bigger the discount. All tiers use the same criterion.",
+      "tiersByOptions": {
+        "NONE": "No tiers",
+        "ITEMS": "By items",
+        "TOTAL": "By total"
+      },
+      "tierN": "Tier {n}",
+      "removeTier": "Remove tier",
+      "addTier": "Add tier",
+      "tierMinItems": "Tier minimum items",
+      "tierMinTotal": "Tier minimum total (R$)",
+      "tierValuePercent": "Tier discount (%)",
+      "tierValueAmount": "Tier discount (R$)",
+      "buy": "Buy (X)",
+      "get": "Get (Y)",
+      "percentOff": "Discount on the items you get (%)",
+      "percentOffHint": "100 = free.",
+      "bundleItemN": "Bundle item {n}",
+      "removeBundleItem": "Remove item",
+      "bundleModel": "Item",
+      "bundleQuantity": "Quantity",
+      "addBundleItem": "Add item to the bundle",
+      "bundlePrice": "Bundle price (R$)",
+      "bundlePriceHint": "Must be below the sum of the items' current prices.",
+      "modelPlaceholder": "Choose the item",
+      "modelSearch": "Search item",
+      "categoryPlaceholder": "Choose the category",
+      "categorySearch": "Search category",
+      "customerPlaceholder": "Choose the customer",
+      "customerSearch": "Search customer",
+      "empty": "Nothing found",
+      "remove": "Remove {name}",
+      "scope": {
+        "label": "Applies to",
+        "bundleHint": "The scope must cover every item in the bundle.",
+        "ALL": "Whole catalog",
+        "SELECT": "Items or categories",
+        "models": "Items",
+        "categories": "Categories"
+      },
+      "excludePromoted": "Does not apply to items already on promotion",
+      "excludePromotedHint": "Items with a promotional price are left out of the discount.",
+      "stackable": "Stacks with other rules",
+      "stackableHint": "Off: if this rule applies, other stackable rules do not apply together with it.",
+      "priority": "Priority",
+      "priorityHint": "Lower number applies first. Default 100.",
+      "minOrderTotal": "Minimum order total (R$)",
+      "minItems": "Minimum items",
+      "firstPurchaseOnly": "First purchase only",
+      "firstPurchaseOnlyHint": "Only for customers with no previous purchase.",
+      "customers": "Exclusive customers",
+      "customersHint": "Empty = everyone. With customers, only they can use the rule.",
+      "maxUses": "Usage limit",
+      "maxUsesHint": "Empty = no limit. After the start it can only increase.",
+      "perCustomerUses": "Limit per customer",
+      "perCustomerUsesHint": "Coupon: 1 by default. Empty = no limit.",
+      "preview": {
+        "label": "Approximate preview",
+        "hint": "An example cart to check the math. The server calculates the final amount.",
+        "bundleHint": "One bundle against the sum of the items' current prices. The server calculates the final amount.",
+        "price": "Item {n} price",
+        "quantity": "Item {n} quantity",
+        "addLine": "Add item to the example",
+        "result": "Subtotal {subtotal}, discount {discount}, total {total}",
+        "reasons": {
+          "EMPTY": "Fill in the example to see the preview.",
+          "MIN_TOTAL": "No discount: the example does not reach the minimum order total.",
+          "MIN_ITEMS": "No discount: the example does not reach the minimum items.",
+          "NO_EFFECT": "No discount in this example.",
+          "INVALID": "Fill in the rule fields to see the preview."
+        }
+      },
+      "locked": {
+        "started": "Rule already started: only the name, the end and increases to the usage limits can change.",
+        "ended": "Rule ended: only the name can change."
+      },
+      "errors": {
+        "name": "Enter the name.",
+        "startsAt": "Enter the start.",
+        "endsAt": "Enter the end.",
+        "endsBeforeStart": "The end must be after the start.",
+        "code": "The code must have 3 to 32 characters (A-Z, digits, \"_\" or \"-\").",
+        "value": "Enter a valid value above zero, up to 2 decimals.",
+        "percent": "The discount must be above 0 and below 100.",
+        "percentOff": "The discount must be above 0 and up to 100.",
+        "tiers": "Add at least one tier.",
+        "tierMin": "Enter the tier minimum (above zero).",
+        "tiersOrder": "The tier minimums must grow from one tier to the next.",
+        "factor": "Use an integer from 1 to 1,000.",
+        "bundleModel": "Choose the item.",
+        "bundleDupe": "Repeated item in the bundle: add the quantities in one item.",
+        "bundleQty": "Use an integer from 1 to 1,000.",
+        "bundleMin": "The bundle needs at least two units in total.",
+        "scopeEmpty": "Choose at least one item or category.",
+        "priority": "Use an integer from 0 to 10,000.",
+        "uses": "Use an integer from 1 to 1,000,000.",
+        "usesDecrease": "The limit can only increase (it is {limit} now).",
+        "minItems": "Use an integer above zero."
+      }
+    },
+    "campaign": "Campaign"
+  },
+  "Campaigns": {
+    "title": "Campaigns",
+    "adminOnly": "Only the administrator can access campaigns.",
+    "overline": "Campaign",
+    "new": "New campaign",
+    "search": "Search campaigns",
+    "exportFileName": "campaigns",
+    "empty": "No campaigns yet. Create the first one to change the site theme, header and home on a date.",
+    "name": "Name",
+    "status": "Status",
+    "window": "Window",
+    "palette": "Palette",
+    "mode": "Header",
+    "statuses": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "ARCHIVED": "Archived"
+    },
+    "modes": {
+      "TEXT": "Text",
+      "BANNER": "Banner",
+      "HERO": "Hero"
+    },
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "archiveConfirm": {
+      "title": "Archive the campaign?",
+      "description": "The campaign \"{name}\" leaves the list and stops applying to the site right away. Linked offers stay, they just lose the link to it.",
+      "confirm": "Archive now"
+    },
+    "toast": {
+      "created": "Campaign created.",
+      "updated": "Campaign updated.",
+      "archived": "Campaign archived.",
+      "error": "Could not complete. Try again."
+    },
+    "paletteField": {
+      "label": "Color palette",
+      "loading": "Loading palettes…"
+    },
+    "dropzone": {
+      "prompt": "Drag the image here or click",
+      "uploading": "Uploading…",
+      "replace": "Replace",
+      "focus": "Adjust focus",
+      "remove": "Remove",
+      "recommended": "Recommended: {width} × {height} px (JPEG, PNG or WebP, up to 10 MB).",
+      "lowResolution": "The image is smaller than recommended ({width} × {height} px) and may look blurry. You can still use it.",
+      "uploadError": "Could not upload the image.",
+      "focusHint": "Click the point that must not be cropped. The site crops the image to the screen width.",
+      "focusPreview": "Crop on the site"
+    },
+    "preview": {
+      "frameLabel": "Site preview",
+      "homeLabel": "Home block",
+      "headerLabel": "Catalog header",
+      "titleFallback": "Catalog",
+      "leadFallback": "Choose your next piece of jewelry.",
+      "homeTitleDefault": "Jewelry for your everyday shine",
+      "homeTextDefault": "Bracelets, necklaces, rings and earrings with careful finishing. Choose at your pace and talk to us on WhatsApp.",
+      "homeImageDefault": "Default home image",
+      "uploading": "Uploading…",
+      "dropHere": "Drop to replace the image",
+      "dropError": "Could not upload the image.",
+      "deviceLabel": "Device",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "pageLabel": "Page",
+      "home": "Home",
+      "catalog": "Catalog",
+      "search": "Search",
+      "searchPlaceholder": "Search by name or description",
+      "all": "All",
+      "catRings": "Rings",
+      "catEarrings": "Earrings",
+      "catNecklaces": "Necklaces",
+      "catBracelets": "Bracelets",
+      "sampleName": "Sample piece {n}",
+      "sampleHint": "Sample showcase, just to preview the colors.",
+      "hint": "Drag an image onto the preview's image to replace it."
+    },
+    "windowDialog": {
+      "title": "Change window",
+      "description": "See the effect of the new window on linked offers before confirming.",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "invalid": "Enter start and end, with the end after the start.",
+      "preview": "See the effect",
+      "previewing": "Calculating…",
+      "conflict": "The new window overlaps the campaign \"{name}\". Adjust the dates.",
+      "shortenTitle": "End together with the campaign ({count})",
+      "shortenHint": "They run past the new period and will be trimmed to fit.",
+      "unlinkInstead": "Unlink from the campaign instead of shortening",
+      "extendTitle": "Can be extended ({count})",
+      "extendHint": "They used to end with the campaign. Check the ones that should follow the new window.",
+      "outsideTitle": "Fall outside the new window ({count})",
+      "outsideHint": "They do not fit the new period: they will be unlinked from the campaign (their dates do not change).",
+      "nothing": "No linked offer is affected.",
+      "confirm": "Confirm new window",
+      "cancel": "Cancel",
+      "endEarly": "End early",
+      "change": "Change window",
+      "error": "Could not change the window. Try again.",
+      "kinds": {
+        "promotion": "Promotion",
+        "cart-rule": "Cart rule"
+      }
+    },
+    "offers": {
+      "title": "Linked offers",
+      "hint": "Promotions and cart rules that follow this campaign's window.",
+      "empty": "No linked offers yet.",
+      "kinds": {
+        "promotion": "Promotion",
+        "cart-rule": "Cart rule"
+      },
+      "unlink": "Unlink",
+      "linkLabel": "Link an offer",
+      "linkPlaceholder": "Choose an offer",
+      "link": "Link",
+      "noneToLink": "There are no promotions or rules without a campaign to link.",
+      "linked": "Offer linked.",
+      "unlinked": "Offer unlinked.",
+      "error": "Could not complete. Try again.",
+      "saveFirst": "Save the campaign to link offers."
+    },
+    "form": {
+      "createTitle": "New campaign",
+      "editTitle": "Edit campaign",
+      "description": "A campaign changes the site theme, header and home during its window. Only one is active at a time.",
+      "create": "Create campaign",
+      "save": "Save",
+      "cancel": "Cancel",
+      "sections": {
+        "basics": "Campaign details",
+        "header": "Site header",
+        "home": "Home block",
+        "preview": "Preview",
+        "offers": "Linked offers"
+      },
+      "short": {
+        "basics": "Details",
+        "header": "Header",
+        "home": "Home",
+        "preview": "Preview",
+        "offers": "Offers"
+      },
+      "name": "Name",
+      "namePlaceholder": "E.g. Christmas 2026",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "windowHint": "The window cannot overlap another campaign's.",
+      "palette": "Palette",
+      "headerMode": "Header format",
+      "modeHint": {
+        "TEXT": "Palette background with a title and a line.",
+        "BANNER": "Image only, no system text. Needs desktop and mobile versions.",
+        "HERO": "Image and text side by side; on mobile the image goes on top."
+      },
+      "heroSide": "Image side",
+      "sideLeft": "Left",
+      "sideRight": "Right",
+      "title": "Header title",
+      "subtitle": "Supporting line",
+      "buttonLabel": "Button text",
+      "buttonHint": "Optional. Links to the catalog with only the campaign's pieces.",
+      "imageHeightTitle": "Size on the site",
+      "desktopHeight": "Height on desktop",
+      "mobileHeight": "Height on mobile",
+      "heightHint": "The image shows whole, uncropped, scaled down to fit this height. From 120 to 900 px.",
+      "heightValue": "{value} px",
+      "desktopImage": "Desktop image",
+      "mobileImage": "Mobile image",
+      "homeHint": "Optional. Each empty field keeps the default home text or image. It does not use the header images.",
+      "homeTitle": "Home title",
+      "homeText": "Home text",
+      "homeDesktopImage": "Home image (desktop)",
+      "homeMobileImage": "Home image (mobile)",
+      "errors": {
+        "name": "Enter the name.",
+        "startsAt": "Enter the start.",
+        "endsAt": "Enter the end.",
+        "palette": "Choose the palette.",
+        "endsBeforeStart": "The end must be after the start.",
+        "titleRequired": "Enter the header title.",
+        "bannerImage": "The banner needs both images: desktop and mobile.",
+        "heroSide": "Choose the image side.",
+        "tooLong": "Text too long.",
+        "noHtml": "Do not use < or >."
+      },
+      "window": "Window"
+    },
+    "select": {
+      "none": "No campaign",
+      "current": "Current campaign",
+      "label": "Campaign",
+      "hint": "Optional. The offer must fit the campaign window; picking one adjusts the dates to it."
+    }
+  },
+  "Promotions": {
+    "title": "Promotions",
+    "tabs": {
+      "prices": "Item prices",
+      "rules": "Rules and coupons"
+    },
+    "adminOnly": "Only administrators can access promotions.",
+    "overline": "Promotion",
+    "new": "New promotion",
+    "search": "Search promotion",
+    "exportFileName": "promotions",
+    "empty": "No promotions yet. Create the first one to show was/now prices on the site.",
+    "name": "Name",
+    "status": "Status",
+    "window": "Window",
+    "targets": "Targets",
+    "usage": "Usage",
+    "usageHint": "consumed / reserved / limit",
+    "statuses": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "EXHAUSTED": "Exhausted"
+    },
+    "kinds": {
+      "FIXED_PRICE": "Fixed price",
+      "PERCENT_OFF": "Percentage"
+    },
+    "allCatalog": "Whole catalog",
+    "noLimit": "No limit",
+    "edit": "Edit",
+    "end": "End",
+    "duplicate": "Duplicate",
+    "cancel": "Cancel",
+    "starts": "Starts",
+    "ends": "Ends",
+    "endedAt": "Ended on",
+    "targetsTitle": "Targets and usage",
+    "target": {
+      "basePrice": "Current price",
+      "value": "Value",
+      "consumed": "Consumed",
+      "reserved": "Reserved",
+      "remaining": "Remaining",
+      "limit": "Limit",
+      "unlimited": "no limit"
+    },
+    "endConfirm": {
+      "title": "End the promotion now?",
+      "description": "The promotion \"{name}\" stops applying right away, on the site and in new orders. This cannot be undone.",
+      "confirm": "End now"
+    },
+    "duplicateConfirm": {
+      "title": "Duplicate the promotion?",
+      "description": "Opens a form with the data from \"{name}\", without dates. Nothing is saved until you confirm.",
+      "confirm": "Duplicate promotion"
+    },
+    "toast": {
+      "created": "Promotion created.",
+      "updated": "Promotion updated.",
+      "ended": "Promotion ended.",
+      "error": "Could not finish. Try again."
+    },
+    "form": {
+      "createTitle": "New promotion",
+      "editTitle": "Edit promotion",
+      "description": "Was/now pricing with dates and, per model, a unit limit.",
+      "create": "Create promotion",
+      "save": "Save",
+      "cancel": "Cancel",
+      "sections": {
+        "basics": "Promotion details",
+        "targets": "Targets"
+      },
+      "short": {
+        "basics": "Details",
+        "targets": "Targets"
+      },
+      "name": "Name",
+      "namePlaceholder": "E.g.: Christmas earrings",
+      "kind": "Type",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "scope": {
+        "label": "Target",
+        "MODEL": "Model",
+        "CATEGORY": "Category",
+        "ALL": "Whole catalog"
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose the model",
+      "modelSearch": "Search model",
+      "category": "Category",
+      "categoryPlaceholder": "Choose the category",
+      "categorySearch": "Search category",
+      "empty": "Nothing found",
+      "fixedValue": "Fixed price (R$)",
+      "percentValue": "Discount (%)",
+      "limit": "Unit limit",
+      "limitHint": "Empty = no limit. Per model only.",
+      "addTarget": "Add target",
+      "removeTarget": "Remove target",
+      "targetN": "Target {n}",
+      "preview": {
+        "label": "Price preview",
+        "result": "{base} becomes {final}",
+        "noEffect": "No effect: the final price must stay below {base} and above zero."
+      },
+      "kindHint": {
+        "FIXED_PRICE": "Fixed price applies to models only.",
+        "PERCENT_OFF": "Percentage applies to a model, a category or the whole catalog."
+      },
+      "locked": {
+        "started": "Promotion already started: only the name, the end and a higher limit can change.",
+        "ended": "Promotion ended: only the name can change."
+      },
+      "errors": {
+        "name": "Enter the name.",
+        "startsAt": "Enter the start.",
+        "endsAt": "Enter the end.",
+        "endsBeforeStart": "The end must be after the start.",
+        "model": "Choose the model.",
+        "category": "Choose the category.",
+        "value": "Enter a valid value, up to 2 decimals.",
+        "percent": "The discount must be above 0 and below 100.",
+        "limit": "Use a whole number greater than zero.",
+        "targets": "Add at least one target.",
+        "fixedOnlyModel": "Fixed price applies to models only.",
+        "limitDecrease": "The limit can only go up (now {limit})."
+      }
+    },
+    "campaign": "Campaign"
+  },
+  "AdminOrders": {
+    "title": "Orders",
+    "adminOnly": "Only the administrator can access website orders.",
+    "overline": "Order",
+    "administration": "Administration",
+    "code": "Code",
+    "date": "Date",
+    "piece": "Piece",
+    "items": "Items",
+    "total": "Total",
+    "customer": "Customer",
+    "name": "Name",
+    "cpf": "CPF",
+    "email": "E-mail",
+    "reseller": "Reseller",
+    "assignment": "Assignment",
+    "assignedTo": {
+      "RESELLER": "Reseller",
+      "ADMIN": "Administration"
+    },
+    "assignedBy": {
+      "NEAREST": "Nearest",
+      "ROUND_ROBIN": "Round robin",
+      "FALLBACK_ADMIN": "Administration (no reseller available)"
+    },
+    "distance": "Distance",
+    "status": "Status",
+    "request": "Request",
+    "contactedAt": "Contacted at",
+    "waOpenedAt": "WhatsApp opened at",
+    "search": "Search by code, piece or customer",
+    "empty": "No orders found with these filters.",
+    "exportFileName": "orders",
+    "period": {
+      "label": "Indicators period",
+      "30": "30 days",
+      "90": "90 days",
+      "all": "All"
+    },
+    "kpi": {
+      "total": {
+        "hint": "Orders",
+        "info": "Requests from website customers in the period.",
+        "sub": "{count, plural, one {# sold} other {# sold}}"
+      },
+      "conversion": "Conversion",
+      "conversionInfo": "Confirmed orders divided by received orders.",
+      "firstContact": "Time to contact",
+      "firstContactInfo": "Average between the request and the first mark as contacted.",
+      "admin": {
+        "hint": "At administration",
+        "info": "Share of orders that fell to the administration for lack of a reseller.",
+        "sub": "{count, plural, one {# order} other {# orders}}"
+      },
+      "byReseller": "By reseller",
+      "byResellerSub": "Tap to view",
+      "byResellerEmpty": "No reseller received orders in the period.",
+      "received": "Received"
+    }
+  },
+  "OrderItemPromo": {
+    "badge": "Promotion: {name}",
+    "was": "was",
+    "regular": "Regular price"
+  },
+  "Favorites": {
+    "column": "Favorites",
+    "breakdown": "{total, plural, =0 {No favorites} one {# favorite} other {# favorites}}: {logged} from logged-in customers and {anonymous} from anonymous devices",
+    "logged": "Logged-in customers",
+    "anonymous": "Anonymous devices",
+    "detailValue": "{total} ({logged} logged in, {anonymous} anonymous)",
+    "topModel": "Most favorited: {name} ({count})",
+    "sortByName": "Sort by name",
+    "sortByFavorites": "Sort by favorites",
+    "topTitle": "Most favorited",
+    "topHint": "The 5 pieces most customers favorited (logged-in and anonymous devices combined)."
   }
 }

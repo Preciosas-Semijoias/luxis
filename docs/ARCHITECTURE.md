@@ -14,7 +14,7 @@ flowchart LR
   Browser[Frontend Next.js] -->|HTTP JSON + cookie| API[Backend NestJS]
   API --> DB[(PostgreSQL)]
   API --> Cache[Cache Manager]
-  API --> Cloudinary[Cloudinary]
+  API --> S3[S3 + CloudFront]
   API --> MailerSend[MailerSend]
   API --> OpenAPI[Swagger / OpenAPI]
 ```

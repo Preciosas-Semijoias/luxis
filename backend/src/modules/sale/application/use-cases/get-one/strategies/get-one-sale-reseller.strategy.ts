@@ -75,7 +75,12 @@ export class GetOneSaleResellerStrategy implements GetOneSaleStrategy {
         const model = modelMap.get(p.modelId)
         const category = model ? categoryMap.get(model.categoryId) : undefined
         if (!model || !category) return null
-        return SaleResponseMapper.toProductDto(p, model, category)
+        return SaleResponseMapper.toProductDto(
+          p,
+          model,
+          category,
+          sale.appliedPrices.get(p.id) ?? null
+        )
       })
       .filter((p): p is NonNullable<typeof p> => p !== null)
 

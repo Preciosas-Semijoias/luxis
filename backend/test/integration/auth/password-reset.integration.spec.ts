@@ -97,6 +97,25 @@ class InMemoryUserRepository extends UserRepository {
     return user
   }
 
+  async updateLocation(
+    id: UUID,
+    lat: number | null,
+    lng: number | null
+  ): Promise<User> {
+    const user = await this.findById(id)
+    if (!user) throw new Error('User not found')
+    user.lat = lat
+    user.lng = lng
+    return user
+  }
+
+  async updateOrdersOptIn(id: UUID, enabled: boolean): Promise<User> {
+    const user = await this.findById(id)
+    if (!user) throw new Error('User not found')
+    user.ordersOptIn = enabled
+    return user
+  }
+
   async updateStatus(id: UUID, status: UserStatus): Promise<User> {
     const user = await this.findById(id)
 

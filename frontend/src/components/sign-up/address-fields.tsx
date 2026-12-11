@@ -6,12 +6,8 @@ import {
   FormMessage
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem
-} from '@/components/ui/select'
+import { Combobox } from '@/components/ui/combobox'
+import { federativeUnitNames } from '@/components/sign-up/enums'
 import { FederativeUnit } from '@/lib/api-types'
 import { UseFormReturn } from 'react-hook-form'
 
@@ -186,26 +182,24 @@ export function AddressFields({
           <FormItem className="mt-4">
             <FormLabel>{t('federativeUnit')}</FormLabel>
             <FormControl>
-              <Select
+              <Combobox
+                id="sign-up-state"
+                className="w-full"
                 value={field.value}
                 onValueChange={field.onChange}
                 disabled={isLoading}
-              >
-                <SelectTrigger
-                  className="w-full"
-                  aria-label={t('federativeUnit')}
-                  aria-required="true"
-                >
-                  {field.value || 'Selecione'}
-                </SelectTrigger>
-                <SelectContent>
-                  {federativeUnits.map((uf) => (
-                    <SelectItem key={uf} value={uf}>
-                      {uf}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                groups={[
+                  {
+                    options: federativeUnits.map((uf) => ({
+                      value: uf,
+                      label: `${uf} · ${federativeUnitNames[uf]}`
+                    }))
+                  }
+                ]}
+                placeholder={t('select')}
+                searchPlaceholder={t('federativeUnitSearch')}
+                emptyText={t('federativeUnitEmpty')}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

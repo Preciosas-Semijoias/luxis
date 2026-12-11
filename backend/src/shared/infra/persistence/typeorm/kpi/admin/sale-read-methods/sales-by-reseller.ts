@@ -14,6 +14,7 @@ import { SalesByResellerDto } from '@/modules/kpi/admin/application/dtos/sale/sa
 import { SaleByResellerReturnDto } from '@/modules/kpi/admin/application/dtos/sale/sale-by-reseller-return.dto'
 import {
   buildProductMap,
+  appliedPricesSql,
   mapProducts
 } from '@/modules/kpi/admin/application/helpers/sale-read.helpers'
 
@@ -58,6 +59,7 @@ export async function salesByReseller(
       'sale.payment_method as "paymentMethod"',
       'sale.number_installments as "numberInstallments"',
       `COALESCE((SELECT array_agg(sale_product.product_id ORDER BY sale_product.position) FROM sale_products sale_product WHERE sale_product.sale_id = sale.id), sale.product_ids) as "productIds"`,
+      appliedPricesSql(),
       'sale.status as "status"',
       'sale.customer_id as "customerId"',
       'customer.name as "customerName"',
@@ -98,7 +100,7 @@ export async function salesByReseller(
     }
   >()
   for (const row of rawSales) {
-    const products = mapProducts(row.productIds, productMap)
+    const products = mapProducts(row.productIds, productMap, row.appliedPrices)
     const sale = {
       id: row.id,
       saleDate: row.saleDate,

@@ -7,24 +7,20 @@
  */
 
 export type GetBatchesPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca pelo nome do fornecedor.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: arrivalDate, supplierName, totalItems, totalCost.
- */
-sort?: string;
-arrivalFrom?: string;
-arrivalTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca pelo nome do fornecedor.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: arrivalDate, supplierName, totalItems, totalCost. */
+  sort?: string;
+  arrivalFrom?: string;
+  arrivalTo?: string;
 };

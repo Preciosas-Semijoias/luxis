@@ -12,7 +12,8 @@ import {
   HttpCode,
   Patch,
   Param,
-  UseGuards
+  UseGuards,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
 import { AuthService } from '@/modules/auth/application/services/auth.service'
@@ -90,10 +91,7 @@ export class AuthController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: FastifyReply
   ): Promise<void> {
-    this.logger.log(
-      `Login request received for user ${dto.email}`,
-      'AuthController'
-    )
+    this.logger.log(`Login request received`, 'AuthController')
     const result = await this.authService.login(dto)
 
     res.setCookie(this.config.getAuthCookieName(), result.accessToken, {
@@ -187,7 +185,7 @@ export class AuthController {
   @HttpCode(200)
   @Patch('password-reset-requests/:id/approve')
   async approvePasswordResetRequest(
-    @Param('id') id: string
+    @Param('id', ParseUUIDPipe) id: string
   ): Promise<{ emailSent: boolean }> {
     return await this.approvePasswordResetRequestUseCase.execute(id)
   }
@@ -214,7 +212,7 @@ export class AuthController {
   @HttpCode(200)
   @Patch('password-reset-requests/:id/reject')
   async rejectPasswordResetRequest(
-    @Param('id') id: string
+    @Param('id', ParseUUIDPipe) id: string
   ): Promise<{ emailSent: boolean }> {
     return await this.rejectPasswordResetRequestUseCase.execute(id)
   }

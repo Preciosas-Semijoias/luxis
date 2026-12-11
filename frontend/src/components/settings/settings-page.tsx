@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Tabs as TabsPrimitive } from 'radix-ui'
 import {
   type LucideIcon,
+  MessageCircle,
   Palette,
   ShieldCheck,
   Sparkles,
@@ -17,18 +18,33 @@ import { cn } from '@/lib/utils'
 import { AppearanceForm } from '@/components/settings/appearance-form'
 import { ProfileForm } from '@/components/settings/profile-form'
 import { SecurityForm } from '@/components/settings/security-form'
+import { OrdersOptInCard } from '@/components/settings/orders-opt-in-card'
+import { useAuthStore } from '@/stores/use-auth-store'
 import { OnboardingSettings } from '@/components/onboarding/onboarding-settings'
 
-export type SettingsSectionId = 'profile' | 'security' | 'appearance' | 'tour'
+export type SettingsSectionId =
+  | 'profile'
+  | 'contacts'
+  | 'security'
+  | 'appearance'
+  | 'tour'
 
 type Section = {
   id: SettingsSectionId
   icon: LucideIcon
   content: ReactNode
+  /** Seção só para revendedoras (ex.: receber contatos do site). */
+  resellerOnly?: boolean
 }
 
 const SECTIONS: Section[] = [
   { id: 'profile', icon: UserRound, content: <ProfileForm /> },
+  {
+    id: 'contacts',
+    icon: MessageCircle,
+    content: <OrdersOptInCard />,
+    resellerOnly: true
+  },
   { id: 'security', icon: ShieldCheck, content: <SecurityForm /> },
   { id: 'appearance', icon: Palette, content: <AppearanceForm /> },
   { id: 'tour', icon: Sparkles, content: <OnboardingSettings /> }
@@ -69,9 +85,16 @@ function writeSectionToUrl(id: SettingsSectionId) {
 function SettingsTabs() {
   const t = useTranslations('Settings')
   const isMobile = useIsMobile()
+  const isReseller = useAuthStore((state) => state.user?.role === 'RESELLER')
+  const sections = SECTIONS.filter((s) => !s.resellerOnly || isReseller)
   const tabParam = useSearchParams().get(SETTINGS_TAB_PARAM)
+  // Seção restrita pedida por quem não pode vê-la cai no perfil
+  const parseVisible = (value: string | null | undefined) => {
+    const id = parseSettingsSection(value)
+    return sections.some((s) => s.id === id) ? id : 'profile'
+  }
   const [active, setActive] = useState<SettingsSectionId>(() =>
-    parseSettingsSection(tabParam)
+    parseVisible(tabParam)
   )
   const listRef = useRef<HTMLDivElement>(null)
   useScrollNudge(listRef, 'settings-tabs')
@@ -79,8 +102,8 @@ function SettingsTabs() {
 
   // Link externo para outra aba (ex.: busca do Ctrl+K) com a página aberta
   useEffect(() => {
-    setActive(parseSettingsSection(tabParam))
-  }, [tabParam])
+    setActive(parseVisible(tabParam))
+  }, [tabParam, isReseller])
 
   // Celular: mantém a aba ativa visível na faixa rolável. Rola só a faixa,
   // nunca os ancestrais (scrollIntoView rolaria a página inteira).
@@ -98,7 +121,7 @@ function SettingsTabs() {
   }, [active])
 
   const onValueChange = (value: string) => {
-    const id = parseSettingsSection(value)
+    const id = parseVisible(value)
     setActive(id)
     writeSectionToUrl(id)
     // Cada painel começa do topo
@@ -121,7 +144,7 @@ function SettingsTabs() {
         // No celular a faixa rola: o esmaecido à direita indica que há mais
         className="flex shrink-0 gap-1 overflow-x-auto border-b px-4 py-2 [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] [scrollbar-width:none] md:w-[200px] md:flex-col md:overflow-visible md:border-0 md:px-0 md:pt-6 md:[mask-image:none]"
       >
-        {SECTIONS.map(({ id, icon: Icon }) => (
+        {sections.map(({ id, icon: Icon }) => (
           <TabsPrimitive.Trigger
             key={id}
             value={id}
@@ -140,7 +163,7 @@ function SettingsTabs() {
       </TabsPrimitive.List>
 
       <div ref={panelsRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {SECTIONS.map(({ id, icon: Icon, content }) => (
+        {sections.map(({ id, icon: Icon, content }) => (
           <TabsPrimitive.Content
             key={id}
             value={id}

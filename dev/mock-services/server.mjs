@@ -1,7 +1,9 @@
 // Serviços externos simulados para desenvolvimento do sistema.
 //
-// - Cloudinary: upload (direto do navegador ou pelo SDK do backend), exclusão
-//   e entrega das imagens. Caminhos com /seed/ geram um placeholder.
+// - S3 + CloudFront (mídia): aceita o POST pré-assinado do navegador
+//   (POST /media/<bucket>, qualquer assinatura), a exclusão (DELETE
+//   /media/<bucket>/<chave>) e entrega os arquivos em GET /media/files/<chave>.
+//   Chaves ausentes (sementes) geram um placeholder.
 // - MailerSend: recebe o POST /v1/email, guarda e repassa ao Mailpit.
 // - Painel em GET / com as imagens enviadas e os e-mails (com os links
 //   clicáveis, ex.: redefinição de senha).
@@ -9,7 +11,7 @@
 // Sem dependências: só Node (>= 22). Dados ficam em DATA_DIR (volume Docker).
 
 import { createServer } from 'node:http'
-import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -38,7 +40,6 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.avif': 'image/avif'
 }
-const EXT_BY_MIME = Object.fromEntries(Object.entries(MIME).map(([k, v]) => [v, k]))
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -69,56 +70,45 @@ async function parseForm(req, raw) {
     headers: { 'content-type': req.headers['content-type'] ?? '' },
     body: raw
   })
-  const ct = req.headers['content-type'] ?? ''
-  if (ct.includes('application/json')) return new Map(Object.entries(await request.json()))
   return await request.formData()
 }
 
-/** Aceita File/Blob, data URI ou base64 puro. URL remota é só referenciada. */
-async function toBuffer(file) {
-  if (file && typeof file === 'object' && 'arrayBuffer' in file) {
-    return { buffer: Buffer.from(await file.arrayBuffer()), mime: file.type || 'image/jpeg' }
+/** Nome do arquivo em disco para uma chave do bucket (product-models/<id>.jpg). */
+const fileNameForKey = (key) => key.replace(/[^\w./-]/g, '').replaceAll('/', '__')
+
+/** POST pré-assinado (multipart): campos `key`, `Content-Type` e o `file` por último. */
+async function handleUpload(req, res, bucket) {
+  const raw = await readBody(req)
+  let form
+  try {
+    form = await parseForm(req, raw)
+  } catch {
+    return send(res, 400, { error: 'Invalid multipart body' })
   }
-  if (typeof file === 'string') {
-    const dataUri = file.match(/^data:([^;]+);base64,(.*)$/s)
-    if (dataUri) return { buffer: Buffer.from(dataUri[2], 'base64'), mime: dataUri[1] }
-    if (/^https?:\/\//.test(file)) return { remote: file }
-    return { buffer: Buffer.from(file, 'base64'), mime: 'image/jpeg' }
+  const key = String(form.get('key') ?? '')
+  const file = form.get('file')
+  if (!key || key.includes('..') || !file || typeof file !== 'object' || !('arrayBuffer' in file)) {
+    return send(res, 400, { error: 'Missing key or file' })
   }
-  return null
+  const buffer = Buffer.from(await file.arrayBuffer())
+  const name = fileNameForKey(key)
+  await writeFile(join(UPLOAD_DIR, name), buffer)
+  const url = `${PUBLIC_URL}/media/files/${key}`
+  const at = new Date().toISOString()
+  const existing = uploads.findIndex((u) => u.id === key)
+  if (existing >= 0) uploads.splice(existing, 1)
+  uploads.unshift({ id: key, url, folder: key.split('/')[0], bytes: buffer.length, at })
+  console.log(`[media] upload ${bucket}/${key} (${buffer.length} bytes)`)
+  send(res, 204, '')
 }
 
-async function handleUpload(req, res, cloud) {
-  const raw = await readBody(req)
-  const form = await parseForm(req, raw)
-  const folder = String(form.get('folder') ?? 'uploads').replace(/[^\w/-]/g, '')
-  const parsed = await toBuffer(form.get('file'))
-  if (!parsed) return send(res, 400, { error: { message: 'Missing required parameter - file' } })
-  if (parsed.remote) {
-    return send(res, 200, { secure_url: parsed.remote, url: parsed.remote, public_id: parsed.remote })
-  }
-  const id = randomUUID().slice(0, 12)
-  const ext = EXT_BY_MIME[parsed.mime] ?? '.jpg'
-  const name = `${folder.replaceAll('/', '__')}__${id}${ext}`
-  await writeFile(join(UPLOAD_DIR, name), parsed.buffer)
-  const version = Math.floor(Date.now() / 1000)
-  const url = `${PUBLIC_URL}/cloudinary/${cloud}/image/upload/v${version}/${folder}/${id}${ext}`
-  uploads.unshift({ id, url, folder, bytes: parsed.buffer.length, at: new Date().toISOString() })
-  console.log(`[cloudinary] upload ${folder}/${id}${ext} (${parsed.buffer.length} bytes)`)
-  send(res, 200, {
-    public_id: `${folder}/${id}`,
-    version,
-    format: ext.slice(1),
-    resource_type: 'image',
-    type: 'upload',
-    bytes: parsed.buffer.length,
-    width: 500,
-    height: 500,
-    folder,
-    created_at: new Date().toISOString(),
-    url,
-    secure_url: url
-  })
+async function handleDelete(res, bucket, key) {
+  const name = fileNameForKey(key)
+  if (existsSync(join(UPLOAD_DIR, name))) await unlink(join(UPLOAD_DIR, name))
+  const i = uploads.findIndex((u) => u.id === key)
+  if (i >= 0) uploads.splice(i, 1)
+  console.log(`[media] delete ${bucket}/${key}`)
+  send(res, 204, '')
 }
 
 function placeholderSvg(label) {
@@ -135,20 +125,17 @@ function placeholderSvg(label) {
 </svg>`
 }
 
-async function handleImage(res, path) {
-  // /cloudinary/<cloud>/image/upload/[transformações/][v123/]<folder...>/<id>.<ext>
-  const file = path.split('/').pop() ?? ''
-  const id = file.replace(/\.\w+$/, '')
-  const names = await readdir(UPLOAD_DIR)
-  const match = names.find((n) => n.endsWith(`__${id}${extname(file)}`) || n.includes(`__${id}.`))
-  if (match) {
-    const buffer = await readFile(join(UPLOAD_DIR, match))
-    return send(res, 200, buffer, {
-      'Content-Type': MIME[extname(match)] ?? 'application/octet-stream',
+async function handleImage(res, key) {
+  const name = fileNameForKey(key)
+  const path = join(UPLOAD_DIR, name)
+  if (!key.includes('..') && existsSync(path)) {
+    return send(res, 200, await readFile(path), {
+      'Content-Type': MIME[extname(key).toLowerCase()] ?? 'application/octet-stream',
       'Cache-Control': 'public, max-age=86400'
     })
   }
   // Sementes (/seed/<slug>) e imagens que sumiram viram placeholder
+  const id = (key.split('/').pop() ?? '').replace(/\.\w+$/, '')
   send(res, 200, placeholderSvg(id || 'preciosas'), {
     'Content-Type': 'image/svg+xml',
     'Cache-Control': 'public, max-age=86400'
@@ -226,7 +213,7 @@ ul{list-style:none;padding:0}li{background:#211a24;border-radius:10px;padding:12
 .grid a{display:block;background:#211a24;border-radius:10px;overflow:hidden;font-size:12px;text-decoration:none}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.grid span{display:block;padding:6px;color:#bbb}</style></head>
 <body><h1>Preciosas Semijoias · serviços simulados</h1>
-<p class="muted">Cloudinary e MailerSend falsos para desenvolvimento. Atualiza a cada 10 s.
+<p class="muted">S3/CloudFront e MailerSend falsos para desenvolvimento. Atualiza a cada 10 s.
 ${MAILPIT_URL ? `Caixa de entrada completa: <a href="${MAILPIT_PUBLIC_URL}" target="_blank">Mailpit</a>.` : ''}</p>
 <h2>E-mails enviados (${emails.length})</h2>${mailRows ? `<ul>${mailRows}</ul>` : '<p class="muted">Nenhum e-mail ainda. Peça "Esqueci a senha" no app.</p>'}
 <h2>Imagens enviadas (${uploads.length})</h2>${imgs ? `<div class="grid">${imgs}</div>` : '<p class="muted">Nenhum upload ainda. Cadastre um modelo com foto.</p>'}
@@ -243,16 +230,17 @@ const server = createServer(async (req, res) => {
     if (path === '/api/emails') return send(res, 200, emails)
     if (path === '/api/uploads') return send(res, 200, uploads)
 
-    // Cloudinary API (o SDK usa upload_prefix + /v1_1/<cloud>/image/<ação>)
-    const api = path.match(/^\/cloudinary\/v1_1\/([^/]+)\/(image|auto)\/(upload|destroy)$/)
-    if (api && req.method === 'POST') {
-      if (api[3] === 'destroy') {
-        await readBody(req)
-        return send(res, 200, { result: 'ok' })
-      }
-      return await handleUpload(req, res, api[1])
+    // S3 simulado: POST /media/<bucket> (envio), DELETE /media/<bucket>/<chave>
+    const bucketPost = path.match(/^\/media\/([^/]+)\/?$/)
+    if (bucketPost && req.method === 'POST') return await handleUpload(req, res, bucketPost[1])
+    const objectDelete = path.match(/^\/media\/([^/]+)\/(.+)$/)
+    if (objectDelete && objectDelete[1] !== 'files' && req.method === 'DELETE') {
+      return await handleDelete(res, objectDelete[1], decodeURIComponent(objectDelete[2]))
     }
-    if (path.startsWith('/cloudinary/') && req.method === 'GET') return await handleImage(res, path)
+    // CloudFront simulado
+    if (path.startsWith('/media/files/') && req.method === 'GET') {
+      return await handleImage(res, decodeURIComponent(path.slice('/media/files/'.length)))
+    }
 
     // MailerSend API
     if (path === '/mailersend/v1/email' && req.method === 'POST') return await handleEmail(req, res)

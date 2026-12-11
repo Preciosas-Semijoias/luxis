@@ -92,7 +92,8 @@ export const queryKeys = {
     all: () => ['password-reset-requests'] as const
   },
   productModels: {
-    all: () => ['product-models'] as const
+    all: () => ['product-models'] as const,
+    prices: () => ['product-models', 'prices'] as const
   },
   profile: {
     current: () => ['profile'] as const
@@ -104,6 +105,12 @@ export const queryKeys = {
   returns: {
     all: () => ['returns'] as const
   },
+  quality: {
+    all: () => ['quality'] as const
+  },
+  specs: {
+    all: () => ['specs'] as const
+  },
   sales: {
     all: () => ['sales'] as const,
     detail: (id: string) => ['sale', id] as const,
@@ -111,6 +118,33 @@ export const queryKeys = {
   },
   shipments: {
     all: () => ['shipments'] as const
+  },
+  orders: {
+    all: () => ['orders'] as const,
+    my: (params: unknown) => ['orders', 'my', params] as const,
+    page: (params: unknown) => ['orders', 'page', params] as const,
+    detail: (id: string) => ['orders', 'detail', id] as const,
+    confirmationPreview: (id: string) =>
+      ['orders', 'confirmation-preview', id] as const,
+    kpiSummary: (params: unknown) => ['orders', 'kpi-summary', params] as const,
+    kpiByReseller: (params: unknown) =>
+      ['orders', 'kpi-by-reseller', params] as const
+  },
+  cartRules: {
+    all: () => ['cart-rules'] as const,
+    page: (params: unknown) => ['cart-rules', 'page', params] as const
+  },
+  campaigns: {
+    all: () => ['campaigns'] as const,
+    page: (params: unknown) => ['campaigns', 'page', params] as const,
+    palettes: () => ['campaigns', 'palettes'] as const
+  },
+  promotions: {
+    all: () => ['promotions'] as const,
+    page: (params: unknown) => ['promotions', 'page', params] as const
+  },
+  siteSettings: {
+    all: () => ['site-settings'] as const
   },
   suppliers: {
     all: () => ['suppliers'] as const

@@ -22,6 +22,14 @@ export class ProductTypeOrmEntity {
   @Column('decimal', { precision: 10, scale: 2, name: 'unit_cost' })
   unitCost: string
 
+  @Column('decimal', {
+    precision: 8,
+    scale: 3,
+    name: 'measured_weight_g',
+    nullable: true
+  })
+  measuredWeightG: string | null
+
   @Column('decimal', { precision: 10, scale: 2, name: 'sale_price' })
   salePrice: string
 

@@ -1,3 +1,4 @@
+import { FavoriteModule } from '@/modules/favorite/favorite.module'
 import { CreateCategoryUseCase } from '@/modules/category/application/use-cases/create-category.use-case'
 import { DeleteCategoryUseCase } from '@/modules/category/application/use-cases/delete-category.use-case'
 import { GetAllCategoryUseCase } from '@/modules/category/application/use-cases/get-all-category.use-case'
@@ -17,7 +18,8 @@ import { CustomLogger } from '@/shared/infra/logging/logger.service'
 @Module({
   imports: [
     TypeOrmModule.forFeature([CategoryTypeOrmEntity]),
-    forwardRef(() => AppModule)
+    forwardRef(() => AppModule),
+    FavoriteModule
   ],
   controllers: [CategoryController],
   providers: [

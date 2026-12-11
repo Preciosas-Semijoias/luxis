@@ -7,6 +7,8 @@ export class CustomerTransferredEvent implements DomainEvent {
     public readonly fromResellerId: UUID,
     public readonly toResellerId: UUID,
     public readonly user: UserPayload,
+    /** true = copia a cliente (permanece na origem); false = move (padrão). */
+    public readonly keepInSource: boolean = false,
     public readonly occurredAt: Date = new Date()
   ) {}
 }

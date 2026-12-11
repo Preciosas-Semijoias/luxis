@@ -35,6 +35,7 @@ export class TransferCustomerUseCase {
       )
     }
     // Revendedora só pode transferir clientes da própria carteira.
+    // `keepInSource` (padrão false = move; true = copia e mantém na origem).
     if (dto.fromResellerId !== user.id) {
       throw new ForbiddenException(
         'Você só pode transferir clientes da sua própria carteira.'
@@ -75,7 +76,8 @@ export class TransferCustomerUseCase {
         customerId,
         dto.fromResellerId,
         dto.toResellerId,
-        user
+        user,
+        dto.keepInSource === true
       )
     )
   }

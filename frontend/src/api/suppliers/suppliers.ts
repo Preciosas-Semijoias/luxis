@@ -37,6 +37,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -90,25 +110,11 @@ export const getCreateSupplierUrl = () => {
  */
 export const createSupplier = async (createSupplierDto: CreateSupplierDto, options?: Parameters<typeof customInstance>[1]): Promise<createSupplierResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createSupplierResponse>(getCreateSupplierUrl(),
+  return customInstance<createSupplierResponse>(getCreateSupplierUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createSupplierDto)
   }
 );}
@@ -151,9 +157,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateSupplierMutationError = ErrorType<void>
     export type CreateSupplierMutationVariables = {data: CreateSupplierDto}
 
-    /**
- * @summary Create a new supplier
- */
+    /** @summary Create a new supplier */
 export const useCreateSupplier = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupplier>>, TError,CreateSupplierMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -243,6 +247,7 @@ export type GetAllSuppliersQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetAllSuppliersQueryError = ErrorType<void>
 
 
+/** @summary Get all suppliers */
 export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppliers>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllSuppliers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -253,6 +258,7 @@ export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppl
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all suppliers */
 export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppliers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllSuppliers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -263,14 +269,12 @@ export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppl
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all suppliers */
 export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppliers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllSuppliers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get all suppliers
- */
-
+/** @summary Get all suppliers */
 export function useGetAllSuppliers<TData = Awaited<ReturnType<typeof getAllSuppliers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllSuppliers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -372,6 +376,7 @@ export type GetOneSupplierQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetOneSupplierQueryError = ErrorType<void>
 
 
+/** @summary Get a specific supplier */
 export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSupplier>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSupplier>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -382,6 +387,7 @@ export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSuppli
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific supplier */
 export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSupplier>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSupplier>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -392,14 +398,12 @@ export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSuppli
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific supplier */
 export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSupplier>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSupplier>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a specific supplier
- */
-
+/** @summary Get a specific supplier */
 export function useGetOneSupplier<TData = Awaited<ReturnType<typeof getOneSupplier>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneSupplier>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -455,25 +459,11 @@ export const getUpdateSupplierUrl = (id: string,) => {
 export const updateSupplier = async (id: string,
     updateSupplierDto: UpdateSupplierDto, options?: Parameters<typeof customInstance>[1]): Promise<updateSupplierResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateSupplierResponse>(getUpdateSupplierUrl(id),
+  return customInstance<updateSupplierResponse>(getUpdateSupplierUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSupplierDto)
   }
 );}
@@ -516,9 +506,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateSupplierMutationError = ErrorType<void>
     export type UpdateSupplierMutationVariables = {id: string;data: UpdateSupplierDto}
 
-    /**
- * @summary Update a supplier
- */
+    /** @summary Update a supplier */
 export const useUpdateSupplier = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSupplier>>, TError,UpdateSupplierMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -613,9 +601,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteSupplierMutationError = ErrorType<void>
     export type DeleteSupplierMutationVariables = {id: string}
 
-    /**
- * @summary Delete a supplier
- */
+    /** @summary Delete a supplier */
 export const useDeleteSupplier = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSupplier>>, TError,DeleteSupplierMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

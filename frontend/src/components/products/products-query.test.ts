@@ -46,7 +46,7 @@ describe('toProductsPageParams', () => {
     const params = toProductsPageParams({
       ...base,
       viewId: 'all',
-      columnFilters: [{ id: 'status', value: ['IN_STOCK', 'LOST'] }]
+      columnFilters: [{ id: 'status', value: ['IN_STOCK', 'BOGUS'] }]
     })
     expect(params.status).toEqual(['IN_STOCK'])
   })

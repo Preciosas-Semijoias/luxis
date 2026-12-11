@@ -74,6 +74,28 @@
   --font-heading: var(--font-sans);
 }
 
+/*
+ * Paleta do site público (espelha site/src/app/globals.css) para o preview do
+ * Catálogo. Fixa: não muda no tema escuro, porque o preview mostra o site como
+ * a cliente o vê.
+ */
+@theme {
+  --color-site-primary: #3c7170;
+  --color-site-primary-hover: #2d5857;
+  --color-site-secondary: #cfe8e7;
+  --color-site-accent: #b8893b;
+  --color-site-accent-strong: #8a6224;
+  --color-site-background: #faf6f0;
+  --color-site-surface: #ffffff;
+  --color-site-text: #2b2118;
+  --color-site-muted: #5f5347;
+  --color-site-border: #d9cfc0;
+  --color-site-border-strong: #8c7f70;
+  --font-site-heading: "Cormorant Garamond", Georgia, serif;
+  --shadow-site-card:
+    0 1px 2px rgb(43 33 24 / 0.06), 0 4px 16px rgb(43 33 24 / 0.06);
+}
+
 :root {
   --radius: 0.625rem;
   --card: oklch(1 0 0);
@@ -251,6 +273,12 @@
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* CPF mascarado: a Inter baixa o asterisco antes de hífen/dígito (calt) e o
+     último grupo "***" fica fora da linha dos demais; sem calt os nove alinham. */
+  .cpf-mask {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "calt" 0;
   }
 }
 

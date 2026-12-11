@@ -1,6 +1,13 @@
 import { GetSalesInPeriodUseCase } from '@/modules/kpi/admin/application/use-cases/sale/get-sales-in-period-kpi.use-case'
 import { GetTotalSalesInPeriodUseCase } from '@/modules/kpi/admin/application/use-cases/sale/get-total-sales-in-period-kpi.use-case'
-import { Controller, Get, Query, Param, HttpCode } from '@nestjs/common'
+import {
+  Controller,
+  Get,
+  Query,
+  Param,
+  HttpCode,
+  ParseUUIDPipe
+} from '@nestjs/common'
 import { UUID } from 'crypto'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
@@ -56,7 +63,7 @@ export class AdminSaleKpiController {
   @HttpCode(200)
   @Get('resellers/:id')
   async getSalesByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log('Get Sales By Reseller Id', 'AdminKpiController')
@@ -78,7 +85,7 @@ export class AdminSaleKpiController {
   @HttpCode(200)
   @Get('resellers/:id/total')
   async getTotalSalesByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log('Get Total Sales By Reseller Id', 'AdminKpiController')
@@ -195,7 +202,7 @@ export class AdminSaleKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @HttpCode(200)
   @Get('billing/batch/:id')
-  async getTotalBillingByBatchId(@Param('id') id: UUID) {
+  async getTotalBillingByBatchId(@Param('id', ParseUUIDPipe) id: UUID) {
     this.logger.log('Get Total Billing By Batch Id', 'AdminKpiController')
     return this.getTotalBillingByBatchIdUseCase.execute(id)
   }
@@ -215,7 +222,7 @@ export class AdminSaleKpiController {
   @HttpCode(200)
   @Get('billing/resellers/:resellerId')
   async getTotalBillingByResellerId(
-    @Param('resellerId') resellerId: UUID,
+    @Param('resellerId', ParseUUIDPipe) resellerId: UUID,
     @Query() qParams: ParamsWithMandatoryPeriodDto
   ): Promise<TotalBillingReturnDto> {
     this.logger.log('Get Total Billing By Reseller Id', 'AdminKpiController')

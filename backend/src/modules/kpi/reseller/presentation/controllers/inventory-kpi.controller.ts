@@ -28,7 +28,7 @@ export class ResellerInventoryKpiController {
     @Body() qParams: ParamsDto
   ): Promise<InventoryProductModelDto[]> {
     this.logger.log(
-      `Getting current inventory - Requested by user ${user.email}`,
+      `Getting current inventory - Requested by user ${user.id}`,
       'ResellerInventoryKpiController'
     )
     return this.getCurrentInventoryUseCase.execute(user.id, qParams)

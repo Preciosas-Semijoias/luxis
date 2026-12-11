@@ -40,6 +40,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -93,25 +113,11 @@ export const getCreateCustomerUrl = () => {
  */
 export const createCustomer = async (createCustomerDto: CreateCustomerDto, options?: Parameters<typeof customInstance>[1]): Promise<createCustomerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createCustomerResponse>(getCreateCustomerUrl(),
+  return customInstance<createCustomerResponse>(getCreateCustomerUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCustomerDto)
   }
 );}
@@ -154,9 +160,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateCustomerMutationError = ErrorType<void>
     export type CreateCustomerMutationVariables = {data: CreateCustomerDto}
 
-    /**
- * @summary Create a new customer
- */
+    /** @summary Create a new customer */
 export const useCreateCustomer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCustomer>>, TError,CreateCustomerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -246,6 +250,7 @@ export type GetAllCustomersQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetAllCustomersQueryError = ErrorType<void>
 
 
+/** @summary Get all customers */
 export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCustomers>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCustomers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -256,6 +261,7 @@ export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCusto
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all customers */
 export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCustomers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCustomers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -266,14 +272,12 @@ export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCusto
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all customers */
 export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCustomers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCustomers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get all customers
- */
-
+/** @summary Get all customers */
 export function useGetAllCustomers<TData = Awaited<ReturnType<typeof getAllCustomers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCustomers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -382,6 +386,7 @@ export type GetCustomersPageQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetCustomersPageQueryError = ErrorType<void>
 
 
+/** @summary Get a page of customers with purchase totals (search, filters and sorting in the database) */
 export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustomersPage>>, TError = ErrorType<void>>(
  params: undefined |  GetCustomersPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomersPage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -392,6 +397,7 @@ export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustome
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of customers with purchase totals (search, filters and sorting in the database) */
 export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustomersPage>>, TError = ErrorType<void>>(
  params?: GetCustomersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomersPage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -402,14 +408,12 @@ export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustome
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of customers with purchase totals (search, filters and sorting in the database) */
 export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustomersPage>>, TError = ErrorType<void>>(
  params?: GetCustomersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomersPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a page of customers with purchase totals (search, filters and sorting in the database)
- */
-
+/** @summary Get a page of customers with purchase totals (search, filters and sorting in the database) */
 export function useGetCustomersPage<TData = Awaited<ReturnType<typeof getCustomersPage>>, TError = ErrorType<void>>(
  params?: GetCustomersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomersPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -465,6 +469,7 @@ export const getGetOneCustomerUrl = (id: string,) => {
 }
 
 /**
+ * Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
  * @summary Get a specific customer
  */
 export const getOneCustomer = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<getOneCustomerResponse> => {
@@ -511,6 +516,10 @@ export type GetOneCustomerQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetOneCustomerQueryError = ErrorType<void>
 
 
+/**
+ * Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
+ * @summary Get a specific customer
+ */
 export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustomer>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCustomer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -521,6 +530,10 @@ export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustom
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
+ * @summary Get a specific customer
+ */
 export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustomer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCustomer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -531,14 +544,18 @@ export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustom
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
+ * @summary Get a specific customer
+ */
 export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustomer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCustomer>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
  * @summary Get a specific customer
  */
-
 export function useGetOneCustomer<TData = Awaited<ReturnType<typeof getOneCustomer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCustomer>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -594,25 +611,11 @@ export const getUpdateCustomerUrl = (id: string,) => {
 export const updateCustomer = async (id: string,
     updateCustomerDto: UpdateCustomerDto, options?: Parameters<typeof customInstance>[1]): Promise<updateCustomerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateCustomerResponse>(getUpdateCustomerUrl(id),
+  return customInstance<updateCustomerResponse>(getUpdateCustomerUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCustomerDto)
   }
 );}
@@ -655,9 +658,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCustomerMutationError = ErrorType<void>
     export type UpdateCustomerMutationVariables = {id: string;data: UpdateCustomerDto}
 
-    /**
- * @summary Update a customer
- */
+    /** @summary Update a customer */
 export const useUpdateCustomer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCustomer>>, TError,UpdateCustomerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -754,9 +755,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteCustomerMutationError = ErrorType<void>
     export type DeleteCustomerMutationVariables = {id: string;fromResellerId: string}
 
-    /**
- * @summary Delete a customer
- */
+    /** @summary Delete a customer */
 export const useDeleteCustomer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCustomer>>, TError,DeleteCustomerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -800,30 +799,17 @@ export const getTransferCustomerUrl = (id: string,) => {
 }
 
 /**
+ * Só a revendedora dona da carteira de origem. Por padrão MOVE a cliente (sai da origem e entra no destino). Com `keepInSource: true` COPIA: a cliente permanece na origem e entra no destino (a carteira é N:N).
  * @summary Transfer a customer
  */
 export const transferCustomer = async (id: string,
     transferCustomerDto: TransferCustomerDto, options?: Parameters<typeof customInstance>[1]): Promise<transferCustomerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<transferCustomerResponse>(getTransferCustomerUrl(id),
+  return customInstance<transferCustomerResponse>(getTransferCustomerUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(transferCustomerDto)
   }
 );}
@@ -867,6 +853,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TransferCustomerMutationVariables = {id: string;data: TransferCustomerDto}
 
     /**
+ * Só a revendedora dona da carteira de origem. Por padrão MOVE a cliente (sai da origem e entra no destino). Com `keepInSource: true` COPIA: a cliente permanece na origem e entra no destino (a carteira é N:N).
  * @summary Transfer a customer
  */
 export const useTransferCustomer = <TError = ErrorType<void>,

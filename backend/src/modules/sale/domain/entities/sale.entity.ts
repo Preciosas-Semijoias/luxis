@@ -30,6 +30,12 @@ export class Sale {
 
   public installmentsPaid: Unit
 
+  /** Pedido de origem (vínculo opcional; some se o pedido for apagado). */
+  public orderId: UUID | null
+
+  /** Preço aplicado por peça (chave: productId); sem entrada vale o `salePrice`. */
+  public appliedPrices: Map<UUID, string>
+
   constructor(
     id: UUID,
     customerId: UUID,
@@ -42,7 +48,9 @@ export class Sale {
     status: SaleStatus = SaleStatus.CONFIRMED,
     installmentsInterval: Unit = new Unit(0),
     installmentsPaid: Unit = new Unit(0),
-    installments?: boolean[]
+    installments?: boolean[],
+    orderId: UUID | null = null,
+    appliedPrices: Map<UUID, string> = new Map()
   ) {
     this.validateProductIds(productIds)
     this.validateInstallmentPlan(
@@ -62,6 +70,8 @@ export class Sale {
     this.numberInstallments = numberInstallments
     this.installmentsInterval = installmentsInterval
     this.installmentsPaid = installmentsPaid
+    this.orderId = orderId
+    this.appliedPrices = appliedPrices
     this._initializeInstallments(installmentsPaid.getValue(), installments)
     // Mantém o status passado no construtor ao invés de sobrescrever
     this.status = status

@@ -6,6 +6,8 @@ import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interfa
 import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { CustomerPortfolioService } from '@/modules/customer-portfolio/application/services/customer-portfolio.service'
 
+import { toCustomerView } from '@/modules/customer/application/mappers/customer-view.mapper'
+
 @Injectable()
 export class GetOneCustomerUseCase {
   constructor(
@@ -21,12 +23,9 @@ export class GetOneCustomerUseCase {
         user.id,
         user
       )
-      if (!portfolio) {
-        throw new NotFoundException('Portfolio not found')
-      }
-
-      if (!portfolio.customers.includes(id)) {
-        throw new NotFoundException('Customer not found in portfolio')
+      // Mesma resposta para "não existe" e "é de outra carteira": não vaza existência.
+      if (!portfolio || !portfolio.hasCustomer(id)) {
+        throw new NotFoundException('Customer not found')
       }
     }
 
@@ -34,6 +33,6 @@ export class GetOneCustomerUseCase {
     if (!customer) {
       throw new NotFoundException('Customer not found')
     }
-    return customer
+    return toCustomerView(customer, user.role)
   }
 }

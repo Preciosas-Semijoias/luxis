@@ -8,54 +8,34 @@
 import type { GetProductsPageStatusItem } from './getProductsPageStatusItem';
 
 export type GetProductsPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por número de série ou nome do modelo.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate.
- */
-sort?: string;
-/**
- * Um ou mais status (separados por vírgula).
- */
-status?: GetProductsPageStatusItem[];
-/**
- * Ids de modelos.
- */
-modelId?: string[];
-/**
- * Ids de categorias.
- */
-categoryId?: string[];
-/**
- * Ids de fornecedores.
- */
-supplierId?: string[];
-/**
- * Preço de venda mínimo.
- */
-minPrice?: number;
-/**
- * Preço de venda máximo.
- */
-maxPrice?: number;
-/**
- * Chegada do lote a partir de.
- */
-arrivedFrom?: string;
-/**
- * Chegada do lote até.
- */
-arrivedTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por número de série ou nome do modelo.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate. */
+  sort?: string;
+  /** Um ou mais status (separados por vírgula). */
+  status?: GetProductsPageStatusItem[];
+  /** Ids de modelos. */
+  modelId?: string[];
+  /** Ids de categorias. */
+  categoryId?: string[];
+  /** Ids de fornecedores. */
+  supplierId?: string[];
+  /** Preço de venda mínimo. */
+  minPrice?: number;
+  /** Preço de venda máximo. */
+  maxPrice?: number;
+  /** Chegada do lote a partir de. */
+  arrivedFrom?: string;
+  /** Chegada do lote até. */
+  arrivedTo?: string;
 };

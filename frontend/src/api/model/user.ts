@@ -29,4 +29,21 @@ export interface User {
   residence: Residence;
   /** The status of the user */
   status: UserStatusProperty;
+  /** Reseller opted in to receive customer contacts from the site. Only the user and admins see it. */
+  ordersOptIn?: boolean;
+  /**
+     * Coarse latitude derived from the postal code (never public). Only the user and admins see it.
+     * @nullable
+     */
+  lat?: number | null;
+  /**
+     * Coarse longitude derived from the postal code (never public). Only the user and admins see it.
+     * @nullable
+     */
+  lng?: number | null;
+  /**
+     * When the reseller last received an order (routing tiebreak)
+     * @nullable
+     */
+  lastOrderAt?: string | null;
 }

@@ -72,7 +72,11 @@ export class UserMapper {
       new PasswordHash(entity.passwordHash),
       entity.role,
       residence,
-      entity.status
+      entity.status,
+      entity.ordersOptIn ?? false,
+      entity.lat ?? null,
+      entity.lng ?? null,
+      entity.lastOrderAt ?? null
     )
   }
 
@@ -87,6 +91,10 @@ export class UserMapper {
     entity.role = user.role
     entity.residence = user.residence.getValue()
     entity.status = user.status
+    entity.ordersOptIn = user.ordersOptIn ?? false
+    entity.lat = user.lat ?? null
+    entity.lng = user.lng ?? null
+    entity.lastOrderAt = user.lastOrderAt ?? null
     return entity
   }
 

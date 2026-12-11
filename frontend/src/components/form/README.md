@@ -61,7 +61,9 @@ const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues })
 - `FormShell` — casca (ver tabela). Props extras: `wizard` (`auto` | `always` |
   `never`), `isSubmitting` (padrão: `formState.isSubmitting`), `isDirty`
   (padrão: valores atuais ≠ `defaultValues`), `confirmDiscard`, `cancelLabel`,
-  `size`.
+  `size`, `sidePanel` (conteúdo fixo à esquerda do formulário, só em `sheet` a
+  partir de 1024px — ex.: preview ao vivo; abaixo disso não renderiza, então
+  mostre o mesmo conteúdo numa seção).
 - `FormSection` / `FormSectionDivider` — título + ícone + campos; divisor
   tracejado (`.divider-dashed`). O `FormShell` já usa os dois.
 - `FormRow` — par de campos curtos (cidade/UF, parcelas/intervalo). Duas colunas

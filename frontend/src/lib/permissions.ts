@@ -26,6 +26,9 @@ export type Subject =
   | 'user'
   | 'passwordReset'
   | 'adminKpi'
+  | 'quality'
+  | 'qualityCost'
+  | 'specs'
 
 const ALL: Action[] = ['read', 'create', 'update', 'delete']
 
@@ -62,7 +65,16 @@ const matrix: Matrix = {
     UNASSIGNED: ['create']
   },
   passwordReset: { ADMIN: ['read', 'update', 'delete'] },
-  adminKpi: { ADMIN: ALL }
+  adminKpi: { ADMIN: ALL },
+  // Ocorrências, remessas e visão por fornecedor: revendedora nunca (403 no backend).
+  quality: { ADMIN: ALL, ASSISTANT: ALL },
+  // Custo com o fornecedor (rebanho, reembolso, perda): a spec libera para quem
+  // gerencia qualidade (ADMIN e ASSISTANT) e nunca para revendedora nem site.
+  // Regra de exibição na UI; o backend só entrega essas rotas a quem tem 'quality'.
+  qualityCost: { ADMIN: ['read'], ASSISTANT: ['read'] },
+  // Combinado por fornecedor, conferência da chegada e comparação: mesmo
+  // conjunto da Qualidade (ManageQualityPolicy); revendedora e site nunca.
+  specs: { ADMIN: ALL, ASSISTANT: ALL }
 }
 
 export function can(

@@ -2,19 +2,25 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import imageCompression from 'browser-image-compression'
-import { FileText, Tag } from 'lucide-react'
+import { Tag } from 'lucide-react'
 import { useForm } from 'react-hook-form'
+import {
+  PriceOutOfRangeWarning,
+  type PriceRange
+} from '@/components/models/model-prices'
 import { useTranslations } from 'next-intl'
 import {
   FormChoiceGroup,
   FormField,
   FormFieldLayout,
   FormInput,
+  FormTextarea,
   FormShell
 } from '@/components/form'
+import { Thumb } from '@/components/ui/thumb'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useCloudinaryUpload } from '@/hooks/use-cloudinary-upload'
+import { useMediaUpload } from '@/hooks/use-media-upload'
 import type { UpdateModelDto } from '@/hooks/use-product-models'
 import type {
   Category,
@@ -29,6 +35,8 @@ type ModelDialogProps = {
   isOpen: boolean
   onClose: () => void
   onSave: (id: string, dto: UpdateModelDto) => void | Promise<void>
+  /** Faixa atual das peças (admin/assistente): o preço de tabela fora dela só avisa. */
+  priceRange?: PriceRange | null
 }
 
 type ModelFormValues = {
@@ -56,8 +64,8 @@ const valuesOf = (model?: ProductModel): ModelFormValues => ({
 
 async function compressImage(file: File): Promise<File> {
   return imageCompression(file, {
-    maxWidthOrHeight: 500,
-    initialQuality: 0.7,
+    maxWidthOrHeight: 1600,
+    initialQuality: 0.8,
     useWebWorker: true
   })
 }
@@ -67,13 +75,14 @@ export function ModelDialog({
   categories,
   isOpen,
   onClose,
-  onSave
+  onSave,
+  priceRange = null
 }: ModelDialogProps) {
   const t = useTranslations('ModelDialog')
   const form = useForm<ModelFormValues>({ defaultValues: valuesOf(model) })
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const { upload, loading: uploadingImage } = useCloudinaryUpload()
+  const { upload, uploading: uploadingImage } = useMediaUpload()
 
   useEffect(() => {
     if (isOpen && model) {
@@ -128,7 +137,7 @@ export function ModelDialog({
     let url = values.photoUrl
     if (photoFile) {
       try {
-        url = await upload(photoFile)
+        url = (await upload([photoFile]))[0]
       } catch (err: any) {
         setPhotoError(`${t('uploadImageError')}: ${err.message || ''}`)
         return
@@ -203,6 +212,10 @@ export function ModelDialog({
                   />
                 )}
               />
+              <PriceOutOfRangeWarning
+                value={form.watch('suggestedPrice')}
+                range={priceRange}
+              />
               <FormFieldLayout label={t('category')}>
                 {(ids) => (
                   <FormInput {...ids} value={categoryName} disabled readOnly />
@@ -213,7 +226,7 @@ export function ModelDialog({
                 name="description"
                 label={t('descriptionField')}
                 optional
-                render={({ field }) => <FormInput {...field} icon={FileText} />}
+                render={({ field }) => <FormTextarea {...field} />}
               />
               <FormField
                 control={form.control}
@@ -239,10 +252,10 @@ export function ModelDialog({
           content: (
             <div className="flex flex-col gap-3">
               {preview && (
-                <img
+                <Thumb
                   src={preview}
                   alt={t('imagePreviewAlt')}
-                  className="size-28 rounded-lg border object-cover"
+                  className="size-28 rounded-lg border"
                 />
               )}
               <Tabs defaultValue="url">

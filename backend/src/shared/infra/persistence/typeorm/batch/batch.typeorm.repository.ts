@@ -13,6 +13,13 @@ import { UUID } from 'crypto'
 import { BatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.entity'
 import { BatchMapper } from '@/shared/infra/persistence/typeorm/batch/mappers/batch.mapper'
 
+/**
+ * Peça nascida de troca com o fornecedor (referenciada por alguma ocorrência):
+ * não entra na quantidade nem no custo de compra do lote.
+ */
+const NOT_EXCHANGE_BORN = (alias: string): string =>
+  `NOT EXISTS (SELECT 1 FROM quality_occurrences qx WHERE qx.exchange_product_id = ${alias}.id)`
+
 @Injectable()
 export class BatchTypeOrmRepository implements BatchRepository {
   constructor(
@@ -57,7 +64,11 @@ export class BatchTypeOrmRepository implements BatchRepository {
     const rows = await this.repository
       .createQueryBuilder('b')
       .leftJoin('suppliers', 's', 's.id = b.supplier_id')
-      .leftJoin('products', 'p', 'p.batch_id = b.id')
+      .leftJoin(
+        'products',
+        'p',
+        `p.batch_id = b.id AND ${NOT_EXCHANGE_BORN('p')}`
+      )
       .select('b.id', 'id')
       .addSelect('b.arrival_date', 'arrivalDate')
       .addSelect('b.supplier_id', 'supplierId')
@@ -94,9 +105,8 @@ export class BatchTypeOrmRepository implements BatchRepository {
   ): Promise<{ items: Batch[]; total: number }> {
     const page = query.page ?? 1
     const limit = query.limit ?? 50
-    const itemsSql = '(SELECT COUNT(*) FROM products p WHERE p.batch_id = b.id)'
-    const costSql =
-      '(SELECT COALESCE(SUM(p.unit_cost), 0) FROM products p WHERE p.batch_id = b.id)'
+    const itemsSql = `(SELECT COUNT(*) FROM products p WHERE p.batch_id = b.id AND ${NOT_EXCHANGE_BORN('p')})`
+    const costSql = `(SELECT COALESCE(SUM(p.unit_cost), 0) FROM products p WHERE p.batch_id = b.id AND ${NOT_EXCHANGE_BORN('p')})`
     const sortColumns: Record<string, string> = {
       arrivalDate: 'b.arrival_date',
       supplierName: 's.name',

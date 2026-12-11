@@ -14,6 +14,7 @@ import { SaleReturnProductDto } from '@/modules/kpi/admin/application/dtos/sale/
 import { SalesByResellerDto } from '@/modules/kpi/admin/application/dtos/sale/sales-by-reseller.dto'
 import {
   buildProductMap,
+  appliedPricesSql,
   mapProducts
 } from '@/modules/kpi/admin/application/helpers/sale-read.helpers'
 
@@ -45,6 +46,7 @@ export async function salesByResellerId(
       'sale.payment_method as "paymentMethod"',
       'sale.number_installments as "numberInstallments"',
       `COALESCE((SELECT array_agg(sale_product.product_id ORDER BY sale_product.position) FROM sale_products sale_product WHERE sale_product.sale_id = sale.id), sale.product_ids) as "productIds"`,
+      appliedPricesSql(),
       'sale.status as "status"',
       'sale.customer_id as "customerId"',
       'customer.name as "customerName"',
@@ -86,7 +88,11 @@ export async function salesByResellerId(
     .getRawMany<SaleReturnProductDto>()
   const productMap = buildProductMap(products)
   const sales = resSales.map((ret) => {
-    const returnProducts = mapProducts(ret.productIds, productMap)
+    const returnProducts = mapProducts(
+      ret.productIds,
+      productMap,
+      ret.appliedPrices
+    )
     return {
       id: ret.id,
       saleDate: ret.saleDate,

@@ -81,4 +81,22 @@ describe('UserTypeOrmRepository (integration)', () => {
     )
     expect(user.status).toBe(UserStatus.ACTIVE)
   })
+
+  it('emailHidden: a busca não encontra por e-mail, só por nome ou telefone', async () => {
+    const porEmail = { search: 'john.doe@example' } as never
+    const porNome = { search: 'John' } as never
+    const porTelefone = { search: '12912345678' } as never
+    expect((await repo.findPage(porEmail)).total).toBeGreaterThanOrEqual(1)
+    expect((await repo.findPage(porEmail, { emailHidden: true })).total).toBe(0)
+    expect(
+      (await repo.findPage(porNome, { emailHidden: true })).total
+    ).toBeGreaterThanOrEqual(1)
+    expect(
+      (await repo.findPage(porTelefone, { emailHidden: true })).total
+    ).toBeGreaterThanOrEqual(1)
+    // ordenar por e-mail não quebra e cai na ordem por nome
+    await expect(
+      repo.findPage({ sort: 'email:asc' } as never, { emailHidden: true })
+    ).resolves.toBeDefined()
+  })
 })

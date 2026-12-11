@@ -1,0 +1,3 @@
+# Copie para backend.hcl (ignorado pelo git) e preencha com o output state_bucket_name do bootstrap.
+bucket = "preciosas-tfstate-XXXXXXXX"
+region = "us-east-2"

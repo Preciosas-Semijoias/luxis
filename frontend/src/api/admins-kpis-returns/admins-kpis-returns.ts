@@ -44,6 +44,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -107,25 +127,11 @@ export const getReturnsKpiByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetReturnsKpiByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getReturnsKpiByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getReturnsKpiByResellerIdResponse>(getGetReturnsKpiByResellerIdUrl(id,params),
+  return customInstance<getReturnsKpiByResellerIdResponse>(getGetReturnsKpiByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -167,6 +173,7 @@ export type GetReturnsKpiByResellerIdQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetReturnsKpiByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Returns By Reseller Id */
 export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof getReturnsKpiByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -179,6 +186,7 @@ export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns By Reseller Id */
 export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof getReturnsKpiByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -191,16 +199,14 @@ export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns By Reseller Id */
 export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof getReturnsKpiByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetReturnsKpiByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsKpiByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Returns By Reseller Id
- */
-
+/** @summary Get Returns By Reseller Id */
 export function useGetReturnsKpiByResellerId<TData = Awaited<ReturnType<typeof getReturnsKpiByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -267,25 +273,11 @@ export const getTotalReturnsByResellerId = async (id: string,
     paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerIdParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalReturnsByResellerIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalReturnsByResellerIdResponse>(getGetTotalReturnsByResellerIdUrl(id,params),
+  return customInstance<getTotalReturnsByResellerIdResponse>(getGetTotalReturnsByResellerIdUrl(id,params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -327,6 +319,7 @@ export type GetTotalReturnsByResellerIdQueryResult = NonNullable<Awaited<ReturnT
 export type GetTotalReturnsByResellerIdQueryError = ErrorType<void>
 
 
+/** @summary Get Total Returns By Reseller Id */
 export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof getTotalReturnsByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -339,6 +332,7 @@ export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns By Reseller Id */
 export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof getTotalReturnsByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -351,16 +345,14 @@ export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns By Reseller Id */
 export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof getTotalReturnsByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsByResellerId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Returns By Reseller Id
- */
-
+/** @summary Get Total Returns By Reseller Id */
 export function useGetTotalReturnsByResellerId<TData = Awaited<ReturnType<typeof getTotalReturnsByResellerId>>, TError = ErrorType<void>>(
  id: string,
     paramsDto: ParamsDto,
@@ -425,25 +417,11 @@ export const getGetReturnsByResellerUrl = (params?: GetReturnsByResellerParams,)
 export const getReturnsByReseller = async (paramsDto: ParamsDto,
     params?: GetReturnsByResellerParams, options?: Parameters<typeof customInstance>[1]): Promise<getReturnsByResellerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getReturnsByResellerResponse>(getGetReturnsByResellerUrl(params),
+  return customInstance<getReturnsByResellerResponse>(getGetReturnsByResellerUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -483,6 +461,7 @@ export type GetReturnsByResellerQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetReturnsByResellerQueryError = ErrorType<void>
 
 
+/** @summary Get Returns By Reseller */
 export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetReturnsByResellerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsByReseller>>, TError, TData>> & Pick<
@@ -494,6 +473,7 @@ export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getRet
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns By Reseller */
 export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsByReseller>>, TError, TData>> & Pick<
@@ -505,15 +485,13 @@ export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getRet
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns By Reseller */
 export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsByReseller>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Returns By Reseller
- */
-
+/** @summary Get Returns By Reseller */
 export function useGetReturnsByReseller<TData = Awaited<ReturnType<typeof getReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsByReseller>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -577,25 +555,11 @@ export const getGetTotalReturnsByResellerUrl = (params?: GetTotalReturnsByResell
 export const getTotalReturnsByReseller = async (paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalReturnsByResellerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalReturnsByResellerResponse>(getGetTotalReturnsByResellerUrl(params),
+  return customInstance<getTotalReturnsByResellerResponse>(getGetTotalReturnsByResellerUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -635,6 +599,7 @@ export type GetTotalReturnsByResellerQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetTotalReturnsByResellerQueryError = ErrorType<void>
 
 
+/** @summary Get Total Returns By Reseller */
 export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params: undefined |  GetTotalReturnsByResellerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError, TData>> & Pick<
@@ -646,6 +611,7 @@ export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns By Reseller */
 export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError, TData>> & Pick<
@@ -657,15 +623,13 @@ export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns By Reseller */
 export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Returns By Reseller
- */
-
+/** @summary Get Total Returns By Reseller */
 export function useGetTotalReturnsByReseller<TData = Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError = ErrorType<void>>(
  paramsDto: ParamsDto,
     params?: GetTotalReturnsByResellerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsByReseller>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -729,25 +693,11 @@ export const getGetReturnsInPeriodUrl = (params: GetReturnsInPeriodParams,) => {
 export const getReturnsInPeriod = async (paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetReturnsInPeriodParams, options?: Parameters<typeof customInstance>[1]): Promise<getReturnsInPeriodResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getReturnsInPeriodResponse>(getGetReturnsInPeriodUrl(params),
+  return customInstance<getReturnsInPeriodResponse>(getGetReturnsInPeriodUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsWithMandatoryPeriodDto)
   }
 );}
@@ -787,6 +737,7 @@ export type GetReturnsInPeriodQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetReturnsInPeriodQueryError = ErrorType<void>
 
 
+/** @summary Get Returns In Period */
 export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetReturnsInPeriodParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsInPeriod>>, TError, TData>> & Pick<
@@ -798,6 +749,7 @@ export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getRetur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns In Period */
 export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsInPeriod>>, TError, TData>> & Pick<
@@ -809,15 +761,13 @@ export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getRetur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Returns In Period */
 export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Returns In Period
- */
-
+/** @summary Get Returns In Period */
 export function useGetReturnsInPeriod<TData = Awaited<ReturnType<typeof getReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReturnsInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
@@ -881,25 +831,11 @@ export const getGetTotalReturnsInPeriodUrl = (params: GetTotalReturnsInPeriodPar
 export const getTotalReturnsInPeriod = async (paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalReturnsInPeriodParams, options?: Parameters<typeof customInstance>[1]): Promise<getTotalReturnsInPeriodResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<getTotalReturnsInPeriodResponse>(getGetTotalReturnsInPeriodUrl(params),
+  return customInstance<getTotalReturnsInPeriodResponse>(getGetTotalReturnsInPeriodUrl(params),
   {
     ...options,
     method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsWithMandatoryPeriodDto)
   }
 );}
@@ -939,6 +875,7 @@ export type GetTotalReturnsInPeriodQueryResult = NonNullable<Awaited<ReturnType<
 export type GetTotalReturnsInPeriodQueryError = ErrorType<void>
 
 
+/** @summary Get Total Returns In Period */
 export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalReturnsInPeriodParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError, TData>> & Pick<
@@ -950,6 +887,7 @@ export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns In Period */
 export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError, TData>> & Pick<
@@ -961,15 +899,13 @@ export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Total Returns In Period */
 export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Total Returns In Period
- */
-
+/** @summary Get Total Returns In Period */
 export function useGetTotalReturnsInPeriod<TData = Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError = ErrorType<void>>(
  paramsWithMandatoryPeriodDto: ParamsWithMandatoryPeriodDto,
     params: GetTotalReturnsInPeriodParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTotalReturnsInPeriod>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}

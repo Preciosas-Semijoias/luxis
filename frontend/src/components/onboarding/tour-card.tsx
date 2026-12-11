@@ -45,7 +45,7 @@ type TourCardProps = {
 
 function ProgressDots({ index, total }: { index: number; total: number }) {
   return (
-    <div className="flex items-center gap-1" aria-hidden="true">
+    <div className="flex items-center gap-[3px]" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
@@ -268,9 +268,9 @@ export function TourCard({
         )}
 
         {step.kind === 'spot' && (
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-3">
             <ProgressDots index={index} total={total} />
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
               <Button
                 type="button"
                 variant="ghost"
@@ -284,7 +284,7 @@ export function TourCard({
               <Button
                 ref={primaryRef}
                 type="button"
-                className="min-w-28 px-4 md:h-9"
+                className="min-w-24 px-4 md:h-9"
                 onClick={onNext}
               >
                 {labels.next}

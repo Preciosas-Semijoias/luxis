@@ -30,6 +30,7 @@ import {
   DetailTotal
 } from '@/components/data-table/detail-panel'
 import { useRegisterCommandRecords } from '@/components/layout/command-menu'
+import { BatchItemSpecs } from '@/components/specs/batch-item-specs'
 
 type BatchItem = GetOneBatchResponse['items'][number]
 
@@ -45,12 +46,21 @@ type BatchesTableProps = {
   isLoading?: boolean
   emptyState?: React.ReactNode
   onDelete?: (batch: GetOneBatchResponse) => void
+  /** Registrar problema numa peça em estoque do lote (quem tem permissão). */
+  onReportProblem?: (target: {
+    id: string
+    serial: string
+    modelName: string
+  }) => void
 }
 
 const PRODUCT_STATUS_BADGE: Record<string, string> = {
   IN_STOCK: 'bg-badge-5 text-badge-text-5',
   ASSIGNED: 'bg-badge-3 text-badge-text-3',
-  SOLD: 'bg-badge-4 text-badge-text-4'
+  SOLD: 'bg-badge-4 text-badge-text-4',
+  QUARANTINE: 'bg-badge-3 text-badge-text-3',
+  AT_SUPPLIER: 'bg-badge-2 text-badge-text-2',
+  LOST: 'bg-badge-6 text-badge-text-6'
 }
 
 const helper = createDataTableColumnHelper<BatchRow>()
@@ -60,10 +70,12 @@ const INITIAL_PARAMS = { page: 1, limit: 50, sort: 'arrivalDate:desc' }
 export function BatchesTable({
   isLoading,
   emptyState,
-  onDelete
+  onDelete,
+  onReportProblem
 }: BatchesTableProps) {
   const t = useTranslations('BatchesTable')
   const tStatus = useTranslations('ProductsTable.statuses')
+  const tProducts = useTranslations('ProductsTable')
   const f = useFormatters()
   const router = useRouter()
 
@@ -319,32 +331,62 @@ export function BatchesTable({
                 </p>
               ) : (
                 <DetailList>
-                  {row.sortedItems.map((item) => (
-                    <DetailListItem
-                      key={item.id}
-                      title={item.modelName?.value || t('noModel')}
-                      subtitle={
-                        <>
-                          <span className="tabular">
-                            {item.serialNumber.value}
-                          </span>
-                          <span
-                            className={cn(
-                              'rounded-full px-1.5 py-px text-[10px] font-medium',
-                              PRODUCT_STATUS_BADGE[item.status]
+                  {row.sortedItems.map((item) => {
+                    const reportable =
+                      !!onReportProblem && item.status === 'IN_STOCK'
+                    return (
+                      <DetailListItem
+                        key={item.id}
+                        title={item.modelName?.value || t('noModel')}
+                        subtitle={
+                          <>
+                            <span className="tabular">
+                              {item.serialNumber.value}
+                            </span>
+                            <span
+                              className={cn(
+                                'rounded-full px-1.5 py-px text-[10px] font-medium',
+                                PRODUCT_STATUS_BADGE[item.status]
+                              )}
+                            >
+                              {tStatus(item.status)}
+                            </span>
+                            {reportable && (
+                              <span className="text-primary">
+                                · {tProducts('reportProblem')}
+                              </span>
                             )}
-                          >
-                            {tStatus(item.status)}
-                          </span>
-                        </>
-                      }
-                      quantity={item.quantity || 1}
-                      value={f.currency(item.unitCost.value)}
-                    />
-                  ))}
+                          </>
+                        }
+                        onClick={
+                          reportable
+                            ? () =>
+                                onReportProblem({
+                                  id: item.id,
+                                  serial: item.serialNumber.value,
+                                  modelName: item.modelName?.value ?? ''
+                                })
+                            : undefined
+                        }
+                        quantity={item.quantity || 1}
+                        value={f.currency(item.unitCost.value)}
+                      />
+                    )
+                  })}
                 </DetailList>
               )}
             </DetailSection>
+            <BatchItemSpecs
+              batchId={row.id}
+              supplierName={row.supplierName}
+              pieces={row.items.map((item) => ({
+                id: item.id,
+                serialNumber: item.serialNumber.value,
+                modelId: item.modelId,
+                exchangeBorn: item.exchangeBorn,
+                measuredWeightG: item.measuredWeightG
+              }))}
+            />
           </DetailBody>
           <DetailDivider />
           <DetailFooter>

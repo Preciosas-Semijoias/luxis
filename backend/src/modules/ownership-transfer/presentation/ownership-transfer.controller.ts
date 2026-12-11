@@ -21,7 +21,8 @@ import {
   Patch,
   UseGuards,
   HttpCode,
-  Query
+  Query,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { UpdateStatusOwnershipTransferUseCase } from '@/modules/ownership-transfer/application/use-cases/update-status-ownership-transfer.use-case'
@@ -80,7 +81,7 @@ export class OwnershipTransferController {
     @CurrentUser() user: UserPayload
   ): Promise<OwnershipTransferWithSerialDto[]> {
     this.logger.log(
-      `Getting all ownership transfers - Requested by user ${user.email}`,
+      `Getting all ownership transfers - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     return await this.getAllOwnershipTransferUseCase.execute(user)
@@ -107,7 +108,7 @@ export class OwnershipTransferController {
     @Query() query: OwnershipTransferPageQueryDto
   ): Promise<OwnershipTransferPageResponseDto> {
     this.logger.log(
-      `Getting ownership-transfers page - Requested by user ${user.email}`,
+      `Getting ownership-transfers page - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     return await this.getOwnershipTransferPageUseCase.execute(query, user)
@@ -129,9 +130,12 @@ export class OwnershipTransferController {
   @CheckPolicies(new ReadOwnershipTransferPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting ownership transfer ${id} - Requested by user ${user.email}`,
+      `Getting ownership transfer ${id} - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     const transfer = await this.getOneOwnershipTransferUseCase.execute(id, user)
@@ -158,7 +162,7 @@ export class OwnershipTransferController {
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Creating ownership transfer - Requested by user ${user.email}`,
+      `Creating ownership transfer - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     return await this.createOwnershipTransferUseCase.execute(dto, user)
@@ -183,12 +187,12 @@ export class OwnershipTransferController {
   @HttpCode(200)
   @Patch(':id/items')
   async decideItems(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: DecideItemsDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Deciding items of ownership transfer ${id} - Requested by user ${user.email}`,
+      `Deciding items of ownership transfer ${id} - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     const transfer = await this.decideOwnershipTransferItemsUseCase.execute(
@@ -215,9 +219,12 @@ export class OwnershipTransferController {
   @CheckPolicies(new ReadOwnershipTransferPolicy())
   @HttpCode(200)
   @Patch(':id/cancel')
-  async cancel(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Cancelling ownership transfer ${id} - Requested by user ${user.email}`,
+      `Cancelling ownership transfer ${id} - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     const transfer =
@@ -246,12 +253,12 @@ export class OwnershipTransferController {
   @HttpCode(200)
   @Patch(':id/status')
   async updateStatus(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateOwnershipTransferStatusDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating status of ownership transfer ${id} to ${dto.status} - Requested by user ${user.email}`,
+      `Updating status of ownership transfer ${id} to ${dto.status} - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     const transfer = await this.updateStatusOwnershipTransferUseCase.execute(
@@ -276,9 +283,12 @@ export class OwnershipTransferController {
   @CheckPolicies(new DeleteOwnershipTransferPolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting ownership transfer ${id} - Requested by user ${user.email}`,
+      `Deleting ownership transfer ${id} - Requested by user ${user.id}`,
       'OwnershipTransferController'
     )
     return await this.deleteOwnershipTransferUseCase.execute(id)

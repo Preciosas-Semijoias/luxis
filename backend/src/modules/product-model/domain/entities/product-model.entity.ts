@@ -5,6 +5,9 @@ import { ImageURL } from '@/modules/product-model/domain/value-objects/image-url
 import { UUID } from 'crypto'
 import { ApiProperty } from '@nestjs/swagger'
 import { ProductModelStatus } from '@/modules/product-model/domain/enums/product-model-status.enum'
+import { Slug } from '@/modules/product-model/domain/value-objects/slug.vo'
+import { ProductModelImage } from '@/modules/product-model/domain/entities/product-model-image.entity'
+import { BadRequestException } from '@nestjs/common'
 
 export class ProductModel {
   @ApiProperty({
@@ -58,6 +61,46 @@ export class ProductModel {
   })
   public status: ProductModelStatus
 
+  @ApiProperty({
+    description: 'URL slug used by the public catalog (stable once published)',
+    example: 'anel-solitario',
+    type: String,
+    required: false
+  })
+  public slug?: Slug
+
+  @ApiProperty({
+    description:
+      'When the model was published in the catalog (null = not published)',
+    example: '2026-12-04T10:00:00.000Z',
+    type: String,
+    format: 'date-time',
+    nullable: true
+  })
+  public publishedAt: Date | null
+
+  @ApiProperty({
+    description: 'Whether the model is highlighted in the catalog',
+    example: false,
+    type: Boolean
+  })
+  public isFeatured: boolean
+
+  @ApiProperty({
+    description: 'Manual ordering in the catalog (lower first)',
+    example: 0,
+    type: Number
+  })
+  public sortOrder: number
+
+  @ApiProperty({
+    description: 'Ordered image gallery (position 0 is the main photo)',
+    type: [ProductModelImage]
+  })
+  public images: ProductModelImage[]
+
+  static readonly MAX_IMAGES = 10
+
   constructor(
     id: UUID,
     name: ModelName,
@@ -65,7 +108,12 @@ export class ProductModel {
     suggestedPrice: Currency,
     status: ProductModelStatus,
     description?: Description,
-    photoUrl?: ImageURL
+    photoUrl?: ImageURL,
+    slug?: Slug,
+    publishedAt: Date | null = null,
+    isFeatured = false,
+    sortOrder = 0,
+    images: ProductModelImage[] = []
   ) {
     this.id = id
     this.name = name
@@ -74,5 +122,86 @@ export class ProductModel {
     this.description = description
     this.photoUrl = photoUrl
     this.status = status
+    this.slug = slug
+    this.publishedAt = publishedAt
+    this.isFeatured = isFeatured
+    this.sortOrder = sortOrder
+    this.images = images
+  }
+
+  get isPublished(): boolean {
+    return this.publishedAt !== null
+  }
+
+  /**
+   * Publica no catálogo a partir de `now` (data futura = agendado); exige ao
+   * menos uma imagem (evita peça sem foto).
+   */
+  publish(now: Date): void {
+    if (this.images.length === 0) {
+      throw new BadRequestException(
+        'Não é possível publicar um modelo sem imagem: adicione ao menos uma foto à galeria.'
+      )
+    }
+    this.publishedAt = now
+  }
+
+  unpublish(): void {
+    this.publishedAt = null
+  }
+
+  feature(): void {
+    this.isFeatured = true
+  }
+
+  unfeature(): void {
+    this.isFeatured = false
+  }
+
+  setSortOrder(sortOrder: number): void {
+    if (!Number.isInteger(sortOrder)) {
+      throw new BadRequestException('A ordem deve ser um número inteiro.')
+    }
+    this.sortOrder = sortOrder
+  }
+
+  setSlug(slug: Slug): void {
+    this.slug = slug
+  }
+
+  /**
+   * Substitui a galeria na ordem dada (posições 0..n-1) e sincroniza
+   * `photoUrl` com a imagem de posição 0. Galeria vazia mantém `photoUrl`.
+   */
+  setImages(
+    images: {
+      url: string
+      alt?: string | null
+      focusX?: number
+      focusY?: number
+    }[]
+  ): void {
+    if (images.length > ProductModel.MAX_IMAGES) {
+      throw new BadRequestException(
+        `A galeria aceita no máximo ${ProductModel.MAX_IMAGES} imagens.`
+      )
+    }
+    if (images.length === 0 && this.isPublished) {
+      throw new BadRequestException(
+        'Um modelo publicado precisa ter ao menos uma imagem: despublique antes de esvaziar a galeria.'
+      )
+    }
+    this.images = images.map((i, position) => {
+      const current = this.images.find((c) => c.url === i.url)
+      return new ProductModelImage(
+        i.url,
+        position,
+        i.alt,
+        current?.id,
+        i.focusX,
+        i.focusY
+      )
+    })
+    if (this.images.length > 0) this.photoUrl = new ImageURL(this.images[0].url)
   }
 }

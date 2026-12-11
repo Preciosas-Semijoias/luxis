@@ -7,7 +7,8 @@ import {
   Param,
   Patch,
   UseGuards,
-  HttpCode
+  HttpCode,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { CreateSupplierDto } from '@/modules/supplier/application/dtos/create-supplier.dto'
 import { UpdateSupplierDto } from '@/modules/supplier/application/dtos/update-supplier.dto'
@@ -71,7 +72,7 @@ export class SupplierController {
     @CurrentUser() user: UserPayload
   ): Promise<Supplier> {
     this.logger.warn(
-      `Creating new supplier: ${dto.name} - Requested by user ${user.email}`,
+      `Creating new supplier: ${dto.name} - Requested by user ${user.id}`,
       'SupplierController'
     )
     return await this.createSupplierUseCase.execute(dto)
@@ -93,7 +94,7 @@ export class SupplierController {
   @Get()
   async getAll(@CurrentUser() user: UserPayload): Promise<Supplier[]> {
     this.logger.log(
-      `Getting all suppliers - Requested by user ${user.email}`,
+      `Getting all suppliers - Requested by user ${user.id}`,
       'SupplierController'
     )
     return await this.getAllSupplierUseCase.execute()
@@ -115,9 +116,12 @@ export class SupplierController {
   @CheckPolicies(new ReadSupplierPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting supplier ${id} - Requested by user ${user.email}`,
+      `Getting supplier ${id} - Requested by user ${user.id}`,
       'SupplierController'
     )
     return await this.getOneSupplierUseCase.execute(id)
@@ -137,12 +141,12 @@ export class SupplierController {
   @HttpCode(200)
   @Patch(':id')
   async update(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateSupplierDto,
     @CurrentUser() user: UserPayload
   ): Promise<Supplier> {
     this.logger.warn(
-      `Updating supplier ${id} - Requested by user ${user.email}`,
+      `Updating supplier ${id} - Requested by user ${user.id}`,
       'SupplierController'
     )
     return await this.updateSupplierUseCase.execute(id, dto)
@@ -160,11 +164,11 @@ export class SupplierController {
   @HttpCode(204)
   @Delete(':id')
   async delete(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @CurrentUser() user: UserPayload
   ): Promise<void> {
     this.logger.warn(
-      `Deleting supplier ${id} - Requested by user ${user.email}`,
+      `Deleting supplier ${id} - Requested by user ${user.id}`,
       'SupplierController'
     )
     await this.deleteSupplierUseCase.execute(id)

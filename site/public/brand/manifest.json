@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-12-04",
+  "profile": {
+    "url": "https://www.instagram.com/preciosastt_semijoias/",
+    "name": "Preciosas semijoias acessórios pulseiras colares anéis brincos",
+    "handle": "preciosastt_semijoias",
+    "bio": null,
+    "followers": 1962,
+    "posts": 233
+  },
+  "files": [
+    {
+      "file": "avatar.webp",
+      "source": "https://scontent.cdninstagram.com/v/t51.2885-19/445880772_2008401452953367_1719577600123397461_n.jpg (og:image de https://www.instagram.com/preciosastt_semijoias/)",
+      "date": "2026-12-04",
+      "bytes": 1518,
+      "width": 150,
+      "height": 150
+    },
+    {
+      "file": "placeholders/placeholder-01.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 3776,
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "file": "placeholders/placeholder-02.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 5114,
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "file": "placeholders/placeholder-03.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 7094,
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "file": "placeholders/placeholder-04.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 5124,
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "file": "placeholders/placeholder-05.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 6316,
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "file": "placeholders/placeholder-06.webp",
+      "source": "gerado localmente (gradiente na paleta, sem texto)",
+      "date": "2026-12-04",
+      "bytes": 7480,
+      "width": 1200,
+      "height": 1200
+    }
+  ],
+  "dominantColor": "#96c8c6",
+  "palette": {
+    "primary": "#3c7170",
+    "secondary": "#cfe8e7",
+    "accent": "#b8893b",
+    "background": "#faf6f0",
+    "text": "#2b2118"
+  }
+}

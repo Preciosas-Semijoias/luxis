@@ -1,12 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { UUID } from 'crypto'
+import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
 
 /** Contagem e somas das peças de um modelo num status (agregado no banco). */
 export class ProductSummaryRowDto {
   @ApiProperty({ type: String })
   modelId: UUID
 
-  @ApiProperty({ enum: ['IN_STOCK', 'ASSIGNED', 'SOLD'] })
+  @ApiProperty({ enum: Object.values(ProductStatus) })
   status: string
 
   @ApiProperty({ type: 'number' })
@@ -24,7 +25,7 @@ export class ProductCategorySummaryRowDto {
   @ApiProperty({ type: String })
   categoryId: UUID
 
-  @ApiProperty({ enum: ['IN_STOCK', 'ASSIGNED', 'SOLD'] })
+  @ApiProperty({ enum: Object.values(ProductStatus) })
   status: string
 
   @ApiProperty({ type: 'number' })

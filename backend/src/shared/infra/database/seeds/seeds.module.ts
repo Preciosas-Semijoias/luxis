@@ -13,11 +13,18 @@ import { RequestPasswordResetUseCase } from '@/modules/auth/application/use-case
 import { ApprovePasswordResetRequestUseCase } from '@/modules/auth/application/use-cases/approve-password-reset-request.use-case'
 import { PasswordResetRequestTypeOrmRepository } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.repository'
 import { PasswordResetRequestTypeOrmEntity } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.entity'
-import { CloudinaryService } from '@/shared/infra/cloudinary/cloudinary.service'
+import { MediaService } from '@/shared/infra/media/media.service'
 import { CreateBatchUseCase } from '@/modules/batch/application/use-cases/create-batch.use-case'
 import { GetBatchQtyByMonthUseCase } from '@/modules/batch/application/use-cases/get-batch-qty-by-month.use-case'
 import { CategoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/category/category.typeorm.entity'
 import { ProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product/product.typeorm.entity'
+import { ModelSupplierSpecTypeOrmEntity } from '@/shared/infra/persistence/typeorm/specs/model-supplier-spec.typeorm.entity'
+import { BatchItemSpecTypeOrmEntity } from '@/shared/infra/persistence/typeorm/specs/batch-item-spec.typeorm.entity'
+import { QualityOccurrenceTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/quality-occurrence.typeorm.entity'
+import { SupplierDispatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch.typeorm.entity'
+import { SupplierDispatchItemTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch-item.typeorm.entity'
+import { ProductModelSlugHistoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model-slug-history.typeorm.entity'
+import { ProductModelMergeTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model-merge.typeorm.entity'
 import { ProductModelTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.entity'
 import { SupplierTypeOrmEntity } from '@/shared/infra/persistence/typeorm/supplier/supplier.typeorm.entity'
 import { BatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.entity'
@@ -62,6 +69,8 @@ import { InventoryTypeOrmRepository } from '@/shared/infra/persistence/typeorm/i
 import { InventoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/inventory/inventory.typeorm.entity'
 import { UpdateProductModelUseCase } from '@/modules/product-model/application/use-cases/update-product-model.use-case'
 import { CustomerTypeOrmRepository } from '@/shared/infra/persistence/typeorm/customer/customer.typeorm.repository'
+import { UserLocationService } from '@/modules/user/application/services/user-location.service'
+import { GeocodingModule } from '@/shared/infra/geocoding/geocoding.module'
 import { UpdateUserRoleUseCase } from '@/modules/user/application/use-cases/update-user-role.use-case'
 import { UpdateStatusShipmentUseCase } from '@/modules/shipment/application/use-cases/update-status-shipment.use-case'
 import { DecideReturnItemsUseCase } from '@/modules/return/application/use-cases/decide-return-items.use-case'
@@ -74,13 +83,33 @@ import { CustomerCreatedHandler } from '@/modules/customer-portfolio/application
 import { OwnershipTransferDispatchedHandler } from '@/modules/inventory/application/handlers/ownership-transfer-dispatched.handler'
 import { ReturnConfirmedHandler } from '@/modules/inventory/application/handlers/return-confirmed.handler'
 
+import { OpenQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/open-quality-occurrence.use-case'
+import { CancelQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/cancel-quality-occurrence.use-case'
+import { DiscardQualityOccurrenceUseCase } from '@/modules/quality/application/use-cases/discard-quality-occurrence.use-case'
+import { CreateSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/create-supplier-dispatch.use-case'
+import { AddOccurrencesToDispatchUseCase } from '@/modules/quality/application/use-cases/add-occurrences-to-dispatch.use-case'
+import { SendSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/send-supplier-dispatch.use-case'
+import { ResolveDispatchItemUseCase } from '@/modules/quality/application/use-cases/resolve-dispatch-item.use-case'
+import { CloseSupplierDispatchUseCase } from '@/modules/quality/application/use-cases/close-supplier-dispatch.use-case'
+import { SupplierDispatchReader } from '@/modules/quality/application/use-cases/supplier-dispatch.reader'
+import { QualityOccurrenceTypeOrmRepository } from '@/shared/infra/persistence/typeorm/quality/quality-occurrence.typeorm.repository'
+import { SupplierDispatchTypeOrmRepository } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch.typeorm.repository'
+
 @Module({
   imports: [
+    GeocodingModule,
     TypeOrmModule.forFeature([
       UserTypeOrmEntity,
       CategoryTypeOrmEntity,
       ProductTypeOrmEntity,
       ProductModelTypeOrmEntity,
+      ProductModelMergeTypeOrmEntity,
+      ProductModelSlugHistoryTypeOrmEntity,
+      QualityOccurrenceTypeOrmEntity,
+      SupplierDispatchTypeOrmEntity,
+      SupplierDispatchItemTypeOrmEntity,
+      ModelSupplierSpecTypeOrmEntity,
+      BatchItemSpecTypeOrmEntity,
       BatchTypeOrmEntity,
       SupplierTypeOrmEntity,
       CustomerTypeOrmEntity,
@@ -141,6 +170,7 @@ import { ReturnConfirmedHandler } from '@/modules/inventory/application/handlers
       inject: [DataSource]
     },
     UpdateUserRoleUseCase,
+    UserLocationService,
     UpdateStatusShipmentUseCase,
     DecideReturnItemsUseCase,
     UpdateReturnStatusUseCase,
@@ -172,11 +202,28 @@ import { ReturnConfirmedHandler } from '@/modules/inventory/application/handlers
       useClass: CustomerPortfolioTypeOrmRepository
     },
     { provide: 'CustomerRepository', useClass: CustomerTypeOrmRepository },
-    { provide: 'CloudinaryService', useClass: CloudinaryService },
+    MediaService,
     { provide: 'CustomerPortfolioService', useClass: CustomerPortfolioService },
     {
       provide: 'InventoryOwnershipVerifier',
       useClass: InventoryOwnershipVerifierService
+    },
+    OpenQualityOccurrenceUseCase,
+    CancelQualityOccurrenceUseCase,
+    DiscardQualityOccurrenceUseCase,
+    CreateSupplierDispatchUseCase,
+    AddOccurrencesToDispatchUseCase,
+    SendSupplierDispatchUseCase,
+    ResolveDispatchItemUseCase,
+    CloseSupplierDispatchUseCase,
+    SupplierDispatchReader,
+    {
+      provide: 'QualityOccurrenceRepository',
+      useClass: QualityOccurrenceTypeOrmRepository
+    },
+    {
+      provide: 'SupplierDispatchRepository',
+      useClass: SupplierDispatchTypeOrmRepository
     },
     ShipmentDispatchedHandler,
     CustomerCreatedHandler,

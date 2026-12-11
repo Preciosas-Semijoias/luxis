@@ -4,6 +4,22 @@ import { GetOneProductModelUseCase } from '@/modules/product-model/application/u
 import { UpdateProductModelUseCase } from '@/modules/product-model/application/use-cases/update-product-model.use-case'
 import { CreateProductModelDto } from '@/modules/product-model/application/dtos/create-product-model.dto'
 import { UpdateProductModelDto } from '@/modules/product-model/application/dtos/update-product-model.dto'
+import { SetProductModelPublicationUseCase } from '@/modules/product-model/application/use-cases/set-product-model-publication.use-case'
+import { SetProductModelFeaturedUseCase } from '@/modules/product-model/application/use-cases/set-product-model-featured.use-case'
+import { SetProductModelSortOrderUseCase } from '@/modules/product-model/application/use-cases/set-product-model-sort-order.use-case'
+import { ReplaceProductModelImagesUseCase } from '@/modules/product-model/application/use-cases/replace-product-model-images.use-case'
+import { SetProductModelSlugUseCase } from '@/modules/product-model/application/use-cases/set-product-model-slug.use-case'
+import { MediaService } from '@/shared/infra/media/media.service'
+import {
+  CreateImageUploadUrlDto,
+  ImageUploadUrlResponseDto,
+  ReplaceProductModelImagesDto,
+  SetProductModelFeaturedDto,
+  SetProductModelPublicationDto,
+  SetProductModelSlugDto,
+  SetProductModelSortOrderDto
+} from '@/modules/product-model/application/dtos/catalog-publishing.dto'
+import { ManageProductModelCatalogPolicy } from '@/shared/infra/auth/policies/product-model/manage-product-model-catalog.policy'
 import { JwtAuthGuard } from '@/shared/infra/auth/guards/jwt-auth.guard'
 import { PoliciesGuard } from '@/shared/infra/auth/guards/policies.guard'
 import {
@@ -12,10 +28,12 @@ import {
   Body,
   UseGuards,
   Patch,
+  Put,
   Param,
   Delete,
   Get,
-  HttpCode
+  HttpCode,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { CheckPolicies } from '@/shared/infra/auth/decorators/check-policies.decorator'
@@ -34,7 +52,11 @@ import {
   ApiTags,
   ApiBearerAuth
 } from '@nestjs/swagger'
+import { ProductModelListItemDto } from '@/modules/product-model/application/dtos/product-model-list-item.dto'
 import { ProductModel } from '@/modules/product-model/domain/entities/product-model.entity'
+import { GetModelPricesUseCase } from '@/modules/product-model/application/use-cases/get-model-prices.use-case'
+import { ModelPricesDto } from '@/modules/product-model/application/dtos/model-prices.dto'
+import { ReadProductModelPricesPolicy } from '@/shared/infra/auth/policies/product-model/read-product-model-prices.policy'
 import { GetAllProductModelUseCase } from '@/modules/product-model/application/use-cases/get-all/get-all-product-model.use-case'
 
 @ApiTags('Product Models')
@@ -48,23 +70,36 @@ export class ProductModelController {
     private readonly deleteProductModelUseCase: DeleteProductModelUseCase,
     private readonly getAllProductModelUseCase: GetAllProductModelUseCase,
     private readonly getOneProductModelUseCase: GetOneProductModelUseCase,
+    private readonly getModelPricesUseCase: GetModelPricesUseCase,
+    private readonly setPublicationUseCase: SetProductModelPublicationUseCase,
+    private readonly setFeaturedUseCase: SetProductModelFeaturedUseCase,
+    private readonly setSortOrderUseCase: SetProductModelSortOrderUseCase,
+    private readonly replaceImagesUseCase: ReplaceProductModelImagesUseCase,
+    private readonly setSlugUseCase: SetProductModelSlugUseCase,
+    private readonly mediaService: MediaService,
     private readonly logger: CustomLogger
   ) {}
 
   @ApiOperation({
-    summary: 'Get Cloudinary upload signature',
-    operationId: 'getCloudinarySignature'
+    summary: 'Create a pre-signed S3 upload (POST policy) for a model image',
+    operationId: 'createProductModelImageUploadUrl'
   })
-  @ApiResponse({ status: 200, description: 'Signature generated' })
+  @ApiBody({ type: CreateImageUploadUrlDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Upload policy generated',
+    type: ImageUploadUrlResponseDto
+  })
+  @ApiResponse({ status: 400, description: 'Invalid content type' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Access denied' })
   @CheckPolicies(new CreateProductModelPolicy())
   @HttpCode(200)
-  @Get('cloudinary-signature')
-  async getCloudinarySignature() {
-    return await this.updateProductModelUseCase[
-      'cloudinaryService'
-    ].generateUploadSignature('products-models-images')
+  @Post('images/upload-url')
+  async createImageUploadUrl(
+    @Body() dto: CreateImageUploadUrlDto
+  ): Promise<ImageUploadUrlResponseDto> {
+    return await this.mediaService.createUploadPolicy(dto.contentType)
   }
 
   @ApiOperation({
@@ -73,8 +108,9 @@ export class ProductModelController {
   })
   @ApiResponse({
     status: 200,
-    description: 'List of product models returned successfully',
-    type: [ProductModel]
+    description:
+      'List of product models returned successfully (favorites only for ADMIN)',
+    type: [ProductModelListItemDto]
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Access denied' })
@@ -83,10 +119,30 @@ export class ProductModelController {
   @Get()
   async getAll(@CurrentUser() user: UserPayload) {
     this.logger.log(
-      `Getting all product models - Requested by user ${user.email}`,
+      `Getting all product models - Requested by user ${user.id}`,
       'ProductModelController'
     )
     return await this.getAllProductModelUseCase.execute(user)
+  }
+
+  @ApiOperation({
+    summary: 'Faixa e detalhe de preços por modelo (derivados das peças)',
+    description:
+      'Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.',
+    operationId: 'getProductModelPrices'
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Preços por modelo',
+    type: [ModelPricesDto]
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied' })
+  @CheckPolicies(new ReadProductModelPricesPolicy())
+  @HttpCode(200)
+  @Get('prices')
+  async getPrices(): Promise<ModelPricesDto[]> {
+    return await this.getModelPricesUseCase.execute()
   }
 
   @ApiOperation({
@@ -105,9 +161,12 @@ export class ProductModelController {
   @CheckPolicies(new ReadProductModelPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting product model ${id} - Requested by user ${user.email}`,
+      `Getting product model ${id} - Requested by user ${user.id}`,
       'ProductModelController'
     )
     return await this.getOneProductModelUseCase.execute(id)
@@ -133,10 +192,164 @@ export class ProductModelController {
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Creating new product model - Requested by user ${user.email}`,
+      `Creating new product model - Requested by user ${user.id}`,
       'ProductModelController'
     )
     return await this.createProductModelUseCase.execute(dto)
+  }
+
+  @ApiOperation({
+    summary: 'Publish or unpublish a product model in the catalog',
+    operationId: 'setProductModelPublication'
+  })
+  @ApiParam({ name: 'id', description: 'Product model ID' })
+  @ApiBody({ type: SetProductModelPublicationDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Product model updated successfully',
+    type: ProductModel
+  })
+  @ApiResponse({ status: 400, description: 'Invalid data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied (admin only)' })
+  @ApiResponse({ status: 404, description: 'Product model not found' })
+  @CheckPolicies(new ManageProductModelCatalogPolicy())
+  @HttpCode(200)
+  @Patch(':id/publication')
+  async setProductModelPublication(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: SetProductModelPublicationDto,
+    @CurrentUser() user: UserPayload
+  ) {
+    this.logger.warn(
+      `Setting catalog publication of product model ${id} - Requested by user ${user.id}`,
+      'ProductModelController'
+    )
+    return await this.setPublicationUseCase.execute(
+      id,
+      dto.published,
+      dto.publishAt ? new Date(dto.publishAt) : undefined
+    )
+  }
+
+  @ApiOperation({
+    summary: 'Highlight or un-highlight a product model in the catalog',
+    operationId: 'setProductModelFeatured'
+  })
+  @ApiParam({ name: 'id', description: 'Product model ID' })
+  @ApiBody({ type: SetProductModelFeaturedDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Product model updated successfully',
+    type: ProductModel
+  })
+  @ApiResponse({ status: 400, description: 'Invalid data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied (admin only)' })
+  @ApiResponse({ status: 404, description: 'Product model not found' })
+  @CheckPolicies(new ManageProductModelCatalogPolicy())
+  @HttpCode(200)
+  @Patch(':id/featured')
+  async setProductModelFeatured(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: SetProductModelFeaturedDto,
+    @CurrentUser() user: UserPayload
+  ) {
+    this.logger.warn(
+      `Setting featured flag of product model ${id} - Requested by user ${user.id}`,
+      'ProductModelController'
+    )
+    return await this.setFeaturedUseCase.execute(id, dto.featured)
+  }
+
+  @ApiOperation({
+    summary: 'Set the catalog sort order of a product model',
+    operationId: 'setProductModelSortOrder'
+  })
+  @ApiParam({ name: 'id', description: 'Product model ID' })
+  @ApiBody({ type: SetProductModelSortOrderDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Product model updated successfully',
+    type: ProductModel
+  })
+  @ApiResponse({ status: 400, description: 'Invalid data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied (admin only)' })
+  @ApiResponse({ status: 404, description: 'Product model not found' })
+  @CheckPolicies(new ManageProductModelCatalogPolicy())
+  @HttpCode(200)
+  @Patch(':id/sort-order')
+  async setProductModelSortOrder(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: SetProductModelSortOrderDto,
+    @CurrentUser() user: UserPayload
+  ) {
+    this.logger.warn(
+      `Setting sort order of product model ${id} - Requested by user ${user.id}`,
+      'ProductModelController'
+    )
+    return await this.setSortOrderUseCase.execute(id, dto.sortOrder)
+  }
+
+  @ApiOperation({
+    summary: 'Replace the image gallery of a product model',
+    operationId: 'replaceProductModelImages'
+  })
+  @ApiParam({ name: 'id', description: 'Product model ID' })
+  @ApiBody({ type: ReplaceProductModelImagesDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Product model updated successfully',
+    type: ProductModel
+  })
+  @ApiResponse({ status: 400, description: 'Invalid data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied (admin only)' })
+  @ApiResponse({ status: 404, description: 'Product model not found' })
+  @CheckPolicies(new ManageProductModelCatalogPolicy())
+  @HttpCode(200)
+  @Put(':id/images')
+  async replaceProductModelImages(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: ReplaceProductModelImagesDto,
+    @CurrentUser() user: UserPayload
+  ) {
+    this.logger.warn(
+      `Replacing gallery of product model ${id} - Requested by user ${user.id}`,
+      'ProductModelController'
+    )
+    return await this.replaceImagesUseCase.execute(id, dto.images)
+  }
+
+  @ApiOperation({
+    summary: 'Edit the catalog slug of a product model',
+    operationId: 'setProductModelSlug'
+  })
+  @ApiParam({ name: 'id', description: 'Product model ID' })
+  @ApiBody({ type: SetProductModelSlugDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Product model updated successfully',
+    type: ProductModel
+  })
+  @ApiResponse({ status: 400, description: 'Invalid data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access denied (admin only)' })
+  @ApiResponse({ status: 404, description: 'Product model not found' })
+  @CheckPolicies(new ManageProductModelCatalogPolicy())
+  @HttpCode(200)
+  @Patch(':id/slug')
+  async setProductModelSlug(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: SetProductModelSlugDto,
+    @CurrentUser() user: UserPayload
+  ) {
+    this.logger.warn(
+      `Setting slug of product model ${id} - Requested by user ${user.id}`,
+      'ProductModelController'
+    )
+    return await this.setSlugUseCase.execute(id, dto.slug)
   }
 
   @ApiOperation({
@@ -156,12 +369,12 @@ export class ProductModelController {
   @HttpCode(200)
   @Patch(':id')
   async update(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateProductModelDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating product model ${id} - Requested by user ${user.email}`,
+      `Updating product model ${id} - Requested by user ${user.id}`,
       'ProductModelController'
     )
     return await this.updateProductModelUseCase.execute(id, dto)
@@ -181,9 +394,12 @@ export class ProductModelController {
   @CheckPolicies(new DeleteProductModelPolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting product model ${id} - Requested by user ${user.email}`,
+      `Deleting product model ${id} - Requested by user ${user.id}`,
       'ProductModelController'
     )
     return await this.deleteProductModelUseCase.execute(id)

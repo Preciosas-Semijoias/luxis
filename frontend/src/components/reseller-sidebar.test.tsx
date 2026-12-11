@@ -47,7 +47,8 @@ vi.mock('next-intl', () => ({
       Sales: { title: 'Minhas Vendas' },
       Returns: { title: 'Devoluções' },
       Transfers: { title: 'Trocas' },
-      Shipments: { title: 'Romaneios' }
+      Shipments: { title: 'Romaneios' },
+      MyOrders: { title: 'Meus pedidos' }
     }
 
     return messages[namespace]?.[key] ?? key
@@ -112,6 +113,12 @@ describe('ResellerSidebar', () => {
     expect(link).toHaveTextContent('2')
   })
 
+  it('tem a entrada "Meus pedidos" apontando para a página de orders', () => {
+    renderSidebar()
+    const link = screen.getByRole('link', { name: 'Meus pedidos' })
+    expect(link.getAttribute('href')).toBe('/my-space/orders')
+  })
+
   it('redimensiona pelo teclado e volta ao padrão com duplo clique', () => {
     localStorage.clear()
     renderSidebar()
@@ -125,5 +132,13 @@ describe('ResellerSidebar', () => {
     fireEvent.doubleClick(handle)
     expect(handle).toHaveAttribute('aria-valuenow', '272')
     expect(localStorage.getItem('preciosas:sidebar-width')).toBeNull()
+  })
+
+  it('revendedora não vê o item de Qualidade', () => {
+    renderSidebar()
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+    expect(hrefs.some((href) => href?.includes('quality'))).toBe(false)
   })
 })

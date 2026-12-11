@@ -34,7 +34,7 @@ export class ResellerSaleKpiController {
     @CurrentUser() user: UserPayload
   ): Promise<MonthlySalesDto[]> {
     this.logger.log(
-      `Getting monthly sales - Requested by user ${user.email}`,
+      `Getting monthly sales - Requested by user ${user.id}`,
       'ResellerSaleKpiController'
     )
     return this.getMonthlySalesUseCase.execute(user.id, qParams)
@@ -55,7 +55,7 @@ export class ResellerSaleKpiController {
     @Body() qParams: ParamsDto
   ): Promise<number> {
     this.logger.log(
-      `Getting average ticket - Requested by user ${user.email}`,
+      `Getting average ticket - Requested by user ${user.id}`,
       'ResellerSaleKpiController'
     )
     return this.getAverageTicketUseCase.execute(user.id, qParams)

@@ -7,7 +7,7 @@ import { onlyBillableSales } from '@/shared/common/utils/sale-kpi.helper'
 import { TotalBillingReturnDto } from '@/modules/kpi/admin/application/dtos/sale/total-billing-return.dto'
 
 /**
- * Faturamento atribuível ao lote: soma do preço de venda das peças do lote
+ * Faturamento atribuível ao lote: soma do preço efetivo das peças (preço aplicado, senão o salePrice) do lote
  * que constam em vendas efetivas (via sale_products). Somar por peça evita
  * duplicar o total da venda quando ela tem várias peças do mesmo lote.
  */
@@ -28,7 +28,10 @@ export async function totalBillingByBatchId(
       'product.id = saleProduct.productId'
     )
     .where('product.batchId = :batchId', { batchId })
-    .select('SUM(product.salePrice)', 'total')
+    .select(
+      'SUM(COALESCE(saleProduct.appliedPrice, product.salePrice))',
+      'total'
+    )
   onlyBillableSales(qb)
   const result = await qb.getRawOne<{ total: string }>()
   return {

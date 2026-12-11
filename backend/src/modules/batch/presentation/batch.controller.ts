@@ -23,7 +23,8 @@ import {
   Delete,
   Get,
   Query,
-  HttpCode
+  HttpCode,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -68,7 +69,7 @@ export class BatchController {
   @Get()
   async getAll(@CurrentUser() user: UserPayload) {
     this.logger.log(
-      `Getting all batches - Requested by user ${user.email}`,
+      `Getting all batches - Requested by user ${user.id}`,
       'BatchController'
     )
     return this.getAllBatchUseCase.execute()
@@ -117,9 +118,12 @@ export class BatchController {
   @CheckPolicies(new ReadBatchPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting batch ${id} - Requested by user ${user.email}`,
+      `Getting batch ${id} - Requested by user ${user.id}`,
       'BatchController'
     )
     return this.getOneBatchUseCase.execute(id)
@@ -139,7 +143,7 @@ export class BatchController {
   @Post()
   async create(@Body() dto: CreateBatchDto, @CurrentUser() user: UserPayload) {
     this.logger.warn(
-      `Creating batch - Requested by user ${user.email}`,
+      `Creating batch - Requested by user ${user.id}`,
       'BatchController'
     )
     return this.createBatchUseCase.execute(dto)
@@ -153,9 +157,12 @@ export class BatchController {
   @CheckPolicies(new DeleteBatchPolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting batch ${id} - Requested by user ${user.email}`,
+      `Deleting batch ${id} - Requested by user ${user.id}`,
       'BatchController'
     )
     await this.deleteBatchUseCase.execute(id)

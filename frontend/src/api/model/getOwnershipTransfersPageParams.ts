@@ -8,33 +8,25 @@
 import type { GetOwnershipTransfersPageStatusItem } from './getOwnershipTransfersPageStatusItem';
 
 export type GetOwnershipTransfersPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por número de série, modelo ou nome das revendedoras.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: transferDate, status, fromResellerName, toResellerName.
- */
-sort?: string;
-status?: GetOwnershipTransfersPageStatusItem[];
-/**
- * Ids de revendedoras.
- */
-fromResellerId?: string[];
-/**
- * Ids de revendedoras.
- */
-toResellerId?: string[];
-transferredFrom?: string;
-transferredTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por número de série, modelo ou nome das revendedoras.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: transferDate, status, fromResellerName, toResellerName. */
+  sort?: string;
+  status?: GetOwnershipTransfersPageStatusItem[];
+  /** Ids de revendedoras. */
+  fromResellerId?: string[];
+  /** Ids de revendedoras. */
+  toResellerId?: string[];
+  transferredFrom?: string;
+  transferredTo?: string;
 };

@@ -8,10 +8,12 @@ const lan = Object.values(networkInterfaces())
 const host = process.env.PRECIOSAS_DEV_HOST || 'localhost'
 
 const rows = [
-  ['App', `http://${host}:3001`],
+  ['App (admin)', `http://${host}:3001`],
+  ['Site (institucional e catálogo)', `http://${host}:3002`],
   ['API (Swagger)', `http://${host}:3000/api/docs`],
   ['Serviços simulados (imagens e e-mails)', `http://${host}:4010`],
   ['Caixa de e-mails (Mailpit)', `http://${host}:8025`],
+  ['Cognito simulado (cognito-local)', 'http://localhost:9229'],
   ['Postgres', `localhost:${process.env.DB_PORT || 5433} (postgres/postgres, banco preciosas)`]
 ]
 

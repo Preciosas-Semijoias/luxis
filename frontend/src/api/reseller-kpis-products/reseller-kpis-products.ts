@@ -38,6 +38,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -91,25 +111,11 @@ export const getResellerProductKpiGetTopSellingProductsUrl = () => {
  */
 export const resellerProductKpiGetTopSellingProducts = async (paramsDto: ParamsDto, options?: Parameters<typeof customInstance>[1]): Promise<resellerProductKpiGetTopSellingProductsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<resellerProductKpiGetTopSellingProductsResponse>(getResellerProductKpiGetTopSellingProductsUrl(),
+  return customInstance<resellerProductKpiGetTopSellingProductsResponse>(getResellerProductKpiGetTopSellingProductsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -152,9 +158,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResellerProductKpiGetTopSellingProductsMutationError = ErrorType<void>
     export type ResellerProductKpiGetTopSellingProductsMutationVariables = {data: ParamsDto}
 
-    /**
- * @summary Get top selling products for a reseller
- */
+    /** @summary Get top selling products for a reseller */
 export const useResellerProductKpiGetTopSellingProducts = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resellerProductKpiGetTopSellingProducts>>, TError,ResellerProductKpiGetTopSellingProductsMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -202,25 +206,11 @@ export const getResellerProductKpiGetProductsWithLongestTimeInInventoryUrl = () 
  */
 export const resellerProductKpiGetProductsWithLongestTimeInInventory = async (paramsDto: ParamsDto, options?: Parameters<typeof customInstance>[1]): Promise<resellerProductKpiGetProductsWithLongestTimeInInventoryResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<resellerProductKpiGetProductsWithLongestTimeInInventoryResponse>(getResellerProductKpiGetProductsWithLongestTimeInInventoryUrl(),
+  return customInstance<resellerProductKpiGetProductsWithLongestTimeInInventoryResponse>(getResellerProductKpiGetProductsWithLongestTimeInInventoryUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paramsDto)
   }
 );}
@@ -263,9 +253,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResellerProductKpiGetProductsWithLongestTimeInInventoryMutationError = ErrorType<void>
     export type ResellerProductKpiGetProductsWithLongestTimeInInventoryMutationVariables = {data: ParamsDto}
 
-    /**
- * @summary Get products with longest time in inventory for a reseller
- */
+    /** @summary Get products with longest time in inventory for a reseller */
 export const useResellerProductKpiGetProductsWithLongestTimeInInventory = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resellerProductKpiGetProductsWithLongestTimeInInventory>>, TError,ResellerProductKpiGetProductsWithLongestTimeInInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -362,6 +350,7 @@ export type ResellerProductKpiGetStaleProductsCountQueryResult = NonNullable<Awa
 export type ResellerProductKpiGetStaleProductsCountQueryError = ErrorType<void>
 
 
+/** @summary Count pieces held by the reseller for more than N days since they arrived */
 export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError = ErrorType<void>>(
  params: undefined |  ResellerProductKpiGetStaleProductsCountParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -372,6 +361,7 @@ export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<Retur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Count pieces held by the reseller for more than N days since they arrived */
 export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError = ErrorType<void>>(
  params?: ResellerProductKpiGetStaleProductsCountParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -382,14 +372,12 @@ export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<Retur
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Count pieces held by the reseller for more than N days since they arrived */
 export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError = ErrorType<void>>(
  params?: ResellerProductKpiGetStaleProductsCountParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Count pieces held by the reseller for more than N days since they arrived
- */
-
+/** @summary Count pieces held by the reseller for more than N days since they arrived */
 export function useResellerProductKpiGetStaleProductsCount<TData = Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError = ErrorType<void>>(
  params?: ResellerProductKpiGetStaleProductsCountParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resellerProductKpiGetStaleProductsCount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient

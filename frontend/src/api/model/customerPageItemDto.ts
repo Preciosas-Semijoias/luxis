@@ -5,6 +5,7 @@
  * System API for Preciosas Semijoias
  * OpenAPI spec version: 1.0
  */
+import type { CustomerPageItemDtoStatus } from './customerPageItemDtoStatus';
 import type { Name } from './name';
 import type { PhoneNumber } from './phoneNumber';
 
@@ -15,6 +16,12 @@ export interface CustomerPageItemDto {
   name: Name;
   /** The phone number of the customer */
   phone: PhoneNumber;
+  /** E-mail da conta (ausente em clientes antigas) */
+  email?: string;
+  /** CPF mascarado (só os 2 últimos dígitos) */
+  cpfMask?: string;
+  /** Situação da cliente */
+  status?: CustomerPageItemDtoStatus;
   /** Compras válidas (vendas não canceladas). */
   purchaseCount: number;
   totalSpent: string;

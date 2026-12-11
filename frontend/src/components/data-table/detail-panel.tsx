@@ -149,7 +149,9 @@ export function DetailStats({
           <dt className="text-muted-foreground truncate text-[10px] font-semibold tracking-wider uppercase">
             {item.label}
           </dt>
-          <dd className="truncate text-sm font-medium tabular">{item.value}</dd>
+          <dd className="text-sm leading-snug font-medium tabular wrap-break-word">
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>

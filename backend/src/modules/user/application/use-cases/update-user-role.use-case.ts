@@ -11,11 +11,13 @@ import { User } from '@/modules/user/domain/entities/user.entity'
 import { UUID } from 'crypto'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import { UserStatus } from '@/modules/user/domain/enums/user-status.enum'
+import { UserLocationService } from '@/modules/user/application/services/user-location.service'
 import { UpdateUserRoleDto } from '@/modules/user/application/dtos/update-user-role.dto'
 @Injectable()
 export class UpdateUserRoleUseCase {
   constructor(
-    @Inject('UserRepository') private readonly userRepo: UserRepository
+    @Inject('UserRepository') private readonly userRepo: UserRepository,
+    private readonly locationService: UserLocationService
   ) {}
 
   async execute(
@@ -38,10 +40,21 @@ export class UpdateUserRoleUseCase {
       throw new BadRequestException('Unassigned role is not allowed')
     }
 
-    if (dto.status === UserStatus.ACTIVE) {
-      return await this.userRepo.updateRole(id, dto.role, dto.status)
-    }
+    const updated =
+      dto.status === UserStatus.ACTIVE
+        ? await this.userRepo.updateRole(id, dto.role, dto.status)
+        : await this.userRepo.updateRole(id, dto.role)
 
-    return await this.userRepo.updateRole(id, dto.role)
+    // Nova revendedora sem coordenadas: deriva do CEP da residência. Falha
+    // de geocodificação não bloqueia a mudança de papel.
+    if (dto.role === Role.RESELLER && !updated.hasLocation()) {
+      const { lat, lng } = await this.locationService.resolve(
+        updated.residence.address.postalCode
+      )
+      if (lat !== null && lng !== null) {
+        return await this.userRepo.updateLocation(id, lat, lng)
+      }
+    }
+    return updated
   }
 }

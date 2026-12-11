@@ -12,6 +12,8 @@ import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { UserTypeOrmEntity } from '@/shared/infra/persistence/typeorm/user/user.typeorm.entity'
 import { EmailService } from '@/modules/auth/application/services/email.service'
+import { EMAIL_SENDER } from '@/modules/auth/application/services/email/email-sender'
+import { createEmailSender } from '@/modules/auth/application/services/email/email-sender.factory'
 import { RequestPasswordResetUseCase } from '@/modules/auth/application/use-cases/request-password-reset.use-case'
 import { ListPasswordResetRequestsUseCase } from '@/modules/auth/application/use-cases/list-password-reset-requests.use-case'
 import { ApprovePasswordResetRequestUseCase } from '@/modules/auth/application/use-cases/approve-password-reset-request.use-case'
@@ -46,6 +48,11 @@ import { AppModule } from '@/app.module'
     AppConfigService,
     AuthService,
     JwtStrategy,
+    {
+      provide: EMAIL_SENDER,
+      inject: [AppConfigService, CustomLogger],
+      useFactory: createEmailSender
+    },
     EmailService,
     RequestPasswordResetUseCase,
     ListPasswordResetRequestsUseCase,

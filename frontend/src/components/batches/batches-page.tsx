@@ -10,6 +10,11 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { type GetOneBatchResponse, useDeleteBatch } from '@/hooks/use-batches'
 import { BatchesTable } from '@/components/batches/batches-table'
+import {
+  OpenOccurrenceDialog,
+  type OpenOccurrenceTarget
+} from '@/components/quality/open-occurrence-dialog'
+import { useOpenOccurrence } from '@/hooks/use-quality'
 import { BatchDeleteDialog } from '@/components/batches/batch-delete-dialog'
 import { HeaderActions } from '@/components/layout/page-shell'
 import { useCreateIntent } from '@/components/layout/command-menu'
@@ -27,7 +32,12 @@ export function BatchesPage() {
   const [selectedBatch, setSelectedBatch] =
     useState<GetOneBatchResponse | null>(null)
 
-  const { mutate: deleteBatch } = useDeleteBatch(useQueryClient())
+  const queryClient = useQueryClient()
+  const { mutate: deleteBatch } = useDeleteBatch(queryClient)
+  const openOccurrence = useOpenOccurrence(queryClient)
+  const canReport = can(role, 'create', 'quality')
+  const [problemTarget, setProblemTarget] =
+    useState<OpenOccurrenceTarget | null>(null)
   const router = useRouter()
 
   const goToCreate = () => router.push('/home/batches/create')
@@ -79,9 +89,19 @@ export function BatchesPage() {
                   }
                 : undefined
             }
+            onReportProblem={canReport ? setProblemTarget : undefined}
           />
         }
       </KpiStripBody>
+
+      {canReport && (
+        <OpenOccurrenceDialog
+          target={problemTarget}
+          busy={openOccurrence.isPending}
+          onClose={() => setProblemTarget(null)}
+          onSubmit={(data) => openOccurrence.mutateAsync({ data })}
+        />
+      )}
 
       <BatchDeleteDialog
         isOpen={isDeleteDialogOpen}

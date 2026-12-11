@@ -7,40 +7,28 @@
  */
 
 export type GetCustomersPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por nome ou telefone.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: name, phone, purchaseCount, totalSpent, lastPurchase.
- */
-sort?: string;
-/**
- * Compras mínimas.
- */
-minPurchases?: number;
-/**
- * Compras máximas.
- */
-maxPurchases?: number;
-/**
- * Total gasto mínimo.
- */
-minSpent?: number;
-/**
- * Total gasto máximo.
- */
-maxSpent?: number;
-lastPurchaseFrom?: string;
-lastPurchaseTo?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por nome ou telefone.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: name, phone, purchaseCount, totalSpent, lastPurchase. */
+  sort?: string;
+  /** Compras mínimas. */
+  minPurchases?: number;
+  /** Compras máximas. */
+  maxPurchases?: number;
+  /** Total gasto mínimo. */
+  minSpent?: number;
+  /** Total gasto máximo. */
+  maxSpent?: number;
+  lastPurchaseFrom?: string;
+  lastPurchaseTo?: string;
 };

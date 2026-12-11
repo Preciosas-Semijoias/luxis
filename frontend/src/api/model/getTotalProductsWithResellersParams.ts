@@ -7,8 +7,8 @@
  */
 
 export type GetTotalProductsWithResellersParams = {
-start?: string;
-end?: string;
-limit?: number;
-page?: number;
+  start?: string;
+  end?: string;
+  limit?: number;
+  page?: number;
 };

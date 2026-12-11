@@ -24,6 +24,10 @@ import { ProductTypeOrmRepository } from '@/shared/infra/persistence/typeorm/pro
 import { ProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product/product.typeorm.entity'
 import { ProductModelTypeOrmRepository } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.repository'
 import { ProductModelTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.entity'
+import { UpdateResellerLocationUseCase } from '@/modules/user/application/use-cases/update-reseller-location.use-case'
+import { UpdateOrdersOptInUseCase } from '@/modules/user/application/use-cases/update-orders-opt-in.use-case'
+import { UserLocationService } from '@/modules/user/application/services/user-location.service'
+import { GeocodingModule } from '@/shared/infra/geocoding/geocoding.module'
 import { GetAllPendingUserUseCase } from '@/modules/user/application/use-cases/get-all-pending-user.use-case'
 
 @Module({
@@ -34,7 +38,8 @@ import { GetAllPendingUserUseCase } from '@/modules/user/application/use-cases/g
       ProductTypeOrmEntity,
       ProductModelTypeOrmEntity
     ]),
-    forwardRef(() => AppModule)
+    forwardRef(() => AppModule),
+    GeocodingModule
   ],
   controllers: [UserController],
   providers: [
@@ -51,6 +56,9 @@ import { GetAllPendingUserUseCase } from '@/modules/user/application/use-cases/g
     UpdateUserStatusUseCase,
     GetUserProductsUseCase,
     GetAllPendingUserUseCase,
+    UpdateResellerLocationUseCase,
+    UpdateOrdersOptInUseCase,
+    UserLocationService,
     { provide: 'UserRepository', useClass: UserTypeOrmRepository },
     { provide: 'InventoryService', useClass: InventoryService },
     { provide: 'InventoryRepository', useClass: InventoryTypeOrmRepository },

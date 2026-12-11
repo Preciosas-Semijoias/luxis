@@ -36,6 +36,11 @@ const SORT_COLUMNS: Record<CustomerSortField, string> = {
   totalSpent: 'total_spent',
   lastPurchase: 'last_purchase'
 }
+import {
+  ANONYMIZED_NAME,
+  anonymizedPhoneFor
+} from '@/modules/customer/domain/anonymization'
+import { CustomerStatus } from '@/modules/customer/domain/enums/customer-status.enum'
 import { CustomerRepository } from '@/modules/customer/domain/repositories/customer.repository'
 
 @Injectable()
@@ -150,6 +155,71 @@ export class CustomerTypeOrmRepository implements CustomerRepository {
     if (!entity) return null
 
     return CustomerMapper.toDomain(entity)
+  }
+
+  async findByCpfHash(cpfHash: string): Promise<Customer | null> {
+    const entity = await this.repository.findOne({ where: { cpfHash } })
+    return entity ? CustomerMapper.toDomain(entity) : null
+  }
+
+  async findByEmail(email: string): Promise<Customer | null> {
+    // coluna citext: a comparação já ignora maiúsculas/minúsculas
+    const entity = await this.repository.findOne({
+      where: { email: email.trim() }
+    })
+    return entity ? CustomerMapper.toDomain(entity) : null
+  }
+
+  async findByCognitoSub(sub: string): Promise<Customer | null> {
+    const entity = await this.repository.findOne({
+      where: { cognitoSub: sub }
+    })
+    return entity ? CustomerMapper.toDomain(entity) : null
+  }
+
+  async hasSales(id: UUID): Promise<boolean> {
+    const rows = await this.repository.manager.query(
+      'SELECT 1 FROM sales WHERE customer_id = $1 LIMIT 1',
+      [id]
+    )
+    return rows.length > 0
+  }
+
+  async anonymize(id: UUID): Promise<void> {
+    // Tudo numa transação: o UPDATE (que zera o cognitoSub) vem antes do DELETE
+    // dos favoritos, e a trava consultiva é a mesma do `add` de favoritos
+    // (`cf:<id>`), então nenhum favorito novo entra depois da limpeza. Favoritos
+    // são dado da cliente (LGPD): a linha fica por causa das vendas, a lista não.
+    await this.repository.manager.transaction(async (tx) => {
+      await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`cf:${id}`])
+      await tx.getRepository(CustomerTypeOrmEntity).update(
+        { id },
+        {
+          name: ANONYMIZED_NAME,
+          phone: anonymizedPhoneFor(id),
+          email: null,
+          cpfHash: null,
+          cpfCipher: null,
+          cpfMask: null,
+          cep: null,
+          lat: null,
+          lng: null,
+          cognitoSub: null,
+          marketingConsent: false,
+          marketingConsentAt: null,
+          termsAcceptedAt: null,
+          termsVersion: null,
+          status: CustomerStatus.DELETED
+        }
+      )
+      await tx.query(`DELETE FROM customer_favorites WHERE customer_id = $1`, [
+        id
+      ])
+    })
+  }
+
+  async updateCpfCipher(id: UUID, cipher: string): Promise<void> {
+    await this.repository.update({ id }, { cpfCipher: cipher })
   }
 
   async update(customer: Customer): Promise<Customer> {

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { IsUUID, IsNotEmpty, IsString } from 'class-validator'
+import { IsUUID, IsNotEmpty, IsString, IsOptional } from 'class-validator'
 import { UUID } from 'crypto'
 
 export class GetSaleProductDto {
@@ -32,6 +32,18 @@ export class GetSaleProductDto {
   @IsNotEmpty()
   @IsString()
   salePrice: string
+
+  @ApiProperty({
+    description:
+      'Price applied to this piece in the sale (from an order); null when the sale uses the piece sale price',
+    example: '450.00',
+    type: String,
+    nullable: true,
+    required: true
+  })
+  @IsOptional()
+  @IsString()
+  appliedPrice: string | null
 
   @ApiProperty({
     description: 'The name of the product model',

@@ -1,0 +1,18 @@
+# Lido pelo BuildKit no lugar do .dockerignore da raiz ao usar `-f site/Dockerfile`
+**/node_modules
+**/dist
+**/.next
+**/.env*
+**/*.tsbuildinfo
+.git
+.worktrees
+.claude
+backend/*
+!backend/package.json
+frontend/*
+!frontend/package.json
+site/cache
+site/scripts
+infra
+docs
+dev

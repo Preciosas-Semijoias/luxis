@@ -1,0 +1,10 @@
+{
+  "resource_changes": [
+    { "address": "module.base.aws_ecr_repository.backend", "type": "aws_ecr_repository", "change": { "actions": ["create"], "after": {} } },
+    { "address": "module.base.aws_ssm_parameter.deployment_profile", "type": "aws_ssm_parameter", "change": { "actions": ["create"], "after": { "tier": "Standard" } } },
+    { "address": "module.auth.aws_cognito_user_pool.customers", "type": "aws_cognito_user_pool", "change": { "actions": ["create"], "after": { "user_pool_tier": "LITE" } } },
+    { "address": "module.base.random_bytes.cpf_vault_key", "type": "random_bytes", "change": { "actions": ["create"], "after": {} } },
+    { "address": "module.media.aws_cloudfront_distribution.media", "type": "aws_cloudfront_distribution", "change": { "actions": ["create"], "after": {} } },
+    { "address": "module.x.aws_vpc.main", "type": "aws_vpc", "change": { "actions": ["no-op"], "after": {} } }
+  ]
+}

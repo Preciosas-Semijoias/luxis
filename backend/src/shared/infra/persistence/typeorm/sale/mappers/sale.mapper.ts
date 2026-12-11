@@ -5,7 +5,11 @@ import { Unit } from '@/shared/common/value-object/unit.vo'
 import { UUID } from 'crypto'
 
 export class SaleMapper {
-  static toDomain(entity: SaleTypeOrmEntity, productIds?: UUID[]): Sale {
+  static toDomain(
+    entity: SaleTypeOrmEntity,
+    productIds?: UUID[],
+    appliedPrices?: Map<UUID, string>
+  ): Sale {
     const sale = new Sale(
       entity.id,
       entity.customerId,
@@ -18,7 +22,9 @@ export class SaleMapper {
       entity.status,
       new Unit(entity.installmentsInterval),
       new Unit(entity.installmentsPaid || 0),
-      entity.installments
+      entity.installments,
+      entity.orderId ?? null,
+      appliedPrices ?? new Map()
     )
 
     return sale
@@ -30,6 +36,7 @@ export class SaleMapper {
     entity.customerId = sale.customerId
     entity.resellerId = sale.resellerId
     entity.productIds = sale.productIds
+    entity.orderId = sale.orderId
     entity.saleDate = sale.saleDate
     entity.totalAmount = sale.totalAmount.getValue()
     entity.paymentMethod = sale.paymentMethod
@@ -47,6 +54,7 @@ export class SaleMapper {
       customerId: sale.customerId,
       resellerId: sale.resellerId,
       productIds: sale.productIds,
+      orderId: sale.orderId,
       saleDate: sale.saleDate,
       totalAmount: sale.totalAmount.getValue(),
       paymentMethod: sale.paymentMethod,

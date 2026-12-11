@@ -1,12 +1,15 @@
 import {
   useGetAllProductModels as useGetAllProductModelsRaw,
+  useGetProductModelPrices as useGetProductModelPricesRaw,
   useUpdateProductModel as useUpdateProductModelRaw,
   useDeleteProductModel as useDeleteProductModelRaw
 } from '@/api/product-models/product-models'
 import type {
+  ModelPricesDto,
   ProductModel,
   UpdateProductModelDto as OrvalUpdateModelDto
 } from '@/api/model'
+import type { WithFavorites } from '@/lib/favorites-indicator'
 import { queryKeys } from '@/lib/query-keys'
 import { unwrapResponse } from '@/lib/unwrap-response'
 import { QueryClient, useQueryClient } from '@tanstack/react-query'
@@ -15,13 +18,34 @@ import { toast } from 'sonner'
 
 export type UpdateModelDto = OrvalUpdateModelDto
 
+/** Modelo da listagem; `favorites` só vem para o admin. */
+export type ModelListItem = ProductModel & WithFavorites
+
 export function useGetModels() {
   const result = useGetAllProductModelsRaw({
     query: { queryKey: queryKeys.productModels.all(), staleTime: 5 * 60 * 1000 }
   })
   return {
     ...result,
-    data: unwrapResponse<ProductModel[]>(result.data)
+    data: unwrapResponse<ModelListItem[]>(result.data)
+  }
+}
+
+/**
+ * Faixa e detalhe de preços por modelo (derivados das peças). Só admin e assistente
+ * recebem; `enabled=false` (revendedora) nem chama a API.
+ */
+export function useModelPrices(enabled: boolean) {
+  const result = useGetProductModelPricesRaw({
+    query: {
+      queryKey: queryKeys.productModels.prices(),
+      staleTime: 60 * 1000,
+      enabled
+    }
+  })
+  return {
+    ...result,
+    data: unwrapResponse<ModelPricesDto[]>(result.data)
   }
 }
 

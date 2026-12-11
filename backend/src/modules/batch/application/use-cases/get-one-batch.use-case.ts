@@ -1,3 +1,4 @@
+import { ProductMeasuredWeightReader } from '@/modules/product/application/services/product-measured-weight.reader'
 import { GetBatchDto } from '@/modules/batch/application/dtos/get-batch.dto'
 import { GetBatchProductDto } from '@/modules/batch/application/dtos/get-batch-product.dto'
 import { Currency } from '@/shared/common/value-object/currency.vo'
@@ -18,7 +19,8 @@ export class GetOneBatchUseCase {
     @Inject('SupplierRepository')
     private readonly supplierRepository: SupplierRepository,
     @Inject('ProductModelRepository')
-    private readonly productModelRepository: ProductModelRepository
+    private readonly productModelRepository: ProductModelRepository,
+    private readonly measuredWeights: ProductMeasuredWeightReader
   ) {}
 
   async execute(id: UUID): Promise<GetBatchDto> {
@@ -34,6 +36,12 @@ export class GetOneBatchUseCase {
       products.map((p) => p.modelId)
     )
     const modelMap = new Map(models.map((m) => [m.id, m]))
+
+    // Peças nascidas de troca (marcadas nos itens e fora dos totais de compra)
+    const weights = await this.measuredWeights.byIds(products.map((p) => p.id))
+    const exchangeBorn = await this.productRepository.findExchangeBornIds(
+      products.map((p) => p.id)
+    )
 
     // Monta os itens do batch
     const items = products.map((p) => {
@@ -51,12 +59,15 @@ export class GetOneBatchUseCase {
         modelNameObj ??
         new (Object.getPrototypeOf(item).constructor.ModelName)('')
       item.quantity = 1
+      item.exchangeBorn = exchangeBorn.has(p.id)
+      item.measuredWeightG = weights.get(p.id) ?? null
       return item
     })
 
-    // Total de itens e custo
-    const totalItems = products.length
-    const totalCostValue = products.reduce(
+    // Total de itens e custo de compra: peças nascidas de troca ficam de fora
+    const purchased = products.filter((p) => !exchangeBorn.has(p.id))
+    const totalItems = purchased.length
+    const totalCostValue = purchased.reduce(
       (acc, p) => acc + Number(p.unitCost.getValue()),
       0
     )

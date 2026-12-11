@@ -19,7 +19,7 @@ export class CustomerPortfolioService implements ICustomerPortfolioService {
     user: UserPayload
   ): Promise<void> {
     this.logger.warn(
-      `Adding customers to reseller ${resellerId} - Requested by user ${user.email}`,
+      `Adding customers to reseller ${resellerId} - Requested by user ${user.id}`,
       'CustomerPortfolioService'
     )
     let portfolio =
@@ -43,7 +43,7 @@ export class CustomerPortfolioService implements ICustomerPortfolioService {
     user: UserPayload
   ): Promise<void> {
     this.logger.warn(
-      `Removing customers from reseller ${resellerId} - Requested by user ${user.email}`,
+      `Removing customers from reseller ${resellerId} - Requested by user ${user.id}`,
       'CustomerPortfolioService'
     )
     const portfolio =
@@ -63,12 +63,49 @@ export class CustomerPortfolioService implements ICustomerPortfolioService {
     await this.customerPortfolioRepository.save(portfolio)
   }
 
+  async addCustomerOnSale(resellerId: UUID, customerId: UUID): Promise<void> {
+    await this.ensureInPortfolio(resellerId, customerId, 'venda')
+  }
+
+  async addCustomerOnOrderHandled(
+    resellerId: UUID,
+    customerId: UUID
+  ): Promise<void> {
+    await this.ensureInPortfolio(resellerId, customerId, 'order atendido')
+  }
+
+  async countPortfoliosWithCustomer(customerId: UUID): Promise<number> {
+    return this.customerPortfolioRepository.countByCustomerId(customerId)
+  }
+
+  /**
+   * Entrada automática na carteira (venda, pedido atendido): cria a carteira se a
+   * revendedora ainda não tem e só grava quando a cliente ainda não está nela.
+   */
+  private async ensureInPortfolio(
+    resellerId: UUID,
+    customerId: UUID,
+    origem: string
+  ): Promise<void> {
+    const existing =
+      await this.customerPortfolioRepository.findByResellerId(resellerId)
+    if (existing?.hasCustomer(customerId)) return
+    const portfolio =
+      existing ?? new CustomerPortfolio(crypto.randomUUID(), resellerId)
+    portfolio.addCustomer(customerId)
+    await this.customerPortfolioRepository.save(portfolio)
+    this.logger.log(
+      `Cliente ${customerId} entrou na carteira de ${resellerId} (${origem})`,
+      'CustomerPortfolioService'
+    )
+  }
+
   async getPortfolio(
     resellerId: UUID,
     user: UserPayload
   ): Promise<CustomerPortfolio | null> {
     this.logger.log(
-      `Getting portfolio for reseller ${resellerId} - Requested by user ${user.email}`,
+      `Getting portfolio for reseller ${resellerId} - Requested by user ${user.id}`,
       'CustomerPortfolioService'
     )
     return this.customerPortfolioRepository.findByResellerId(resellerId)

@@ -1,3 +1,4 @@
+import { ProductMeasuredWeightReader } from '@/modules/product/application/services/product-measured-weight.reader'
 import { GetBatchDto } from '@/modules/batch/application/dtos/get-batch.dto'
 import { GetBatchProductDto } from '@/modules/batch/application/dtos/get-batch-product.dto'
 import { Currency } from '@/shared/common/value-object/currency.vo'
@@ -21,7 +22,8 @@ export class GetAllBatchUseCase {
     @Inject('SupplierRepository')
     private readonly supplierRepository: SupplierRepository,
     @Inject('ProductModelRepository')
-    private readonly productModelRepository: ProductModelRepository
+    private readonly productModelRepository: ProductModelRepository,
+    private readonly measuredWeights: ProductMeasuredWeightReader
   ) {}
 
   async execute(): Promise<GetBatchDto[]> {
@@ -49,6 +51,14 @@ export class GetAllBatchUseCase {
         : []
     const modelMap = new Map(models.map((m) => [m.id, m]))
 
+    // Peças nascidas de troca não entram nos totais de compra do lote.
+    const weights = await this.measuredWeights.byIds(
+      allProducts.map((p) => p.id)
+    )
+    const exchangeBorn = await this.productRepository.findExchangeBornIds(
+      allProducts.map((p) => p.id)
+    )
+
     const productsByBatch = new Map<UUID, Product[]>()
     for (const product of allProducts) {
       const list = productsByBatch.get(product.batchId) ?? []
@@ -72,10 +82,13 @@ export class GetAllBatchUseCase {
         item.modelName =
           modelMap.get(p.modelId)?.name ?? new ModelName('Sem modelo')
         item.quantity = 1
+        item.exchangeBorn = exchangeBorn.has(p.id)
+        item.measuredWeightG = weights.get(p.id) ?? null
         return item
       })
 
-      const totalCostValue = products.reduce(
+      const purchased = products.filter((p) => !exchangeBorn.has(p.id))
+      const totalCostValue = purchased.reduce(
         (acc, p) => acc + Number(p.unitCost.getValue()),
         0
       )
@@ -86,7 +99,7 @@ export class GetAllBatchUseCase {
         supplierId: batch.supplierId,
         supplierName:
           supplierMap.get(batch.supplierId)?.name?.getValue?.() || '',
-        totalItems: products.length,
+        totalItems: purchased.length,
         totalCost: new Currency(totalCostValue.toFixed(2)),
         items
       }

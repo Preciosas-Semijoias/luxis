@@ -156,6 +156,12 @@ export class InventoryStock {
         return 'com a revendedora'
       case ProductStatus.SOLD:
         return 'vendida'
+      case ProductStatus.QUARANTINE:
+        return 'em quarentena (problema de qualidade)'
+      case ProductStatus.AT_SUPPLIER:
+        return 'no fornecedor'
+      case ProductStatus.LOST:
+        return 'perdida'
       default:
         return String(status)
     }

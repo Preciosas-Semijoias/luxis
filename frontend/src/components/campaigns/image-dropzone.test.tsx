@@ -1,0 +1,153 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { loadMessages } from '@/lib/i18n/load-messages'
+import { ImageDropzone } from './image-dropzone'
+
+const createCampaignUrl = vi.fn()
+const createModelUrl = vi.fn()
+vi.mock('@/api/campaigns/campaigns', () => ({
+  createCampaignImageUploadUrl: (...a: unknown[]) => createCampaignUrl(...a)
+}))
+vi.mock('@/api/product-models/product-models', () => ({
+  createProductModelImageUploadUrl: (...a: unknown[]) => createModelUrl(...a)
+}))
+vi.mock('browser-image-compression', () => ({
+  default: vi
+    .fn()
+    .mockResolvedValue(new File(['t'], 't.webp', { type: 'image/webp' }))
+}))
+const readSize = vi.fn()
+vi.mock('@/lib/photo', async (orig) => ({
+  ...(await orig<typeof import('@/lib/photo')>()),
+  readImageSize: (...a: unknown[]) => readSize(...a)
+}))
+
+const messages = await loadMessages('pt')
+const PUBLIC =
+  'https://cdn.example/campaigns/3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b.webp'
+const fetchMock = vi.fn()
+
+beforeEach(() => {
+  createCampaignUrl.mockReset().mockResolvedValue({
+    status: 200,
+    data: {
+      url: 'https://bucket.s3.amazonaws.com',
+      fields: { key: 'campaigns/a.webp' },
+      key: 'campaigns/a.webp',
+      publicUrl: PUBLIC,
+      expiresAt: 1
+    }
+  })
+  createModelUrl.mockReset()
+  readSize.mockReset().mockResolvedValue({ width: 2400, height: 800 })
+  fetchMock.mockReset().mockResolvedValue({ ok: true, status: 204 })
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+function setup(
+  props: Partial<React.ComponentProps<typeof ImageDropzone>> = {}
+) {
+  const onChange = vi.fn()
+  render(
+    <NextIntlClientProvider locale="pt" messages={messages as never}>
+      <ImageDropzone
+        value={null}
+        onChange={onChange}
+        label="Imagem desktop"
+        recommendedSize={{ width: 2400, height: 800 }}
+        {...props}
+      />
+    </NextIntlClientProvider>
+  )
+  return { onChange }
+}
+
+const file = (type = 'image/webp', size = 10) =>
+  new File([new Uint8Array(size)], 'a.webp', { type })
+
+describe('ImageDropzone', () => {
+  it('soltar um arquivo envia pela política de campanha e devolve a URL pública', async () => {
+    const { onChange } = setup()
+    await act(async () => {
+      fireEvent.drop(screen.getByTestId('dropzone'), {
+        dataTransfer: { files: [file()] }
+      })
+    })
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        url: PUBLIC,
+        focusX: 50,
+        focusY: 50
+      })
+    )
+    expect(createCampaignUrl).toHaveBeenCalledWith({
+      contentType: 'image/webp'
+    })
+    expect(createModelUrl).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalled()
+  })
+
+  it('clicar abre o seletor e o arquivo escolhido também envia', async () => {
+    const { onChange } = setup()
+    const input = screen.getByLabelText('Imagem desktop') as HTMLInputElement
+    const click = vi.spyOn(input, 'click')
+    fireEvent.click(screen.getByRole('button', { name: /arraste|clique/i }))
+    expect(click).toHaveBeenCalled()
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file()] } })
+    })
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+  })
+
+  it('tipo fora da política: erro e nenhuma chamada de rede', async () => {
+    const { onChange } = setup()
+    await act(async () => {
+      fireEvent.drop(screen.getByTestId('dropzone'), {
+        dataTransfer: { files: [file('image/gif')] }
+      })
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /JPEG, PNG ou WebP/
+    )
+    expect(createCampaignUrl).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('arquivo acima de 10 MB: erro e nenhuma chamada de rede', async () => {
+    setup()
+    await act(async () => {
+      fireEvent.drop(screen.getByTestId('dropzone'), {
+        dataTransfer: { files: [file('image/webp', 10 * 1024 * 1024 + 1)] }
+      })
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(/10 MB/)
+    expect(createCampaignUrl).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('abaixo do tamanho recomendado avisa mas aceita', async () => {
+    readSize.mockResolvedValue({ width: 800, height: 300 })
+    const { onChange } = setup()
+    await act(async () => {
+      fireEvent.drop(screen.getByTestId('dropzone'), {
+        dataTransfer: { files: [file()] }
+      })
+    })
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+    expect(await screen.findByRole('status')).toHaveTextContent(/2400/)
+  })
+
+  it('com imagem mostra substituir, foco e remover; remover devolve null', () => {
+    const { onChange } = setup({
+      value: { url: PUBLIC, focusX: 20, focusY: 80 }
+    })
+    expect(
+      screen.getByRole('button', { name: /Substituir/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /foco/i })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Remover/ }))
+    expect(onChange).toHaveBeenCalledWith(null)
+  })
+})

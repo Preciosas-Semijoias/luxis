@@ -13,6 +13,11 @@ export interface GetSaleProductDto {
   serialNumber: string;
   /** The sale price of the product */
   salePrice: string;
+  /**
+     * Price applied to this piece in the sale (from an order); null when the sale uses the piece sale price
+     * @nullable
+     */
+  appliedPrice: string | null;
   /** The name of the product model */
   modelName: string;
   /** The name of the category */

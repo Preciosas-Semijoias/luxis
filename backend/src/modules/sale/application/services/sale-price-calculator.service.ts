@@ -11,7 +11,11 @@ export class SalePriceCalculatorService implements ISalePriceCalculator {
     private readonly productRepository: ProductRepository
   ) {}
 
-  async calculateTotal(productIds: UUID[]): Promise<Currency> {
+  /** Preço efetivo da peça: o aplicado (venda de pedido) ou o `salePrice`. */
+  async calculateTotal(
+    productIds: UUID[],
+    appliedPrices?: Map<UUID, string>
+  ): Promise<Currency> {
     const products = await this.productRepository.findManyByIds(productIds)
 
     if (products.length !== productIds.length) {
@@ -19,7 +23,9 @@ export class SalePriceCalculatorService implements ISalePriceCalculator {
     }
 
     const total = products
-      .map((p) => parseFloat(p.salePrice.getValue()))
+      .map((p) =>
+        parseFloat(appliedPrices?.get(p.id) ?? p.salePrice.getValue())
+      )
       .reduce((sum, price) => sum + price, 0)
 
     return new Currency(total.toFixed(2))

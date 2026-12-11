@@ -27,7 +27,8 @@ import {
   Get,
   Patch,
   HttpCode,
-  Query
+  Query,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -79,7 +80,7 @@ export class ShipmentController {
     @Query() query: ShipmentPageQueryDto
   ): Promise<ShipmentPageResponseDto> {
     this.logger.log(
-      `Getting shipments page - Requested by user ${user.email}`,
+      `Getting shipments page - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return await this.getShipmentPageUseCase.execute(query, user)
@@ -101,9 +102,12 @@ export class ShipmentController {
   @CheckPolicies(new ReadShipmentPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting shipment ${id} - Requested by user ${user.email}`,
+      `Getting shipment ${id} - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return this.getOneShipmentUseCase.execute(id, user)
@@ -129,7 +133,7 @@ export class ShipmentController {
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Creating new shipment to reseller ${dto.resellerId} - Requested by user ${user.email}`,
+      `Creating new shipment to reseller ${dto.resellerId} - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return this.createShipmentUseCase.execute(dto)
@@ -149,12 +153,12 @@ export class ShipmentController {
   @HttpCode(200)
   @Patch(':id')
   async update(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateShipmentDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating shipment ${id} to reseller ${dto.resellerId} - Requested by user ${user.email}`,
+      `Updating shipment ${id} to reseller ${dto.resellerId} - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return this.updateShipmentUseCase.execute(id, dto)
@@ -177,12 +181,12 @@ export class ShipmentController {
   @HttpCode(200)
   @Patch(':id/status')
   async updateStatus(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateStatusShipmentDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating status of shipment ${id} to ${dto.status} - Requested by user ${user.email}`,
+      `Updating status of shipment ${id} to ${dto.status} - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return this.updateStatusShipmentUseCase.execute(id, dto.status, user)
@@ -196,9 +200,12 @@ export class ShipmentController {
   @CheckPolicies(new DeleteShipmentPolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting shipment ${id} - Requested by user ${user.email}`,
+      `Deleting shipment ${id} - Requested by user ${user.id}`,
       'ShipmentController'
     )
     return this.deleteShipmentUseCase.execute(id)

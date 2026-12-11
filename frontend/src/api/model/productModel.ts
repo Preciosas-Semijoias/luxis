@@ -9,6 +9,7 @@ import type { Currency } from './currency';
 import type { Description } from './description';
 import type { ImageURL } from './imageURL';
 import type { ModelName } from './modelName';
+import type { ProductModelImage } from './productModelImage';
 import type { ProductModelStatus } from './productModelStatus';
 
 export interface ProductModel {
@@ -26,4 +27,17 @@ export interface ProductModel {
   photoUrl?: ImageURL;
   /** The status of the product model */
   status: ProductModelStatus;
+  /** URL slug used by the public catalog (stable once published) */
+  slug?: string;
+  /**
+     * When the model was published in the catalog (null = not published)
+     * @nullable
+     */
+  publishedAt: string | null;
+  /** Whether the model is highlighted in the catalog */
+  isFeatured: boolean;
+  /** Manual ordering in the catalog (lower first) */
+  sortOrder: number;
+  /** Ordered image gallery (position 0 is the main photo) */
+  images: ProductModelImage[];
 }

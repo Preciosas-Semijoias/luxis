@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm'
 import { InventoryService } from '@/modules/inventory/application/services/inventory.service'
 import { CreateProductUseCase } from '@/modules/product/application/use-cases/create-product.use-case'
 import { DeleteProductUseCase } from '@/modules/product/application/use-cases/delete-product.use-case'
@@ -7,6 +8,7 @@ import { GetProductsPageUseCase } from '@/modules/product/application/use-cases/
 import { GetOneProductUseCase } from '@/modules/product/application/use-cases/get-one-product.use-case'
 import { UpdateProductUseCase } from '@/modules/product/application/use-cases/update-product.use-case'
 import { GetAvailableProductsUseCase } from '@/modules/product/application/use-cases/get-available-products.use-case'
+import { ProductMeasuredWeightReader } from '@/modules/product/application/services/product-measured-weight.reader'
 import { ProductController } from '@/modules/product/presentation/product.controller'
 import { ProductTypeOrmRepository } from '@/shared/infra/persistence/typeorm/product/product.typeorm.repository'
 import { Module, forwardRef } from '@nestjs/common'
@@ -26,8 +28,14 @@ import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factor
   ],
   controllers: [ProductController],
   providers: [
+    {
+      provide: 'DataSource',
+      useFactory: (connection: DataSource) => connection,
+      inject: [DataSource]
+    },
     AppConfigService,
     CustomLogger,
+    ProductMeasuredWeightReader,
     CreateProductUseCase,
     GetOneProductUseCase,
     GetProductsPageUseCase,

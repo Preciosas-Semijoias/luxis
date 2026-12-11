@@ -1,0 +1,6 @@
+export enum QualityOutcome {
+  REBATHED = 'REBATHED',
+  EXCHANGED = 'EXCHANGED',
+  REFUNDED = 'REFUNDED',
+  UNRESOLVED_LOSS = 'UNRESOLVED_LOSS'
+}

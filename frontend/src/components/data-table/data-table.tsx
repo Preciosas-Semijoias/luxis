@@ -1166,7 +1166,7 @@ export function DataTable<TData extends RowData>({
       {views && views.length > 1 && (
         <div
           ref={viewsRef}
-          className="scrollbar-thin flex h-11 shrink-0 items-end gap-1 overflow-x-auto border-b px-3 md:px-4 md:h-10"
+          className="scrollbar-thin flex h-12 shrink-0 items-end gap-1 overflow-x-auto border-b px-3 md:px-4 md:h-10"
         >
           {views.map((view) => (
             <button

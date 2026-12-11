@@ -1,0 +1,6 @@
+{
+  "resource_changes": [
+    { "address": "module.base.aws_ecr_repository.backend", "type": "aws_ecr_repository", "change": { "actions": ["create"], "after": {} } },
+    { "address": "module.database.aws_db_instance.main", "type": "aws_db_instance", "change": { "actions": ["create"], "after": {} } }
+  ]
+}

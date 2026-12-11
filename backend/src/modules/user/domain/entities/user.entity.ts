@@ -82,6 +82,41 @@ export class User {
   })
   public status: UserStatus
 
+  @ApiProperty({
+    description:
+      'Reseller opted in to receive customer contacts from the site. Only the user and admins see it.',
+    type: Boolean,
+    required: false
+  })
+  public ordersOptIn?: boolean
+
+  @ApiProperty({
+    description:
+      'Coarse latitude derived from the postal code (never public). Only the user and admins see it.',
+    type: Number,
+    nullable: true,
+    required: false
+  })
+  public lat?: number | null
+
+  @ApiProperty({
+    description:
+      'Coarse longitude derived from the postal code (never public). Only the user and admins see it.',
+    type: Number,
+    nullable: true,
+    required: false
+  })
+  public lng?: number | null
+
+  @ApiProperty({
+    description: 'When the reseller last received an order (routing tiebreak)',
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    required: false
+  })
+  public lastOrderAt?: Date | null
+
   constructor(
     id: UUID,
     name: Name,
@@ -91,7 +126,11 @@ export class User {
     passwordHash: PasswordHash,
     role: Role,
     residence: Residence,
-    status: UserStatus
+    status: UserStatus,
+    ordersOptIn: boolean = false,
+    lat: number | null = null,
+    lng: number | null = null,
+    lastOrderAt: Date | null = null
   ) {
     this.id = id
     this.name = name
@@ -102,6 +141,20 @@ export class User {
     this.role = role
     this.residence = residence
     this.status = status
+    this.ordersOptIn = ordersOptIn
+    this.lat = lat
+    this.lng = lng
+    this.lastOrderAt = lastOrderAt
+  }
+
+  /** Revendedora só recebe contatos se tiver opt-in E coordenadas. */
+  hasLocation(): boolean {
+    return (
+      typeof this.lat === 'number' &&
+      typeof this.lng === 'number' &&
+      !Number.isNaN(this.lat) &&
+      !Number.isNaN(this.lng)
+    )
   }
 
   /** O hash da senha nunca é serializado (respostas da API, logs). */

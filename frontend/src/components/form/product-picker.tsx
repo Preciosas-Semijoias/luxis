@@ -13,6 +13,8 @@ import {
   X
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { isSellableStatus } from '@/lib/quality'
+import { Thumb as PhotoThumb } from '@/components/ui/thumb'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -28,8 +30,8 @@ import {
   SheetTitle
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cloudinaryThumb } from '@/lib/cloudinary'
 import { useFormatters } from '@/lib/use-formatters'
+import { priceRangeLabel } from '@/components/models/model-prices'
 import { cn } from '@/lib/utils'
 import { normalizeSearch } from './form-combobox'
 import { FormInput } from './form-input'
@@ -72,6 +74,7 @@ type ProductLike = {
   serialNumber?: unknown
   salePrice?: unknown
   modelId?: string
+  status?: string
 }
 type ModelLike = {
   id?: string
@@ -89,6 +92,8 @@ export function groupProductsByModel(
   const modelMap = new Map((models ?? []).map((m) => [m.id, m]))
   const groups = new Map<string, PickerGroup>()
   for (const product of products) {
+    // Reservada, com o fornecedor ou perdida nunca é oferecida (o servidor já filtra; aqui é a rede de segurança).
+    if (!isSellableStatus(product.status)) continue
     const key = product.modelId ?? 'unknown'
     let group = groups.get(key)
     if (!group) {
@@ -108,6 +113,18 @@ export function groupProductsByModel(
     })
   }
   return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title))
+}
+
+/** Menor e maior preço das peças do grupo (null se nenhuma tem preço). */
+export function groupPriceRange(
+  items: PickerGroup['items']
+): { min: number; max: number } | null {
+  const prices = items
+    .map((i) => i.price)
+    .filter((p): p is number => p !== undefined)
+  return prices.length
+    ? { min: Math.min(...prices), max: Math.max(...prices) }
+    : null
 }
 
 export function findPickerItems(groups: PickerGroup[], ids: string[]) {
@@ -246,12 +263,10 @@ function Thumb({
     )
   }
   return (
-    <img
-      src={cloudinaryThumb(src, size === 'sm' ? 64 : 96)}
+    <PhotoThumb
+      src={src}
       alt={alt}
-      loading="lazy"
-      decoding="async"
-      className={cn(box, 'ring-border shrink-0 rounded-md object-cover ring-1')}
+      className={cn(box, 'ring-border shrink-0 rounded-md ring-1')}
     />
   )
 }
@@ -567,10 +582,7 @@ function PickerBody({
               const total = group.items.length
               const multi = total > 1
               const stepper = multi && !single
-              const prices = group.items
-                .map((i) => i.price)
-                .filter((p): p is number => p !== undefined)
-              const minPrice = prices.length ? Math.min(...prices) : undefined
+              const range = groupPriceRange(group.items)
               const addNext = () => {
                 const next = group.items.find((i) => !selected.has(i.id))
                 if (next) onChange([...value, next.id])
@@ -639,9 +651,9 @@ function PickerBody({
                           {group.subtitle ? `${group.subtitle} · ` : ''}
                           {t('available', { count: total })}
                         </p>
-                        {showPrices && minPrice !== undefined && (
+                        {showPrices && range && (
                           <p className="tabular mt-1 text-sm font-semibold">
-                            {currency(minPrice)}
+                            {priceRangeLabel(range, currency)}
                           </p>
                         )}
                       </div>
@@ -806,15 +818,7 @@ function PickerImage({ src, alt }: { src?: string; alt: string }) {
       </span>
     )
   }
-  return (
-    <img
-      src={cloudinaryThumb(src, 480)}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className="aspect-square w-full object-cover"
-    />
-  )
+  return <PhotoThumb src={src} alt={alt} className="aspect-square w-full" />
 }
 
 function FilterChip({

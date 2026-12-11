@@ -1,5 +1,6 @@
 'use client'
 
+import { CpfMask } from '@/components/cpf-mask'
 import { useMemo } from 'react'
 import { MessageCircle, Pencil, Phone, ShoppingBag, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -17,6 +18,9 @@ import {
   phoneWhatsappHref
 } from '@/lib/format-phone'
 import { cn } from '@/lib/utils'
+import { customerOrigin } from '@/lib/customer-status'
+import { CustomerStatusChip } from '@/components/customers/customer-status-chip'
+import { useAuthStore } from '@/stores/use-auth-store'
 import { useFormatters } from '@/lib/use-formatters'
 import { useRouter } from '@/lib/i18n/navigation'
 import {
@@ -54,7 +58,14 @@ export type CustomerRow = Omit<CustomerPageItem, 'totalSpent'> & {
 type CustomersTableProps = {
   isLoading?: boolean
   emptyState?: React.ReactNode
-  onEdit: (customer: Customer) => void
+  onEdit?: (customer: Customer) => void
+  /**
+   * Visão da administração (leitura): sem "nova venda" (venda é da revendedora)
+   * e sem editar (a edição exige a cliente na própria carteira).
+   */
+  readOnly?: boolean
+  /** Chave para lembrar colunas/larguras (padrão: a da revendedora). */
+  storageKey?: string
 }
 
 const INITIAL_PAGE = { page: 1, limit: 50 }
@@ -127,12 +138,18 @@ function CustomerPurchaseHistory({ customerId }: { customerId: string }) {
 export function CustomersTable({
   isLoading,
   emptyState,
-  onEdit
+  onEdit,
+  readOnly = false,
+  storageKey = 'reseller-customers'
 }: CustomersTableProps) {
   const t = useTranslations('CustomersTable')
   const tConfirmation = useTranslations('SaleConfirmation')
   const f = useFormatters()
   const router = useRouter()
+  // E-mail, CPF mascarado e situação só chegam para a administração; para a
+  // revendedora a tabela segue como era.
+  const role = useAuthStore((state) => state.user?.role)
+  const showSite = role === 'ADMIN' || role === 'ASSISTANT'
 
   const {
     items: customers,
@@ -197,6 +214,66 @@ export function CustomersTable({
             <span className="text-muted-foreground tabular">{getValue()}</span>
           )
         }),
+        helper.accessor('email', {
+          id: 'email',
+          enableSorting: false,
+          header: t('email'),
+          size: 220,
+          meta: { label: t('email') },
+          cell: ({ getValue }) => (
+            <span className="text-muted-foreground truncate">
+              {getValue() ?? '—'}
+            </span>
+          )
+        }),
+        helper.accessor('cpfMask', {
+          id: 'cpfMask',
+          enableSorting: false,
+          header: t('cpf'),
+          size: 150,
+          meta: { label: t('cpf') },
+          cell: ({ getValue }) => (
+            <span className="text-muted-foreground tabular">
+              <CpfMask value={getValue()} />
+            </span>
+          )
+        }),
+        helper.accessor('status', {
+          id: 'status',
+          enableSorting: false,
+          header: t('status'),
+          size: 150,
+          meta: {
+            label: t('status'),
+            format: (v) => (v ? t(`statuses.${v}`) : '—'),
+            export: {
+              value: (row: CustomerRow) =>
+                row.status ? t(`statuses.${row.status}`) : ''
+            }
+          },
+          cell: ({ getValue }) => {
+            const status = getValue()
+            return status ? <CustomerStatusChip status={status} /> : '—'
+          }
+        }),
+        helper.accessor((row) => customerOrigin(row.status) ?? '', {
+          id: 'origin',
+          enableSorting: false,
+          header: t('origin'),
+          size: 170,
+          meta: {
+            label: t('origin'),
+            format: (v) => (v ? t(`origins.${v as 'site' | 'manual'}`) : '—')
+          },
+          cell: ({ getValue }) => {
+            const origin = getValue()
+            return (
+              <span className="text-muted-foreground">
+                {origin ? t(`origins.${origin}`) : '—'}
+              </span>
+            )
+          }
+        }),
         helper.accessor('purchaseCount', {
           header: t('purchases'),
           size: 120,
@@ -246,15 +323,31 @@ export function CustomersTable({
   const rowActions = (row: CustomerRow): DataTableAction[] => {
     const tel = phoneTelHref(row.phone.value)
     const wa = phoneWhatsappHref(row.phone.value)
+    const saleAction: DataTableAction[] = readOnly
+      ? []
+      : [
+          {
+            id: 'sale',
+            label: t('newSale'),
+            icon: ShoppingBag,
+            primary: true,
+            onSelect: () =>
+              router.push(`/my-space/sales/create?customerId=${row.id}`)
+          }
+        ]
+    const editAction: DataTableAction[] =
+      readOnly || !onEdit
+        ? []
+        : [
+            {
+              id: 'edit',
+              label: t('edit'),
+              icon: Pencil,
+              onSelect: () => onEdit(row)
+            }
+          ]
     return [
-      {
-        id: 'sale',
-        label: t('newSale'),
-        icon: ShoppingBag,
-        primary: true,
-        onSelect: () =>
-          router.push(`/my-space/sales/create?customerId=${row.id}`)
-      },
+      ...saleAction,
       {
         id: 'call',
         label: t('call'),
@@ -269,12 +362,7 @@ export function CustomersTable({
         disabled: !wa,
         onSelect: () => wa && window.open(wa, '_blank', 'noreferrer')
       },
-      {
-        id: 'edit',
-        label: t('edit'),
-        icon: Pencil,
-        onSelect: () => onEdit(row)
-      }
+      ...editAction
     ]
   }
 
@@ -283,13 +371,19 @@ export function CustomersTable({
       data={rows}
       columns={columns}
       getRowId={(row) => row.id}
-      storageKey="reseller-customers"
+      storageKey={storageKey}
       exportFileName={t('exportFileName')}
       isLoading={isLoading || isLoadingPage}
       server={server}
       emptyState={emptyState}
       searchPlaceholder={t('search')}
       initialSorting={[{ id: 'name', desc: false }]}
+      initialColumnVisibility={{
+        email: showSite,
+        cpfMask: showSite,
+        status: showSite,
+        origin: showSite
+      }}
       rowActions={rowActions}
       detailLabel={(row) => row.nameLabel}
       renderMobileItem={(row) => (
@@ -302,6 +396,12 @@ export function CustomersTable({
             <div className="text-muted-foreground text-xs tabular">
               {row.phoneLabel}
             </div>
+            {showSite && row.status && (
+              <CustomerStatusChip
+                status={row.status}
+                className="mt-1 inline-block"
+              />
+            )}
           </div>
           <div className="text-right">
             <div className="text-sm font-semibold tabular">
@@ -323,9 +423,11 @@ export function CustomersTable({
             onNext={ctx.next}
             onPrevious={ctx.previous}
             actions={
-              <IconAction label={t('edit')} onClick={() => onEdit(row)}>
-                <Pencil />
-              </IconAction>
+              readOnly || !onEdit ? undefined : (
+                <IconAction label={t('edit')} onClick={() => onEdit(row)}>
+                  <Pencil />
+                </IconAction>
+              )
             }
           />
           <DetailStats
@@ -348,6 +450,33 @@ export function CustomersTable({
           <DetailBody>
             <DetailSection title={t('contact')}>
               <DetailField label={t('phone')} value={row.phoneLabel} />
+              {showSite && (
+                <>
+                  <DetailField label={t('email')} value={row.email ?? '—'} />
+                  <DetailField
+                    label={t('cpf')}
+                    value={<CpfMask value={row.cpfMask} />}
+                  />
+                  <DetailField
+                    label={t('status')}
+                    value={
+                      row.status ? (
+                        <CustomerStatusChip status={row.status} />
+                      ) : (
+                        '—'
+                      )
+                    }
+                  />
+                  <DetailField
+                    label={t('origin')}
+                    value={
+                      customerOrigin(row.status)
+                        ? t(`origins.${customerOrigin(row.status)!}`)
+                        : '—'
+                    }
+                  />
+                </>
+              )}
             </DetailSection>
             <DetailSection
               title={t('purchaseHistory')}

@@ -13,15 +13,17 @@ import {
   FormInput,
   FormShell
 } from '@/components/form'
+import { Thumb } from '@/components/ui/thumb'
 import { Input } from '@/components/ui/input'
 import { NewCategoryDialog } from '@/components/categories/new-category-dialog'
-import { useCloudinaryUpload } from '@/hooks/use-cloudinary-upload'
+import { useMediaUpload } from '@/hooks/use-media-upload'
 import {
   type CreateCategoryDto,
   type GetAllCategoriesResponse,
   useCreateCategory
 } from '@/hooks/use-categories'
-import type { Category } from '@/lib/api-types'
+import type { Category, ProductModel } from '@/lib/api-types'
+import { modelIdentityKey } from '@/lib/model-identity'
 import {
   fieldHints,
   sanitizeDecimalInput,
@@ -33,6 +35,8 @@ export type NewModelDialogProps = {
   onClose: () => void
   categories: GetAllCategoriesResponse
   onAdd: (entry: any) => void
+  /** Modelos já cadastrados: avisa quando o nome já existe na categoria. */
+  existingModels?: ProductModel[]
 }
 
 type NewModelValues = {
@@ -53,16 +57,26 @@ export function NewModelDialog({
   open,
   onClose,
   categories,
-  onAdd
+  onAdd,
+  existingModels
 }: NewModelDialogProps) {
   const t = useTranslations('NewModelDialog')
   const queryClient = useQueryClient()
   const form = useForm<NewModelValues>({ defaultValues: EMPTY })
+  const watchedName = form.watch('modelName')
+  const watchedCategory = form.watch('categoryId')
+  const existing = watchedName?.trim()
+    ? existingModels?.find(
+        (m) =>
+          m.categoryId === watchedCategory &&
+          modelIdentityKey(m.name.value) === modelIdentityKey(watchedName)
+      )
+    : undefined
   const [photoUrl, setPhotoUrl] = useState('')
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [showNewCategoryDialog, setShowNewCategoryDialog] = useState(false)
   const [extraCategories, setExtraCategories] = useState<Category[]>([])
-  const { upload, loading: uploadingImage } = useCloudinaryUpload()
+  const { upload, uploading: uploadingImage } = useMediaUpload()
   const { mutateAsync: createCategory } = useCreateCategory(queryClient)
 
   const options = [...(categories ?? []), ...extraCategories]
@@ -81,7 +95,7 @@ export function NewModelDialog({
     if (!file) return
     setUploadError(null)
     try {
-      setPhotoUrl(await upload(file))
+      setPhotoUrl((await upload([file]))[0])
     } catch {
       setUploadError(t('uploadImageError'))
     }
@@ -141,6 +155,35 @@ export function NewModelDialog({
                     <FormInput {...field} icon={Tag} maxLength={80} />
                   )}
                 />
+                {existing && (
+                  <p
+                    role="status"
+                    className="text-warning-foreground -mt-2 flex flex-wrap items-center gap-2 text-xs"
+                  >
+                    {t('existingModel')}
+                    <button
+                      type="button"
+                      className="underline underline-offset-2"
+                      onClick={() => {
+                        const price = toCurrencyString(
+                          form.getValues('suggestedPrice')
+                        )
+                        onAdd({
+                          modelId: existing.id,
+                          modelName: existing.name.value,
+                          categoryId: existing.categoryId,
+                          quantity: 1,
+                          unitCost: price,
+                          salePrice: price
+                        })
+                        reset()
+                        onClose()
+                      }}
+                    >
+                      {t('useExisting')}
+                    </button>
+                  </p>
+                )}
                 <FormField
                   control={form.control}
                   name="categoryId"
@@ -193,10 +236,10 @@ export function NewModelDialog({
                         disabled={uploadingImage}
                       />
                       {photoUrl && (
-                        <img
+                        <Thumb
                           src={photoUrl}
                           alt={t('imagePreviewAlt')}
-                          className="mt-2 size-16 rounded object-cover"
+                          className="mt-2 size-16 rounded"
                         />
                       )}
                     </>

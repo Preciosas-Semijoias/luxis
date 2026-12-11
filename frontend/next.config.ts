@@ -6,21 +6,25 @@ const nextConfig: NextConfig = {
   skipProxyUrlNormalize: false,
   skipTrailingSlashRedirect: true,
   reactStrictMode: true,
+  experimental: { agentUpgrade: false },
   // Acesso pelo celular na mesma rede em dev (ex.: PRECIOSAS_DEV_HOST=192.168.0.10)
   allowedDevOrigins: process.env.PRECIOSAS_DEV_HOST
     ? [process.env.PRECIOSAS_DEV_HOST]
     : undefined,
-  images: {
-    remotePatterns: [
+  // Favoritos antigos: leads viraram pedidos.
+  async redirects() {
+    return ['home', 'my-space'].flatMap((area) => [
       {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com'
+        source: `/:locale(pt|en)/${area}/leads`,
+        destination: `/:locale/${area}/orders`,
+        permanent: true
       },
-      // Cloudinary simulado (dev/mock-services)
-      ...(process.env.NODE_ENV !== 'production'
-        ? [{ protocol: 'http' as const, hostname: 'localhost', port: '4010' }]
-        : [])
-    ]
+      {
+        source: `/${area}/leads`,
+        destination: `/${area}/orders`,
+        permanent: true
+      }
+    ])
   }
 }
 

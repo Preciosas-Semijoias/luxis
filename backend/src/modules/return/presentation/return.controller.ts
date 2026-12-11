@@ -17,7 +17,8 @@ import {
   Param,
   Patch,
   Post,
-  UseGuards
+  UseGuards,
+  ParseUUIDPipe
 } from '@nestjs/common'
 import { CreateReturnUseCase } from '@/modules/return/application/use-cases/create-return.use-case'
 import { DeleteReturnUseCase } from '@/modules/return/application/use-cases/delete-return.use-case'
@@ -89,7 +90,7 @@ export class ReturnController {
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Creating new return - Requested by user ${user.email}`,
+      `Creating new return - Requested by user ${user.id}`,
       'ReturnController'
     )
     return await this.createReturnUseCase.execute(input, user)
@@ -108,7 +109,7 @@ export class ReturnController {
   @Get()
   async getAll(@CurrentUser() user: UserPayload) {
     this.logger.log(
-      `Getting all returns - Requested by user ${user.email}`,
+      `Getting all returns - Requested by user ${user.id}`,
       'ReturnController'
     )
     return this.getAllReturnUseCase.execute(user)
@@ -135,7 +136,7 @@ export class ReturnController {
     @Query() query: ReturnPageQueryDto
   ): Promise<ReturnPageResponseDto> {
     this.logger.log(
-      `Getting returns page - Requested by user ${user.email}`,
+      `Getting returns page - Requested by user ${user.id}`,
       'ReturnController'
     )
     return await this.getReturnPageUseCase.execute(query, user)
@@ -177,9 +178,12 @@ export class ReturnController {
   @CheckPolicies(new ReadReturnPolicy())
   @HttpCode(200)
   @Get(':id')
-  async getOne(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.log(
-      `Getting return ${id} - Requested by user ${user.email}`,
+      `Getting return ${id} - Requested by user ${user.id}`,
       'ReturnController'
     )
     return this.getOneReturnUseCase.execute(id, user)
@@ -204,12 +208,12 @@ export class ReturnController {
   @HttpCode(200)
   @Patch(':id/items')
   async decideItems(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: DecideItemsDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Deciding items of return ${id} - Requested by user ${user.email}`,
+      `Deciding items of return ${id} - Requested by user ${user.id}`,
       'ReturnController'
     )
     const returnEntity = await this.decideReturnItemsUseCase.execute(
@@ -236,9 +240,12 @@ export class ReturnController {
   @CheckPolicies(new ReadReturnPolicy())
   @HttpCode(200)
   @Patch(':id/cancel')
-  async cancel(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Cancelling return ${id} - Requested by user ${user.email}`,
+      `Cancelling return ${id} - Requested by user ${user.id}`,
       'ReturnController'
     )
     const returnEntity = await this.decideReturnItemsUseCase.executeForAll(
@@ -266,12 +273,12 @@ export class ReturnController {
   @HttpCode(200)
   @Patch(':id/status')
   async updateStatus(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() dto: UpdateReturnStatusDto,
     @CurrentUser() user: UserPayload
   ) {
     this.logger.warn(
-      `Updating return status ${dto.status} - Requested by user ${user.email}`,
+      `Updating return status ${dto.status} - Requested by user ${user.id}`,
       'ReturnController'
     )
     const returnEntity = await this.updateReturnStatusUseCase.execute(
@@ -297,9 +304,12 @@ export class ReturnController {
   @CheckPolicies(new DeleteReturnPolicy())
   @HttpCode(204)
   @Delete(':id')
-  async delete(@Param('id') id: UUID, @CurrentUser() user: UserPayload) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @CurrentUser() user: UserPayload
+  ) {
     this.logger.warn(
-      `Deleting return ${id} - Requested by user ${user.email}`,
+      `Deleting return ${id} - Requested by user ${user.id}`,
       'ReturnController'
     )
     return await this.deleteReturnUseCase.execute(id)
@@ -323,10 +333,10 @@ export class ReturnController {
   @Get('reseller/:resellerId')
   async getReturnsByResellerId(
     @CurrentUser() user: UserPayload,
-    @Param('resellerId') resellerId: UUID
+    @Param('resellerId', ParseUUIDPipe) resellerId: UUID
   ) {
     this.logger.log(
-      `Getting returns for reseller ${resellerId} - Requested by user ${user.email}`,
+      `Getting returns for reseller ${resellerId} - Requested by user ${user.id}`,
       'ReturnController'
     )
     return await this.getReturnsByResellerIdUseCase.execute(user, resellerId)
@@ -343,7 +353,7 @@ export class ReturnController {
   @HttpCode(201)
   @Post(':id/contestations')
   async contest(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() input: CreateReturnContestationDto,
     @CurrentUser() user: UserPayload
   ) {
@@ -361,7 +371,7 @@ export class ReturnController {
   @HttpCode(200)
   @Patch('contestations/:id/resolve')
   async resolveContestation(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() input: ResolveReturnContestationDto,
     @CurrentUser() user: UserPayload
   ) {

@@ -336,17 +336,17 @@ export interface paths {
         patch: operations["updateProduct"];
         trace?: never;
     };
-    "/product-models/cloudinary-signature": {
+    "/product-models/images/upload-url": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Cloudinary upload signature */
-        get: operations["getCloudinarySignature"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Create a pre-signed S3 upload (POST policy) for a model image */
+        post: operations["createProductModelImageUploadUrl"];
         delete?: never;
         options?: never;
         head?: never;
@@ -371,6 +371,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/product-models/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Faixa e detalhe de preços por modelo (derivados das peças)
+         * @description Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+         */
+        get: operations["getProductModelPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/product-models/{id}": {
         parameters: {
             query?: never;
@@ -388,6 +408,91 @@ export interface paths {
         head?: never;
         /** Update a product model */
         patch: operations["updateProductModel"];
+        trace?: never;
+    };
+    "/product-models/{id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Publish or unpublish a product model in the catalog */
+        patch: operations["setProductModelPublication"];
+        trace?: never;
+    };
+    "/product-models/{id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Highlight or un-highlight a product model in the catalog */
+        patch: operations["setProductModelFeatured"];
+        trace?: never;
+    };
+    "/product-models/{id}/sort-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the catalog sort order of a product model */
+        patch: operations["setProductModelSortOrder"];
+        trace?: never;
+    };
+    "/product-models/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the image gallery of a product model */
+        put: operations["replaceProductModelImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-models/{id}/slug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit the catalog slug of a product model */
+        patch: operations["setProductModelSlug"];
         trace?: never;
     };
     "/sales/{id}/confirm": {
@@ -681,6 +786,43 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/users/me/orders-opt-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn on/off receiving customer contacts from the site (own user, RESELLER only)
+         * @description Turning it on without coordinates is allowed, but the response carries hasLocation=false: a reseller without coordinates does not receive orders until the postal code is geocoded or an admin adjusts the location.
+         */
+        patch: operations["updateMyOrdersOptIn"];
+        trace?: never;
+    };
+    "/users/{id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Adjust a reseller location (admin only) */
+        patch: operations["updateResellerLocation"];
         trace?: never;
     };
     "/users/{id}": {
@@ -1038,7 +1180,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a specific customer */
+        /**
+         * Get a specific customer
+         * @description Revendedora só enxerga clientes da própria carteira: id de outra carteira responde 404, igual a id inexistente. `cpfMask` e `email` só aparecem para admin (assistente vê `cpfMask`); revendedora nunca os recebe.
+         */
         get: operations["getOneCustomer"];
         put?: never;
         post?: never;
@@ -1075,8 +1220,50 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Transfer a customer */
+        /**
+         * Transfer a customer
+         * @description Só a revendedora dona da carteira de origem. Por padrão MOVE a cliente (sai da origem e entra no destino). Com `keepInSource: true` COPIA: a cliente permanece na origem e entra no destino (a carteira é N:N).
+         */
         post: operations["transferCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Perfil da conta logada (não cria nada) */
+        get: operations["getMyProfile"];
+        put?: never;
+        post?: never;
+        /** Apaga a conta (Cognito) e remove/anonimiza o perfil */
+        delete: operations["deleteMyAccount"];
+        options?: never;
+        head?: never;
+        /**
+         * Cria ou atualiza o perfil (nome, telefone, CEP, CPF, consentimentos)
+         * @description Primeira chamada: nome, telefone e `acceptTerms: true` (com `consentVersion`) são obrigatórios. O CPF só é aceito enquanto a conta não tem um. Qualquer conflito de cadastro devolve o mesmo 409 genérico.
+         */
+        patch: operations["updateMyProfile"];
+        trace?: never;
+    };
+    "/public/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta todos os dados da própria cliente (inclui o CPF) */
+        get: operations["exportMyData"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1829,6 +2016,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/kpi/admin/orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pedido KPI Summary
+         * @description Conversão (CONFIRMED / recebidos), tempo médio até o primeiro contato e % que caiu na administração. Período opcional (start/end) sobre a data de criação do pedido.
+         */
+        get: operations["getOrderKpiSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi/admin/orders/by-reseller": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pedidos By Reseller */
+        get: operations["getOrdersByReseller"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/kpi/my-space/sales/monthly": {
         parameters: {
             query?: never;
@@ -1965,6 +2189,1162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get site settings */
+        get: operations["getSiteSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update site settings */
+        patch: operations["updateSiteSettings"];
+        trace?: never;
+    };
+    "/public/v1/site-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public site settings */
+        get: operations["getPublicSiteSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published catalog items (paginated) */
+        get: operations["listPublicCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List featured catalog items */
+        get: operations["listPublicCatalogFeatured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog/by-slugs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List catalog items by slugs (favorites page)
+         * @description Até 100 slugs separados por vírgula. Mesma visibilidade, preços e promoções do catálogo; o que não estiver à venda vem em `missing`.
+         */
+        get: operations["listPublicCatalogBySlugs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a catalog item by slug */
+        get: operations["getPublicCatalogItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog/{slug}/region-stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Units of a catalog item held by resellers near the customer
+         * @description Cliente logada. Soma das peças disponíveis do modelo em revendedoras dentro do raio das Configurações a partir das coordenadas da cliente. Sem coordenadas, units = 0. Nunca devolve nomes de revendedoras.
+         */
+        get: operations["getPublicCatalogRegionStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List categories that have visible catalog items */
+        get: operations["listPublicCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/me/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Favoritos da conta logada (slugs, mais recentes primeiro) */
+        get: operations["listMyFavorites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/me/favorites/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Junta a lista local ao perfil (até 100) e limpa o contador anônimo do aparelho */
+        post: operations["mergeMyFavorites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/me/favorites/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Favorita uma peça (idempotente) */
+        put: operations["addMyFavorite"];
+        post?: never;
+        /** Desfavorita uma peça (idempotente) */
+        delete: operations["removeMyFavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/catalog/{slug}/anonymous-favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Conta o favorito de um aparelho anônimo */
+        put: operations["addAnonymousFavorite"];
+        post?: never;
+        /** Tira o favorito de um aparelho anônimo */
+        delete: operations["removeAnonymousFavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/sign-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cadastra a cliente (envia o código por e-mail) */
+        post: operations["customerSignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma o e-mail com o código; com a senha, abre a sessão */
+        post: operations["customerConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/resend-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reenvia o código de confirmação */
+        post: operations["customerResendCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entra com e-mail e senha */
+        post: operations["customerLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Renova a sessão com o refresh token */
+        post: operations["customerRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sai: revoga o refresh token e limpa os cookies (idempotente) */
+        post: operations["customerLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia o código para redefinir a senha */
+        post: operations["customerForgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redefine a senha com o código recebido por e-mail */
+        post: operations["customerResetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Confere se há sessão de cliente válida */
+        get: operations["customerSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request contact about a catalog item (creates the order and routes it)
+         * @description Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).
+         */
+        post: operations["createPublicOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/orders/{code}/wa-opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark that the customer opened WhatsApp for this order */
+        patch: operations["markPublicOrderWaOpened"];
+        trace?: never;
+    };
+    "/orders/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My orders (reseller): newest first, optional status filter, with the customer contact */
+        get: operations["getMyOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All orders (admin), filter by status, reseller, period and text search */
+        get: operations["getOrdersPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an order status (owner reseller or admin)
+         * @description NEW → CONTACTED, ou CONTACTED → LOST (CONFIRMED não é aceito: use POST /orders/:id/confirm). Pedido de outra revendedora responde 404, igual a inexistente. CONTACTED coloca a cliente na carteira da revendedora.
+         */
+        patch: operations["updateOrderStatus"];
+        trace?: never;
+    };
+    "/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order detail (owner reseller or admin)
+         * @description Itens com preço e conferência. Pedido de outra revendedora responde 404, igual a inexistente. `nearby` só vem nos itens MISSING (outras revendedoras do raio da cliente, com nome e peças).
+         */
+        get: operations["getOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/items/{itemId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mark whether the reseller has an order item (owner or admin)
+         * @description Muda só `availability` do item (UNKNOWN, HAVE ou MISSING) e devolve o detalhe atualizado. Pedido de outra revendedora ou item que não é do pedido respondem 404.
+         */
+        patch: operations["setOrderItemAvailability"];
+        trace?: never;
+    };
+    "/orders/{id}/confirmation-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview the order confirmation (owner reseller or admin)
+         * @description Compara, por item, o preço do pedido com o preço atual do modelo. Pedido migrado nunca marca mudança. Pedido de outra revendedora responde 404, igual a inexistente.
+         */
+        get: operations["previewOrderConfirmation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an order and create the sale (owner reseller or admin)
+         * @description Escolhe as peças físicas por item (do modelo do item), registra o que ficou de fora e cria a venda (revendedora: inventário dela; administração: estoque central, venda PENDING). KEEP_ORDER só para a administração e com motivo. Pedido já CONFIRMED, LOST ou EXPIRED responde 409; duas confirmações simultâneas criam uma venda só.
+         */
+        post: operations["confirmOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/cart/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quote a cart with automatic rules and an optional coupon
+         * @description Calcula o carrinho no servidor (preço por peça + regras + cupom) sem gravar nada. Slug inexistente ou indisponível vai para `unavailable`; cupom que não vale vira uma dica em `hints`.
+         */
+        post: operations["quotePublicCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart-rules/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List cart rules and coupons (admin), filter by computed status, kind and name/code */
+        get: operations["getCartRulesPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cart rule detail with consumed/reserved/remaining usage */
+        get: operations["getCartRule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a cart rule
+         * @description Antes de começar, tudo. Depois de começar, só nome, término, aumento de `maxUses` e de `perCustomerUses` (null remove o limite; omitido mantém). Encerrada à mão: só o nome. Estender o término de uma regra cujo prazo já passou é permitido. As regras são reconferidas sob trava: se a regra mudou enquanto isso, responde 409.
+         */
+        patch: operations["updateCartRule"];
+        trace?: never;
+    };
+    "/cart-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a cart rule or coupon
+         * @description Parâmetros por tipo (ver `params`). Percentual de desconto de pedido entre 0 e 100 (exclusive); valores com até 2 casas e 10 dígitos inteiros; `maxUses` de 1 a 1.000.000; código de 3 a 32 caracteres [A-Z0-9_-] (aparado, em maiúsculas; vazio é inválido, ausente ou null = regra automática); término depois do início; escopo com ao menos modelos, categorias ou catálogo todo. Falhas respondem 400 com mensagem em português; código duplicado responde 409.
+         */
+        post: operations["createCartRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart-rules/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a cart rule now
+         * @description Grava o encerramento (`endedAt`); a regra sai das cotações. Já encerrada (à mão ou pelo prazo) responde 409.
+         */
+        post: operations["endCartRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart-rules/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a copy of a cart rule for the form
+         * @description Não grava nada: devolve o rascunho com nome "… (cópia)", mesmos parâmetros, escopo e limites, e código e datas vazios, para o formulário preencher e enviar em POST /cart-rules.
+         */
+        post: operations["duplicateCartRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List campaigns (admin), filter by computed status, archived and name */
+        get: operations["getCampaignPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/palettes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Closed catalog of palettes (key, label, tokens) for swatches and the previewer */
+        get: operations["listCampaignPalettes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/images/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pre-signed POST to upload a campaign image straight to the media bucket
+         * @description Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + miniatura `-thumb.webp`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.
+         */
+        post: operations["createCampaignImageUploadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaign detail */
+        get: operations["getCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a campaign
+         * @description Edição parcial: o que não vier fica como está; `null` limpa um campo opcional. Mudar a janela com ofertas ligadas: encurtar recorta as que passariam (menos as de `unlinkOffers`, que saem do vínculo mantendo as datas); estender só acompanha as de `extendOffers`. Tudo numa transação; cruzar outra campanha responde 409 `CAMPAIGN_OVERLAP`. Veja `window-preview` antes de confirmar.
+         */
+        patch: operations["updateCampaign"];
+        trace?: never;
+    };
+    "/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a campaign
+         * @description Janela única: cruzar a janela de outra campanha não arquivada responde 409 `CAMPAIGN_OVERLAP` com `{ id, name }`. TEXT exige título; BANNER exige as imagens de desktop e celular; HERO exige o lado. Falhas de validação respondem 400 em português.
+         */
+        post: operations["createCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{id}/window-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview what a new window does to the linked offers (no writes)
+         * @description Devolve as ofertas ligadas que encerram junto (`shorten`), as que podem acompanhar a nova data (`extendable`), as que ficariam fora (`outside`) e a campanha em conflito, se houver.
+         */
+        post: operations["previewCampaignWindow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a copy of a campaign for the form
+         * @description Não grava nada: devolve o rascunho com nome "… (cópia)", mesma paleta, cabeçalho e home, e datas vazias, para o formulário preencher e enviar em POST /campaigns.
+         */
+        post: operations["duplicateCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a campaign (hides from the default list)
+         * @description Só campanha encerrada ou agendada; ativa responde 409 `CAMPAIGN_NOT_ARCHIVABLE`. Os vínculos com promoções e regras permanecem.
+         */
+        post: operations["archiveCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/campaign/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active campaign (theme, header and home block) or null
+         * @description Devolve a campanha ativa agora, com `theme` (variáveis `--color-*` resolvidas pelo backend a partir do catálogo fechado de paletas), ou `null`. Nunca traz id, autoria nem datas de criação.
+         */
+        get: operations["getActiveCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List quality occurrences with product, model, batch and supplier */
+        get: operations["listQualityOccurrences"];
+        put?: never;
+        /** Open a quality occurrence (piece goes to quarantine) */
+        post: operations["openQualityOccurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/occurrences/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an open quality occurrence (piece returns to stock) */
+        post: operations["cancelQualityOccurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/occurrences/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Direct loss without dispatch (piece becomes LOST) */
+        post: operations["discardQualityOccurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List dispatches */
+        get: operations["listSupplierDispatches"];
+        put?: never;
+        /** Create an empty dispatch to one supplier */
+        post: operations["createSupplierDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add open occurrences (same supplier) to an open dispatch */
+        post: operations["addOccurrencesToSupplierDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the dispatch: pieces go to AT_SUPPLIER */
+        post: operations["sendSupplierDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the dispatch; undecided items stay pending at the supplier */
+        post: operations["closeSupplierDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an open dispatch (items leave, occurrences stay open) */
+        post: operations["cancelSupplierDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}/occurrences/{occurrenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an unsent occurrence from an open dispatch */
+        delete: operations["removeOccurrenceFromSupplierDispatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatch-items/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve one dispatch item (rebath, exchange, refund or loss) */
+        post: operations["resolveSupplierDispatchItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/dispatches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a dispatch with its items */
+        get: operations["getSupplierDispatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quality summary per supplier (open, overdue, outcomes, cost) */
+        get: operations["getSupplierQualitySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/models/{modelId}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the agreed specs of a model, one per supplier */
+        get: operations["listModelSupplierSpecs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/models/{modelId}/suppliers/{supplierId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Create or update the agreed spec of a model with a supplier */
+        put: operations["upsertModelSupplierSpec"];
+        post?: never;
+        /** Remove the agreed spec of a model with a supplier */
+        delete: operations["deleteModelSupplierSpec"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/batches/{batchId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the conference of each item (model) of a batch */
+        get: operations["getBatchItemSpecs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/batches/{batchId}/items/{modelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Register the conference of a batch item (copies the current agreed spec on first save) */
+        put: operations["upsertBatchItemSpec"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/products/{productId}/measured-weight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set (or remove with null) the measured weight of one piece */
+        put: operations["setProductMeasuredWeight"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/batches/{batchId}/items/{modelId}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an OUT_OF_SPEC quality occurrence for each free piece of an out-of-spec item */
+        post: operations["openOutOfSpecOccurrences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specs/models/{modelId}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare the suppliers of a model (agreed spec vs what arrived) */
+        get: operations["getModelSupplierComparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -1997,6 +3377,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/promotions/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List promotions (admin), filter by computed status and name */
+        get: operations["getPromotionsPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Promotion detail with per-target consumed/reserved/remaining */
+        get: operations["getPromotion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a promotion
+         * @description Nome e término sempre (promoção encerrada à mão só aceita o nome). Início, tipo, alvos e valores só antes de começar. Depois de começar, `targets` deve repetir os mesmos alvos (por id) e valores, e o limite só pode aumentar (vazio = sem limite).
+         */
+        patch: operations["updatePromotion"];
+        trace?: never;
+    };
+    "/promotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a promotion
+         * @description Preço fixo e limite de unidades só em alvo por modelo; percentual de 0 (exclusive) a 100; preço fixo abaixo do preço base atual; término depois do início. Falhas respondem 400 com mensagem em português.
+         */
+        post: operations["createPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a promotion now
+         * @description Grava o encerramento (`endedAt`); a promoção sai da vitrine e das cotações. Já encerrada responde 409.
+         */
+        post: operations["endPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a copy of a promotion for the form
+         * @description Não grava nada: devolve o rascunho com nome "… (cópia)", alvos e valores iguais e datas vazias, para o formulário preencher e enviar em POST /promotions.
+         */
+        post: operations["duplicatePromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2016,7 +3494,7 @@ export interface components {
             value: string;
         };
         /** @enum {string} */
-        ProductStatus: "IN_STOCK" | "ASSIGNED" | "SOLD";
+        ProductStatus: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
         ModelName: {
             /**
              * @description The name of the product model
@@ -2045,6 +3523,16 @@ export interface components {
              * @example 100
              */
             quantity: number;
+            /**
+             * @description Peça nascida de troca com o fornecedor: aparece na lista mas não entra em totalItems nem em totalCost (que são de compra)
+             * @example false
+             */
+            exchangeBorn: boolean;
+            /**
+             * @description Peso próprio da peça em gramas. As rotas de lote são só de administração/suporte (ReadBatchPolicy); revendedora nunca recebe.
+             * @example 2.350
+             */
+            measuredWeightG?: string | null;
         };
         GetBatchDto: {
             /**
@@ -2196,6 +3684,39 @@ export interface components {
              * @example Latest iPhone model with advanced features
              */
             value: string;
+        };
+        FavoritesSummaryDto: {
+            /** @description Clientes logadas que favoritaram */
+            logged: number;
+            /** @description Aparelhos anônimos que favoritaram (contagem por visitante) */
+            anonymous: number;
+            /** @description logged + anonymous */
+            total: number;
+        };
+        CategoryListItemDto: {
+            /**
+             * @description The ID of the category
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id: string;
+            /**
+             * @description The name of the category
+             * @example Smartphones
+             */
+            name: components["schemas"]["CategoryName"];
+            /**
+             * @description The description of the category
+             * @example Electronic devices for communication
+             */
+            description?: components["schemas"]["Description"];
+            /**
+             * @description The status of the category
+             * @example ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "INACTIVE";
+            /** @description Só para administradores; ausente para os demais perfis */
+            favorites?: components["schemas"]["FavoritesSummaryDto"];
         };
         Category: {
             /**
@@ -2413,7 +3934,12 @@ export interface components {
              * @example IN_STOCK
              * @enum {string}
              */
-            status: "IN_STOCK" | "ASSIGNED" | "SOLD";
+            status: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
+            /**
+             * @description Peso próprio da peça em gramas (só para administração; ausente para revendedora)
+             * @example 2.350
+             */
+            measuredWeightG?: string | null;
         };
         ProductPageTotalsDto: {
             /** @example 1024.00 */
@@ -2444,7 +3970,7 @@ export interface components {
         ProductSummaryRowDto: {
             modelId: string;
             /** @enum {string} */
-            status: "IN_STOCK" | "ASSIGNED" | "SOLD";
+            status: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
             count: number;
             /** @example 1250.00 */
             totalCost: string;
@@ -2454,7 +3980,7 @@ export interface components {
         ProductCategorySummaryRowDto: {
             categoryId: string;
             /** @enum {string} */
-            status: "IN_STOCK" | "ASSIGNED" | "SOLD";
+            status: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
             count: number;
             /** @example 1250.00 */
             totalCost: string;
@@ -2483,12 +4009,181 @@ export interface components {
              */
             salePrice?: string;
         };
+        CreateImageUploadUrlDto: {
+            /**
+             * @description Content type of the image to upload
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp";
+        };
+        ImageThumbUploadDto: {
+            /** @description URL to POST the thumbnail multipart form to */
+            url: string;
+            /** @description Form fields to send before the file field */
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Thumbnail object key (product-models/<uuid>-thumb.webp) */
+            key: string;
+            /** @description Public URL of the thumbnail (display only; derived by convention, never stored) */
+            publicUrl: string;
+        };
+        ImageUploadUrlResponseDto: {
+            /** @description URL to POST the multipart form to */
+            url: string;
+            /** @description Form fields to send before the file field */
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Object key (product-models/<uuid>.<ext>) */
+            key: string;
+            /** @description Public (CDN) URL of the image once uploaded */
+            publicUrl: string;
+            /** @description Policy expiry as Unix seconds */
+            expiresAt: number;
+            /** @description Second pre-signed policy (same uuid) for the small webp thumbnail (image/webp, 1 B-512 KB, 300 s) */
+            thumb: components["schemas"]["ImageThumbUploadDto"];
+        };
         ImageURL: {
             /**
              * @description The URL of the product model photo
              * @example https://example.com/iphone13.jpg
              */
             value: string;
+        };
+        ProductModelImage: {
+            /**
+             * @description The ID of the image
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id?: string;
+            /**
+             * @description The URL of the image
+             * @example https://example.com/iphone13.jpg
+             */
+            url: string;
+            /**
+             * @description Alternative text of the image
+             * @example Anel solitário de ouro, vista frontal
+             */
+            alt?: string | null;
+            /**
+             * @description Position in the gallery (0 is the main photo)
+             * @example 0
+             */
+            position: number;
+            /**
+             * @description Horizontal focus point of the 3:4 crop, in % (0-100)
+             * @example 50
+             */
+            focusX: number;
+            /**
+             * @description Vertical focus point of the 3:4 crop, in % (0-100)
+             * @example 50
+             */
+            focusY: number;
+        };
+        PublicCatalogPromotionDto: {
+            /**
+             * @description Preço promocional (string decimal com 2 casas)
+             * @example 160.00
+             */
+            price: string;
+            /**
+             * Format: date-time
+             * @description Quando a promoção acaba
+             */
+            endsAt: string;
+            /** @description Unidades que ainda restam na promoção (limite - consumidas - reservadas); null = sem limite. Pode ter atraso de até a revalidação do cache da vitrine */
+            remaining: number | null;
+        };
+        ProductModelListItemDto: {
+            /**
+             * @description The ID of the product model
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id: string;
+            /**
+             * @description The name of the product model
+             * @example iPhone 13 Pro Max
+             */
+            name: components["schemas"]["ModelName"];
+            /**
+             * @description The ID of the category
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            categoryId: string;
+            /**
+             * @description The suggested price of the product model
+             * @example 999.99
+             */
+            suggestedPrice: components["schemas"]["Currency"];
+            /**
+             * @description The description of the product model
+             * @example Latest iPhone model with advanced features
+             */
+            description?: components["schemas"]["Description"];
+            /**
+             * @description The URL of the product model photo
+             * @example https://example.com/iphone13.jpg
+             */
+            photoUrl?: components["schemas"]["ImageURL"];
+            /**
+             * @description The status of the product model
+             * @example ACTIVE
+             * @enum {string}
+             */
+            status: "USED" | "ACTIVE" | "ARCHIVED";
+            /**
+             * @description URL slug used by the public catalog (stable once published)
+             * @example anel-solitario
+             */
+            slug?: string;
+            /**
+             * Format: date-time
+             * @description When the model was published in the catalog (null = not published)
+             * @example 2026-12-04T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            /**
+             * @description Whether the model is highlighted in the catalog
+             * @example false
+             */
+            isFeatured: boolean;
+            /**
+             * @description Manual ordering in the catalog (lower first)
+             * @example 0
+             */
+            sortOrder: number;
+            /** @description Ordered image gallery (position 0 is the main photo) */
+            images: components["schemas"]["ProductModelImage"][];
+            /** @description Só para administradores; ausente para os demais perfis */
+            favorites?: components["schemas"]["FavoritesSummaryDto"];
+            /** @description Promoção vigente do modelo (mesma resolução e formato do catálogo público: price, endsAt, remaining); null sem promoção. Só para administradores */
+            promotion?: components["schemas"]["PublicCatalogPromotionDto"] | null;
+        };
+        ModelPriceLineDto: {
+            /** @example 120 */
+            salePrice: number;
+            /** @description Peças com este preço */
+            quantity: number;
+            /** @description Lotes de origem (8 primeiros caracteres do id) */
+            batchCodes: string[];
+            /** @description Fornecedores de origem */
+            suppliers: string[];
+            /** Format: date-time */
+            lastArrivalAt: string;
+        };
+        ModelPricesDto: {
+            /** Format: uuid */
+            modelId: string;
+            /** @description Peças em estoque (IN_STOCK ou ASSIGNED) */
+            inStockCount: number;
+            /** @description Menor preço entre as peças em estoque (sem estoque, entre todas) */
+            minPrice: number | null;
+            maxPrice: number | null;
+            prices: components["schemas"]["ModelPriceLineDto"][];
         };
         ProductModel: {
             /**
@@ -2527,6 +4222,29 @@ export interface components {
              * @enum {string}
              */
             status: "USED" | "ACTIVE" | "ARCHIVED";
+            /**
+             * @description URL slug used by the public catalog (stable once published)
+             * @example anel-solitario
+             */
+            slug?: string;
+            /**
+             * Format: date-time
+             * @description When the model was published in the catalog (null = not published)
+             * @example 2026-12-04T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            /**
+             * @description Whether the model is highlighted in the catalog
+             * @example false
+             */
+            isFeatured: boolean;
+            /**
+             * @description Manual ordering in the catalog (lower first)
+             * @example 0
+             */
+            sortOrder: number;
+            /** @description Ordered image gallery (position 0 is the main photo) */
+            images: components["schemas"]["ProductModelImage"][];
         };
         CreateProductModelDto: {
             /**
@@ -2550,15 +4268,71 @@ export interface components {
              */
             description?: string;
             /**
-             * Format: binary
-             * @description Photo of the product model
-             */
-            photo?: string;
-            /**
              * @description The photo URL of the product model (direct upload)
-             * @example https://res.cloudinary.com/.../image.jpg
+             * @example https://cdn.example.com/product-models/<uuid>.jpg
              */
             photoUrl?: string;
+        };
+        SetProductModelPublicationDto: {
+            /**
+             * @description true publishes the model in the catalog, false unpublishes it
+             * @example true
+             */
+            published: boolean;
+            /**
+             * @description Schedules the publication: the model appears on the site from this instant (ISO 8601, must be in the future). Only with published=true; omit to publish now.
+             * @example 2026-12-20T12:00:00.000Z
+             */
+            publishAt?: string;
+        };
+        SetProductModelFeaturedDto: {
+            /**
+             * @description Whether the model is highlighted in the catalog
+             * @example true
+             */
+            featured: boolean;
+        };
+        SetProductModelSortOrderDto: {
+            /**
+             * @description Manual ordering in the catalog (lower first)
+             * @example 10
+             */
+            sortOrder: number;
+        };
+        ProductModelImageInputDto: {
+            /**
+             * @description The URL of the image
+             * @example https://cdn.example.com/product-models/<uuid>.jpg
+             */
+            url: string;
+            /**
+             * @description Alternative text of the image (max 200 characters)
+             * @example Anel solitário de ouro, vista frontal
+             */
+            alt?: string;
+            /**
+             * @description Horizontal focus point of the 3:4 crop, in % (0-100)
+             * @default 50
+             * @example 50
+             */
+            focusX: number;
+            /**
+             * @description Vertical focus point of the 3:4 crop, in % (0-100)
+             * @default 50
+             * @example 50
+             */
+            focusY: number;
+        };
+        ReplaceProductModelImagesDto: {
+            /** @description Gallery in display order (replaces the current one); max 10 images */
+            images: components["schemas"]["ProductModelImageInputDto"][];
+        };
+        SetProductModelSlugDto: {
+            /**
+             * @description URL slug: lowercase letters without accents, digits and hyphens (max 80)
+             * @example anel-solitario
+             */
+            slug: string;
         };
         UpdateProductModelDto: {
             /**
@@ -2582,13 +4356,8 @@ export interface components {
              */
             description?: string;
             /**
-             * Format: binary
-             * @description The photo of the product model
-             */
-            photo?: string;
-            /**
              * @description The photo URL of the product model
-             * @example https://example.com/photo.jpg
+             * @example https://cdn.example.com/product-models/<uuid>.jpg
              */
             photoUrl?: string;
             /**
@@ -2684,6 +4453,11 @@ export interface components {
              * @example 500.00
              */
             salePrice: string;
+            /**
+             * @description Price applied to this piece in the sale (from an order); null when the sale uses the piece sale price
+             * @example 450.00
+             */
+            appliedPrice: string | null;
             /**
              * @description The name of the product model
              * @example iPhone 13 Pro Max
@@ -3278,6 +5052,17 @@ export interface components {
              * @enum {string}
              */
             status: "ACTIVE" | "DISABLED" | "PENDING";
+            /** @description Reseller opted in to receive customer contacts from the site. Only the user and admins see it. */
+            ordersOptIn?: boolean;
+            /** @description Coarse latitude derived from the postal code (never public). Only the user and admins see it. */
+            lat?: number | null;
+            /** @description Coarse longitude derived from the postal code (never public). Only the user and admins see it. */
+            lng?: number | null;
+            /**
+             * Format: date-time
+             * @description When the reseller last received an order (routing tiebreak)
+             */
+            lastOrderAt?: string | null;
         };
         UserPageResponseDto: {
             items: components["schemas"]["User"][];
@@ -3289,6 +5074,31 @@ export interface components {
             statusCounts: {
                 [key: string]: number;
             };
+        };
+        UpdateOrdersOptInDto: {
+            /**
+             * @description Receber contatos de clientes do site
+             * @example true
+             */
+            enabled: boolean;
+        };
+        OrdersOptInResponseDto: {
+            /** @description Estado atual do opt-in */
+            ordersOptIn: boolean;
+            /** @description Falso quando a revendedora não tem coordenadas: enquanto faltarem, ela não recebe contatos (a administração pode ajustar a localização). */
+            hasLocation: boolean;
+        };
+        UpdateResellerLocationDto: {
+            /**
+             * @description Latitude (Brasil: -34 a 6, até 5 casas decimais)
+             * @example -23.55
+             */
+            lat: number;
+            /**
+             * @description Longitude (Brasil: -74 a -28, até 5 casas decimais)
+             * @example -46.63
+             */
+            lng: number;
         };
         /**
          * @description Federative unit
@@ -3489,7 +5299,7 @@ export interface components {
              * @example IN_STOCK
              * @enum {string}
              */
-            status: "IN_STOCK" | "ASSIGNED" | "SOLD";
+            status: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
             /**
              * @description Product price
              * @example 1500.00
@@ -3731,6 +5541,22 @@ export interface components {
              * @example +5511999999999
              */
             phone: components["schemas"]["PhoneNumber"];
+            /**
+             * @description E-mail da conta (ausente em clientes antigas)
+             * @example maria@exemplo.com
+             */
+            email?: string;
+            /**
+             * @description CPF mascarado (só os 2 últimos dígitos)
+             * @example ***.***.***-25
+             */
+            cpfMask?: string;
+            /**
+             * @description Situação da cliente
+             * @example LEGACY
+             * @enum {string}
+             */
+            status?: "LEGACY" | "PENDING_PROFILE" | "ACTIVE" | "DELETED";
         };
         CustomerPageItemDto: {
             /**
@@ -3748,6 +5574,22 @@ export interface components {
              * @example +5511999999999
              */
             phone: components["schemas"]["PhoneNumber"];
+            /**
+             * @description E-mail da conta (ausente em clientes antigas)
+             * @example maria@exemplo.com
+             */
+            email?: string;
+            /**
+             * @description CPF mascarado (só os 2 últimos dígitos)
+             * @example ***.***.***-25
+             */
+            cpfMask?: string;
+            /**
+             * @description Situação da cliente
+             * @example LEGACY
+             * @enum {string}
+             */
+            status?: "LEGACY" | "PENDING_PROFILE" | "ACTIVE" | "DELETED";
             /** @description Compras válidas (vendas não canceladas). */
             purchaseCount: number;
             /** @example 1250.00 */
@@ -3788,6 +5630,107 @@ export interface components {
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
             toResellerId: string;
+            /**
+             * @description Quando true, a cliente é COPIADA para a carteira de destino e permanece na carteira de origem (a carteira é N:N). Quando false ou ausente, a cliente é MOVIDA: sai da origem e entra no destino.
+             * @default false
+             * @example false
+             */
+            keepInSource: boolean;
+        };
+        MeProfileDto: {
+            /** @example maria@exemplo.com */
+            email: string;
+            /** @example Maria Silva */
+            name?: string;
+            /** @example 11987654321 */
+            phone?: string;
+            /** @example ***.***.***-25 */
+            cpfMask?: string;
+            /** @example 01310100 */
+            cep?: string;
+            /**
+             * @example ACTIVE
+             * @enum {string}
+             */
+            status: "LEGACY" | "PENDING_PROFILE" | "ACTIVE" | "DELETED";
+            marketingConsent?: boolean;
+            /** Format: date-time */
+            termsAcceptedAt?: string | null;
+            /** @description Já existe perfil (linha de cliente) para a conta */
+            hasProfile: boolean;
+        };
+        MeUpdateDto: {
+            /**
+             * @description Nome (obrigatório na primeira chamada)
+             * @example Maria Silva
+             */
+            name?: string;
+            /**
+             * @description Telefone (obrigatório na primeira chamada)
+             * @example 11987654321
+             */
+            phone?: string;
+            /**
+             * @description CEP (8 dígitos, com ou sem hífen)
+             * @example 01310-100
+             */
+            cep?: string;
+            /** @description CPF. Só é aceito enquanto a conta não tem CPF; mudar depois exige o suporte. */
+            cpf?: string;
+            /** @description Aceite dos termos e da política de privacidade (obrigatório na primeira chamada; não é desfeito aqui) */
+            acceptTerms?: boolean;
+            /**
+             * @description Versão do texto de termos/política que a cliente viu ao aceitar (obrigatória junto do primeiro `acceptTerms: true`)
+             * @example 2026-12-rascunho
+             */
+            consentVersion?: string;
+            /** @description Consentimento de marketing (revogável a qualquer momento) */
+            marketingConsent?: boolean;
+        };
+        MeExportProfileDto: {
+            id: string;
+            email: string;
+            name: string;
+            phone: string;
+            /** @description CPF em claro: só aqui, só da própria cliente */
+            cpf?: Record<string, never>;
+            cpfMask?: string;
+            cep?: string;
+            /** @enum {string} */
+            status: "LEGACY" | "PENDING_PROFILE" | "ACTIVE" | "DELETED";
+        };
+        MeExportTermsDto: {
+            accepted: boolean;
+            /** @description Versão do texto aceito (vazia em aceites anteriores ao registro da versão) */
+            version?: string | null;
+            /** Format: date-time */
+            acceptedAt?: string | null;
+        };
+        MeExportMarketingDto: {
+            granted: boolean;
+            /** Format: date-time */
+            updatedAt?: string | null;
+        };
+        MeExportConsentsDto: {
+            terms: components["schemas"]["MeExportTermsDto"];
+            marketing: components["schemas"]["MeExportMarketingDto"];
+        };
+        MeExportLocationDto: {
+            /** @description Latitude grosseira (≈ 1 km), derivada do CEP */
+            latitude: number;
+            /** @description Longitude grosseira (≈ 1 km), derivada do CEP */
+            longitude: number;
+        };
+        MeExportDto: {
+            /** Format: date-time */
+            exportedAt: string;
+            profile: components["schemas"]["MeExportProfileDto"];
+            consents: components["schemas"]["MeExportConsentsDto"];
+            approximateLocation?: components["schemas"]["MeExportLocationDto"];
+            /** @description Solicitações da cliente (preenchido quando existirem pedidos) */
+            orders: Record<string, never>[];
+            /** @description Slugs das peças favoritas da cliente (mais recentes primeiro) */
+            favorites: string[];
         };
         LoginDto: {
             /**
@@ -4006,7 +5949,7 @@ export interface components {
              * @example IN_STOCK
              * @enum {string}
              */
-            status: "IN_STOCK" | "ASSIGNED" | "SOLD";
+            status: "IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST";
         };
         ProductWithResellerDto: {
             /**
@@ -4439,6 +6382,46 @@ export interface components {
              */
             totalValue: string;
         };
+        OrderKpiSummaryDto: {
+            /** @description Pedidos criados no período. */
+            totalOrders: number;
+            /** @description Pedidos com status CONFIRMED. */
+            soldOrders: number;
+            /**
+             * @description Pedidos CONFIRMED / pedidos recebidos, em % (0 se não houve pedidos).
+             * @example 12.5
+             */
+            conversionPercent: number;
+            /**
+             * @description Tempo médio, em segundos, entre a criação do pedido e a primeira mudança para CONTACTED (nulo se nenhum foi contatado).
+             * @example 5400
+             */
+            avgFirstContactSeconds: number | null;
+            /** @description Pedidos atendidos pela administração (sem revendedora). */
+            adminOrders: number;
+            /**
+             * @description Parcela dos pedidos que caiu na administração, em %.
+             * @example 20
+             */
+            adminPercent: number;
+        };
+        OrdersByResellerDto: {
+            /** Format: uuid */
+            resellerId: string;
+            /** @example Maria Silva */
+            resellerName: string;
+            /** @description Pedidos recebidos no período. */
+            receivedOrders: number;
+            /** @description Pedidos CONFIRMED. */
+            soldOrders: number;
+            /**
+             * @description CONFIRMED / recebidos, em %.
+             * @example 12.5
+             */
+            conversionPercent: number;
+            /** @description Tempo médio até o primeiro contato, em segundos. */
+            avgFirstContactSeconds: number | null;
+        };
         MonthlySalesDto: {
             /**
              * @description Month number (1-12)
@@ -4562,6 +6545,1452 @@ export interface components {
              * @example 230.50
              */
             totalValue: string;
+        };
+        SiteSettings: {
+            /**
+             * @description WhatsApp da administradora (DDI 55 + DDD + número)
+             * @example 5511987654321
+             */
+            adminWhatsapp: string;
+            /**
+             * @description Raio de busca de revendedoras, em km
+             * @example 30
+             */
+            radiusKm: number;
+            /**
+             * @description Faixa de empate entre revendedoras, em km
+             * @example 1
+             */
+            tieBandKm: number;
+            /**
+             * @description URL do Instagram da marca
+             * @example https://www.instagram.com/preciosastt_semijoias/
+             */
+            instagramUrl: string;
+            /**
+             * @description Nome comercial exibido no site
+             * @example Preciosas Semijoias
+             */
+            businessName: string;
+            /**
+             * Format: date-time
+             * @description Última atualização
+             */
+            updatedAt: string;
+        };
+        UpdateSiteSettingsDto: {
+            /**
+             * @description WhatsApp da administradora: só dígitos, 12 a 13 (DDI 55)
+             * @example 5511987654321
+             */
+            adminWhatsapp?: string;
+            /**
+             * @description URL https do Instagram
+             * @example https://www.instagram.com/preciosastt_semijoias/
+             */
+            instagramUrl?: string;
+            /**
+             * @description Nome comercial (2 a 80 caracteres)
+             * @example Preciosas Semijoias
+             */
+            businessName?: string;
+            /**
+             * @description Raio de busca em km (1 a 500)
+             * @example 30
+             */
+            radiusKm?: number;
+            /**
+             * @description Faixa de empate em km (0 a 50)
+             * @example 1
+             */
+            tieBandKm?: number;
+        };
+        PublicSiteSettingsDto: {
+            /**
+             * @description WhatsApp da administradora (DDI 55 + DDD + número)
+             * @example 5511987654321
+             */
+            adminWhatsapp: string;
+            /**
+             * @description URL do Instagram da marca
+             * @example https://www.instagram.com/preciosastt_semijoias/
+             */
+            instagramUrl: string;
+            /**
+             * @description Nome comercial exibido no site
+             * @example Preciosas Semijoias
+             */
+            businessName: string;
+        };
+        PublicCatalogCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Brincos */
+            name: string;
+        };
+        PublicCatalogImageDto: {
+            /** @example https://cdn.example.com/product-models/a.jpg */
+            url: string;
+            /** @example Brinco de pérola */
+            alt: string | null;
+            /**
+             * @description Ponto de foco horizontal do recorte 3:4, em % (0-100)
+             * @example 50
+             */
+            focusX: number;
+            /**
+             * @description Ponto de foco vertical do recorte 3:4, em % (0-100)
+             * @example 50
+             */
+            focusY: number;
+        };
+        PublicCatalogItemDto: {
+            /** @example brinco-perola */
+            slug: string;
+            name: string;
+            description: string | null;
+            /**
+             * @description Preço base sugerido como string decimal com 2 casas (o "de" quando há promoção)
+             * @example 89.90
+             */
+            price: string;
+            /** @description Promoção vigente do modelo, ou null */
+            promotion: components["schemas"]["PublicCatalogPromotionDto"] | null;
+            category: components["schemas"]["PublicCatalogCategoryDto"];
+            /** @description Ordenadas; a primeira é a principal */
+            images: components["schemas"]["PublicCatalogImageDto"][];
+            /** @description Sempre true (o catálogo só lista o que há para vender); sem quantidade */
+            available: boolean;
+            featured: boolean;
+        };
+        PublicCatalogPageDto: {
+            items: components["schemas"]["PublicCatalogItemDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        PublicCatalogBySlugsDto: {
+            /** @description Itens à venda, na ordem pedida */
+            items: components["schemas"]["PublicCatalogItemDto"][];
+            /** @description Slugs pedidos que não estão (mais) à venda no catálogo */
+            missing: string[];
+            /** @description Slug pedido que mudou -> slug atual da mesma peça (renomeada pelo admin ou unida a outra). A peça vem em `items` com o slug atual */
+            renamed: {
+                [key: string]: string;
+            };
+        };
+        PublicRegionStockDto: {
+            /** @description Peças disponíveis deste modelo em revendedoras dentro do raio da cliente; 0 sem localização. Nunca traz nomes */
+            units: number;
+        };
+        FavoriteSlugsDto: {
+            /** @description Slugs dos favoritos, mais recentes primeiro (até 100) */
+            slugs: string[];
+        };
+        MergeFavoritesDto: {
+            /** @description Lista local da visitante, mais recentes primeiro. Slug desconhecido é ignorado. */
+            slugs: string[];
+            /**
+             * Format: uuid
+             * @description Identificador anônimo do aparelho: as linhas anônimas dele são apagadas ao juntar
+             */
+            visitorId?: string;
+        };
+        AnonymousFavoriteDto: {
+            /**
+             * Format: uuid
+             * @description UUID aleatório do aparelho (sem dado pessoal)
+             */
+            visitorId: string;
+        };
+        CustomerSignUpDto: {
+            /** @example cliente@example.com */
+            email: string;
+            /** @description A senha deve ter de 10 a 128 caracteres, com letra minúscula, letra maiúscula e número. */
+            password: string;
+        };
+        CustomerAcceptedMessageDto: {
+            /** @example Se o e-mail puder ser usado, enviamos um código. */
+            message: string;
+        };
+        CustomerConfirmDto: {
+            /** @example cliente@example.com */
+            email: string;
+            /**
+             * @description Código de 6 dígitos enviado por e-mail
+             * @example 123456
+             */
+            code: string;
+            /** @description Se enviada, após confirmar a conta a sessão é aberta (cookies ou corpo, conforme o cliente). */
+            password?: string;
+        };
+        CustomerAuthSessionDto: {
+            /** @description Sessão aberta. `false` em confirm sem senha. */
+            authenticated: boolean;
+            /** @description Só com X-Preciosas-Client: bearer (sem cookies). */
+            accessToken?: string;
+            /** @description Opaco; só com X-Preciosas-Client: bearer. */
+            refreshToken?: string;
+            /** @description Validade do access token, em segundos. */
+            expiresIn?: number;
+        };
+        CustomerEmailDto: {
+            /** @example cliente@example.com */
+            email: string;
+        };
+        CustomerLoginDto: {
+            /** @example cliente@example.com */
+            email: string;
+            password: string;
+        };
+        CustomerRefreshDto: {
+            /** @description Refresh token opaco devolvido no login (somente com X-Preciosas-Client: bearer; com cookies ele vem do cookie). */
+            refreshToken?: string;
+        };
+        CustomerResetPasswordDto: {
+            /** @example cliente@example.com */
+            email: string;
+            /** @example 123456 */
+            code: string;
+            /** @description A senha deve ter de 10 a 128 caracteres, com letra minúscula, letra maiúscula e número. */
+            newPassword: string;
+        };
+        CustomerSessionStatusDto: {
+            /** @example true */
+            authenticated: boolean;
+        };
+        CreateOrderItemDto: {
+            /**
+             * @description Slug da peça no catálogo público
+             * @example brinco-ouro-perola
+             */
+            slug: string;
+            /** @example 1 */
+            quantity: number;
+        };
+        CreateOrderDto: {
+            /** @description Carrinho: o preço nunca vem do cliente, o servidor cota cada item. */
+            items: components["schemas"]["CreateOrderItemDto"][];
+            /**
+             * @description Cupom (sem diferenciar maiúsculas). Cupom que não vale para o carrinho dá 409 COUPON_NOT_APPLIED com a dica; sem cupom, as regras automáticas continuam valendo.
+             * @example XPTO
+             */
+            coupon?: string;
+        };
+        PublicOrderDto: {
+            /**
+             * @description Código curto do pedido (consta na mensagem do WhatsApp)
+             * @example K7M2QX
+             */
+            code: string;
+            /**
+             * @description Link do WhatsApp (wa.me) com a mensagem pronta
+             * @example https://wa.me/5511987654321?text=Ol%C3%A1...
+             */
+            waUrl: string;
+            /**
+             * @description Quem atenderá: uma revendedora ou a administração
+             * @enum {string}
+             */
+            assignedTo: "RESELLER" | "ADMIN";
+        };
+        OrderCustomerContactDto: {
+            /** @example Maria Souza */
+            name: string;
+            /** @example 11987654321 */
+            phone: string | null;
+        };
+        ResellerOrderDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example K7M2QX */
+            code: string;
+            /**
+             * @description Nomes dos itens, separados por vírgula
+             * @example Brinco Ouro Pérola
+             */
+            productName: string;
+            /**
+             * @description Itens distintos do pedido
+             * @example 2
+             */
+            itemCount: number;
+            /** @example 2x Brinco, 1x Anel */
+            itemsSummary: string;
+            /**
+             * @description Soma de quantidade × preço unitário, com 2 casas
+             * @example 45.50
+             */
+            total: string;
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+            /** Format: date-time */
+            createdAt: string;
+            customer: components["schemas"]["OrderCustomerContactDto"];
+        };
+        ResellerOrderPageDto: {
+            items: components["schemas"]["ResellerOrderDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        AdminOrderCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Maria Souza */
+            name: string;
+            email: string | null;
+            /** @example ***.***.***-25 */
+            cpfMask: string | null;
+        };
+        AdminOrderDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example K7M2QX */
+            code: string;
+            /**
+             * @description Nomes dos itens, separados por vírgula
+             * @example Brinco Ouro Pérola
+             */
+            productName: string;
+            /**
+             * @description Itens distintos do pedido
+             * @example 2
+             */
+            itemCount: number;
+            /** @example 2x Brinco, 1x Anel */
+            itemsSummary: string;
+            /**
+             * @description Soma de quantidade × preço unitário, com 2 casas
+             * @example 45.50
+             */
+            total: string;
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+            /** @enum {string} */
+            assignedTo: "RESELLER" | "ADMIN";
+            /**
+             * @description Como o pedido chegou ao destinatário (dado interno, só admin)
+             * @enum {string}
+             */
+            assignedBy: "NEAREST" | "ROUND_ROBIN" | "FALLBACK_ADMIN";
+            /**
+             * @description Distância aproximada em km até a revendedora (dado interno, só admin); null sem revendedora
+             * @example 12.4
+             */
+            distanceKm: number | null;
+            /** Format: uuid */
+            resellerId: string | null;
+            resellerName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            contactedAt: string | null;
+            /** Format: date-time */
+            waOpenedAt: string | null;
+            customer: components["schemas"]["AdminOrderCustomerDto"];
+        };
+        AdminOrderPageDto: {
+            items: components["schemas"]["AdminOrderDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        UpdateOrderStatusDto: {
+            /**
+             * @description Novo status: CONTACTED ou LOST (a confirmação tem rota própria: POST /orders/:id/confirm)
+             * @enum {string}
+             */
+            status: "CONTACTED" | "LOST";
+        };
+        OrderStatusResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+        };
+        OrderDetailCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Maria Souza */
+            name: string;
+            /** @example 11987654321 */
+            phone: string | null;
+        };
+        OrderItemPromotionDto: {
+            /** @example Semana do Brinco */
+            name: string;
+        };
+        OrderNearbyHolderDto: {
+            /** @example Ana Souza */
+            resellerName: string;
+            /** @example 3 */
+            units: number;
+        };
+        OrderDetailItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productModelId: string;
+            /** @example Brinco Ouro Pérola */
+            name: string;
+            /** @example 2 */
+            quantity: number;
+            /** @example 10.00 */
+            unitPrice: string;
+            /**
+             * @description Desconto das regras de carrinho nesta linha (todas somadas)
+             * @example 3.00
+             */
+            discount: string;
+            /**
+             * @description Quantidade × preço unitário menos o desconto da linha
+             * @example 17.00
+             */
+            lineTotal: string;
+            /**
+             * @description Preço do modelo sem promoção no momento do pedido; null em pedido antigo
+             * @example 12.00
+             */
+            basePrice: string | null;
+            /** @description Promoção aplicada ao item; null quando não houve */
+            promotion: components["schemas"]["OrderItemPromotionDto"] | null;
+            /** @enum {string} */
+            availability: "UNKNOWN" | "HAVE" | "MISSING";
+            /** @example 0 */
+            retiredQuantity: number;
+            /** @description Só em item MISSING: outras revendedoras do raio da cliente com a peça; [] nos demais */
+            nearby: components["schemas"]["OrderNearbyHolderDto"][];
+        };
+        OrderAppliedRuleDto: {
+            /** @example XPTO 15% */
+            name: string;
+            /**
+             * @description Código do cupom; null em regra automática
+             * @example XPTO
+             */
+            code: string | null;
+            /**
+             * @description Desconto total da regra
+             * @example 25.00
+             */
+            discount: string;
+        };
+        OrderDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example K7M2QX */
+            code: string;
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Pedido trazido da migração do modelo antigo */
+            migrated: boolean;
+            customer: components["schemas"]["OrderDetailCustomerDto"];
+            /** @enum {string} */
+            assignedTo: "RESELLER" | "ADMIN";
+            /**
+             * @description Total do pedido já com os descontos das regras
+             * @example 45.50
+             */
+            total: string;
+            items: components["schemas"]["OrderDetailItemDto"][];
+            /** @description Regras de carrinho e cupom aplicados ao pedido */
+            appliedRules: components["schemas"]["OrderAppliedRuleDto"][];
+        };
+        SetOrderItemAvailabilityDto: {
+            /**
+             * @description Conferência da peça: UNKNOWN (não conferida), HAVE ou MISSING
+             * @enum {string}
+             */
+            availability: "UNKNOWN" | "HAVE" | "MISSING";
+        };
+        OrderConfirmationLineDto: {
+            /** Format: uuid */
+            itemId: string;
+            name: string;
+            quantity: number;
+            /**
+             * @description Preço unitário gravado no pedido
+             * @example 100.00
+             */
+            orderUnitPrice: string;
+            /**
+             * @description Preço unitário atual do modelo
+             * @example 120.00
+             */
+            currentUnitPrice: string;
+            /** @description O preço atual difere do preço do pedido */
+            changed: boolean;
+            /** @description O limite de unidades da promoção do item esgotou: a venda sai pelo preço base atual */
+            limitExhausted: boolean;
+            /**
+             * @description Desconto das regras de carrinho gravado no pedido nesta linha
+             * @example 10.00
+             */
+            orderDiscount: string;
+            /**
+             * @description Desconto das regras recalculado para a confirmação
+             * @example 10.00
+             */
+            discount: string;
+        };
+        OrderConfirmationRuleDto: {
+            code: string | null;
+            name: string;
+            /**
+             * @description Desconto da regra na confirmação
+             * @example 10.00
+             */
+            discount: string;
+        };
+        /**
+         * @description Por que a regra deixou de valer: condição não atendida, limite total esgotado, limite por cliente atingido ou regra indisponível
+         * @enum {string}
+         */
+        RuleLostKind: "CONDITION_NOT_MET" | "LIMIT_EXHAUSTED" | "CUSTOMER_LIMIT" | "RULE_UNAVAILABLE";
+        OrderConfirmationRuleLostDto: {
+            code: string | null;
+            name: string;
+            /** @description Por que a regra deixou de valer: condição não atendida, limite total esgotado, limite por cliente atingido ou regra indisponível */
+            kind: components["schemas"]["RuleLostKind"];
+        };
+        OrderConfirmationPreviewDto: {
+            lines: components["schemas"]["OrderConfirmationLineDto"][];
+            /**
+             * @description Total com os preços do pedido
+             * @example 200.00
+             */
+            orderTotal: string;
+            /**
+             * @description Total com os preços atuais
+             * @example 220.00
+             */
+            currentTotal: string;
+            /** @description Alguma linha mudou de preço ou de desconto, ou uma regra caiu */
+            changed: boolean;
+            /** @description Regras de carrinho que continuam valendo na confirmação */
+            appliedRules: components["schemas"]["OrderConfirmationRuleDto"][];
+            /** @description Regras do pedido que perdem o desconto na confirmação */
+            ruleLost: components["schemas"]["OrderConfirmationRuleLostDto"][];
+        };
+        ConfirmOrderRetiredDto: {
+            /** Format: uuid */
+            itemId: string;
+            /** @description Peças do item que ficam de fora (0 a quantidade do item) */
+            quantity: number;
+        };
+        ConfirmOrderPiecesDto: {
+            /** Format: uuid */
+            itemId: string;
+            /** @description Peças físicas escolhidas para o item (do modelo do item) */
+            productIds: string[];
+        };
+        ConfirmOrderDto: {
+            retired?: components["schemas"]["ConfirmOrderRetiredDto"][];
+            pieces: components["schemas"]["ConfirmOrderPiecesDto"][];
+            /**
+             * @description CURRENT = preço atual do modelo; KEEP_ORDER = preço do pedido (só administração, com motivo)
+             * @enum {string}
+             */
+            priceMode: "CURRENT" | "KEEP_ORDER";
+            /** @description Obrigatório (5 caracteres ou mais) com KEEP_ORDER */
+            keepPriceReason?: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-06
+             */
+            saleDate: string;
+            /** @example PIX */
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            /** @default 1 */
+            numberInstallments: number;
+            /** @default 0 */
+            installmentsInterval: number;
+        };
+        ConfirmOrderResponseDto: {
+            /** Format: uuid */
+            saleId: string;
+        };
+        CartQuoteRequestDto: {
+            /** @description Carrinho: mesmos limites do checkout (20 itens distintos, 1 a 20 por item). */
+            items: components["schemas"]["CreateOrderItemDto"][];
+            /**
+             * @description Cupom (sem diferenciar maiúsculas)
+             * @example XPTO
+             */
+            coupon?: string;
+        };
+        CartQuoteLineDto: {
+            /** @example brinco-ouro-perola */
+            slug: string;
+            /** @example Brinco Ouro Pérola */
+            name: string;
+            /** @example 2 */
+            quantity: number;
+            /**
+             * @description Preço por peça já com a promoção (antes das regras de carrinho)
+             * @example 80.00
+             */
+            unitPrice: string;
+            /**
+             * @description Preço do modelo sem promoção
+             * @example 120.00
+             */
+            basePrice: string;
+            /** @description Esta linha vem de uma promoção por peça vigente */
+            promoted: boolean;
+            /**
+             * @description Desconto das regras de carrinho nesta linha (todas somadas)
+             * @example 16.00
+             */
+            discount: string;
+            /**
+             * @description Quantidade × preço unitário menos o desconto
+             * @example 144.00
+             */
+            lineTotal: string;
+        };
+        CartQuoteAppliedDto: {
+            /** Format: uuid */
+            ruleId: string;
+            /** @example XPTO */
+            code: string | null;
+            /** @example XPTO 10% */
+            name: string;
+            /** @example 25.00 */
+            discount: string;
+        };
+        /** @enum {string} */
+        CartHintKind: "MISSING_TOTAL" | "MISSING_ITEMS" | "COUPON_UNKNOWN" | "COUPON_NOT_STARTED" | "COUPON_ENDED" | "COUPON_EXHAUSTED" | "COUPON_NOT_ELIGIBLE" | "COUPON_NOT_FIRST_PURCHASE";
+        CartQuoteHintDto: {
+            kind: components["schemas"]["CartHintKind"];
+            /** @example XPTO */
+            code?: string;
+            /** @description MISSING_TOTAL: centavos que faltam para a regra valer */
+            missingCents?: number;
+            /** @description MISSING_ITEMS: peças que faltam para a regra valer */
+            missingItems?: number;
+            /**
+             * @description Texto pronto em pt-BR
+             * @example Faltam R$ 50,00 para ganhar este desconto.
+             */
+            message: string;
+        };
+        CartQuoteDto: {
+            lines: components["schemas"]["CartQuoteLineDto"][];
+            /** @description Slugs inexistentes ou sem preço/fora do catálogo */
+            unavailable: string[];
+            applied: components["schemas"]["CartQuoteAppliedDto"][];
+            hints: components["schemas"]["CartQuoteHintDto"][];
+            /**
+             * @description Soma das linhas antes das regras
+             * @example 250.00
+             */
+            subtotal: string;
+            /**
+             * @description Subtotal menos os descontos das regras
+             * @example 225.00
+             */
+            total: string;
+        };
+        CartRuleScopeDto: {
+            models?: string[];
+            categories?: string[];
+            /** @description Catálogo todo (domina modelos e categorias) */
+            all?: boolean;
+        };
+        CartRuleUsageDto: {
+            /** @description Usos já consumidos (confirmados) */
+            consumed: number;
+            /** @description Pedidos abertos (NEW/CONTACTED) que carregam a regra */
+            reserved: number;
+            /** @description limite - consumidos - reservados (mínimo 0); null = sem limite */
+            remaining: number | null;
+            /** @description Limite de usos por cliente; null = sem limite */
+            perCustomer: number | null;
+        };
+        CartRuleDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "ORDER_DISCOUNT" | "BUY_X_GET_Y" | "BUNDLE";
+            code: string | null;
+            /** @enum {string} */
+            status: "SCHEDULED" | "ACTIVE" | "ENDED" | "EXHAUSTED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            campaignId: string | null;
+            campaignName: string | null;
+            scope: components["schemas"]["CartRuleScopeDto"];
+            excludePromoted: boolean;
+            stackable: boolean;
+            priority: number;
+            maxUses: number | null;
+            perCustomerUses: number | null;
+            firstPurchaseOnly: boolean;
+            /** @example 300.00 */
+            minOrderTotal: string | null;
+            minItems: number | null;
+            params: {
+                [key: string]: unknown;
+            };
+            customerIds: string[];
+            usage: components["schemas"]["CartRuleUsageDto"];
+        };
+        CartRulePageDto: {
+            items: components["schemas"]["CartRuleDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        CreateCartRuleDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "ORDER_DISCOUNT" | "BUY_X_GET_Y" | "BUNDLE";
+            /** @description Código do cupom: 3 a 32 caracteres [A-Z0-9_-] (aparado e em maiúsculas). Ausente ou null = regra automática; vazio é inválido. Único sem diferenciar maiúsculas (409). */
+            code?: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            scope: components["schemas"]["CartRuleScopeDto"];
+            /** @default false */
+            excludePromoted: boolean;
+            /** @default true */
+            stackable: boolean;
+            /** @default 100 */
+            priority: number;
+            /** @description Limite total de usos (1 a 1.000.000); vazio = sem limite */
+            maxUses?: number | null;
+            /** @description Usos por cliente (>= 1). Omitido em cupom (regra com código) = 1; null = sem limite */
+            perCustomerUses?: number | null;
+            /** @default false */
+            firstPurchaseOnly: boolean;
+            /** @example 300.00 */
+            minOrderTotal?: string | null;
+            minItems?: number | null;
+            /** @description Por tipo. ORDER_DISCOUNT: { discountKind: PERCENT|AMOUNT, value, maxDiscount?, tiers?: [{ by: ITEMS|TOTAL, min, value }] } (faixas todas do mesmo critério, mínimo crescente). BUY_X_GET_Y: { buy, get, percentOff? } (inteiros positivos; percentual em (0, 100], padrão 100.00). BUNDLE: { items: [{ productModelId, quantity }], bundlePrice } (ao menos 2 unidades, sem modelo repetido, preço abaixo da soma dos preços atuais). Dinheiro e percentual são strings com até 2 casas. */
+            params: {
+                [key: string]: unknown;
+            };
+            /** @description Regra exclusiva dessas clientes (vazio = vale para todas) */
+            customerIds?: string[];
+            /**
+             * Format: uuid
+             * @description Campanha à qual a oferta se liga (opcional; `null` desliga). As datas precisam ficar dentro da janela da campanha (409 OFFER_OUTSIDE_CAMPAIGN_WINDOW).
+             */
+            campaignId?: string | null;
+        };
+        UpdateCartRuleDto: {
+            name?: string;
+            /**
+             * @description Só antes de começar
+             * @enum {string}
+             */
+            kind?: "ORDER_DISCOUNT" | "BUY_X_GET_Y" | "BUNDLE";
+            /** @description Só antes de começar; null remove o código (regra automática) */
+            code?: string | null;
+            /**
+             * Format: date-time
+             * @description Só antes de começar
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Sempre (exceto regra encerrada à mão); estender um prazo já vencido é permitido
+             */
+            endsAt?: string;
+            /** @description Só antes de começar */
+            scope?: components["schemas"]["CartRuleScopeDto"];
+            /** @description Só antes de começar */
+            excludePromoted?: boolean;
+            /** @description Só antes de começar */
+            stackable?: boolean;
+            /** @description Só antes de começar */
+            priority?: number;
+            /** @description Omitido mantém o limite. Antes de começar troca; depois só aumenta (null remove o limite) */
+            maxUses?: number | null;
+            /** @description Omitido mantém. Antes de começar troca; depois só aumenta (null remove o limite) */
+            perCustomerUses?: number | null;
+            /** @description Só antes de começar */
+            firstPurchaseOnly?: boolean;
+            /** @description Só antes de começar */
+            minOrderTotal?: string | null;
+            /** @description Só antes de começar */
+            minItems?: number | null;
+            /** @description Só antes de começar. Por tipo. ORDER_DISCOUNT: { discountKind: PERCENT|AMOUNT, value, maxDiscount?, tiers?: [{ by: ITEMS|TOTAL, min, value }] } (faixas todas do mesmo critério, mínimo crescente). BUY_X_GET_Y: { buy, get, percentOff? } (inteiros positivos; percentual em (0, 100], padrão 100.00). BUNDLE: { items: [{ productModelId, quantity }], bundlePrice } (ao menos 2 unidades, sem modelo repetido, preço abaixo da soma dos preços atuais). Dinheiro e percentual são strings com até 2 casas. */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** @description Só antes de começar */
+            customerIds?: string[];
+            /**
+             * Format: uuid
+             * @description Campanha à qual a oferta se liga (opcional; `null` desliga). As datas precisam ficar dentro da janela da campanha (409 OFFER_OUTSIDE_CAMPAIGN_WINDOW).
+             */
+            campaignId?: string | null;
+        };
+        CartRuleDraftDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "ORDER_DISCOUNT" | "BUY_X_GET_Y" | "BUNDLE";
+            /** @description Sempre vazio (o código é único e a cópia precisa de um novo) */
+            code: string | null;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            scope: components["schemas"]["CartRuleScopeDto"];
+            excludePromoted: boolean;
+            stackable: boolean;
+            priority: number;
+            maxUses: number | null;
+            perCustomerUses: number | null;
+            firstPurchaseOnly: boolean;
+            minOrderTotal: string | null;
+            minItems: number | null;
+            params: {
+                [key: string]: unknown;
+            };
+            customerIds: string[];
+        };
+        CampaignDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "ACTIVE" | "ENDED";
+            archived: boolean;
+            palette: string;
+            /** @enum {string} */
+            headerMode: "TEXT" | "BANNER" | "HERO";
+            title: string | null;
+            subtitle: string | null;
+            buttonLabel: string | null;
+            /** @enum {string|null} */
+            heroSide: "LEFT" | "RIGHT" | null;
+            desktopImageUrl: string | null;
+            desktopFocusX: number;
+            desktopFocusY: number;
+            mobileImageUrl: string | null;
+            mobileFocusX: number;
+            mobileFocusY: number;
+            desktopHeight: number;
+            mobileHeight: number;
+            homeTitle: string | null;
+            homeText: string | null;
+            homeDesktopImageUrl: string | null;
+            homeMobileImageUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CampaignPageDto: {
+            items: components["schemas"]["CampaignDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        PaletteDto: {
+            key: string;
+            label: string;
+            tokens: {
+                [key: string]: string;
+            };
+        };
+        CreateCampaignDto: {
+            name: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /**
+             * @description Chave do catálogo fechado de paletas
+             * @enum {string}
+             */
+            palette: "padrao" | "vinho" | "rosa" | "lavanda" | "carmim" | "grafite" | "oceano" | "terracota" | "esmeralda" | "safira" | "ameixa" | "coral" | "salvia" | "dourado";
+            /** @enum {string} */
+            headerMode: "TEXT" | "BANNER" | "HERO";
+            title?: string | null;
+            subtitle?: string | null;
+            buttonLabel?: string | null;
+            /**
+             * @description Só no modo HERO
+             * @enum {string|null}
+             */
+            heroSide?: "LEFT" | "RIGHT" | null;
+            desktopImageUrl?: string | null;
+            /** @default 50 */
+            desktopFocusX: number;
+            /** @default 50 */
+            desktopFocusY: number;
+            mobileImageUrl?: string | null;
+            /** @default 50 */
+            mobileFocusX: number;
+            /** @default 50 */
+            mobileFocusY: number;
+            /**
+             * @description Altura máxima (px) da imagem do cabeçalho no site; ela aparece inteira, sem recorte
+             * @default 420
+             */
+            desktopHeight: number;
+            /**
+             * @description Altura máxima (px) da imagem do cabeçalho no site; ela aparece inteira, sem recorte
+             * @default 360
+             */
+            mobileHeight: number;
+            homeTitle?: string | null;
+            homeText?: string | null;
+            homeDesktopImageUrl?: string | null;
+            homeMobileImageUrl?: string | null;
+        };
+        OfferSelectorDto: {
+            /** @enum {string} */
+            kind: "promotion" | "cart-rule";
+            /** Format: uuid */
+            id: string;
+        };
+        UpdateCampaignDto: {
+            name?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /**
+             * @description Chave do catálogo fechado de paletas
+             * @enum {string}
+             */
+            palette?: "padrao" | "vinho" | "rosa" | "lavanda" | "carmim" | "grafite" | "oceano" | "terracota" | "esmeralda" | "safira" | "ameixa" | "coral" | "salvia" | "dourado";
+            /** @enum {string} */
+            headerMode?: "TEXT" | "BANNER" | "HERO";
+            title?: string | null;
+            subtitle?: string | null;
+            buttonLabel?: string | null;
+            /**
+             * @description Só no modo HERO
+             * @enum {string|null}
+             */
+            heroSide?: "LEFT" | "RIGHT" | null;
+            desktopImageUrl?: string | null;
+            /** @default 50 */
+            desktopFocusX: number;
+            /** @default 50 */
+            desktopFocusY: number;
+            mobileImageUrl?: string | null;
+            /** @default 50 */
+            mobileFocusX: number;
+            /** @default 50 */
+            mobileFocusY: number;
+            /**
+             * @description Altura máxima (px) da imagem do cabeçalho no site; ela aparece inteira, sem recorte
+             * @default 420
+             */
+            desktopHeight: number;
+            /**
+             * @description Altura máxima (px) da imagem do cabeçalho no site; ela aparece inteira, sem recorte
+             * @default 360
+             */
+            mobileHeight: number;
+            homeTitle?: string | null;
+            homeText?: string | null;
+            homeDesktopImageUrl?: string | null;
+            homeMobileImageUrl?: string | null;
+            extendOffers?: components["schemas"]["OfferSelectorDto"][];
+            unlinkOffers?: components["schemas"]["OfferSelectorDto"][];
+        };
+        WindowPreviewDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        CampaignOfferRefDto: {
+            /** @enum {string} */
+            kind: "promotion" | "cart-rule";
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        CampaignConflictDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CampaignWindowPreviewDto: {
+            /** @description Encerram junto: passariam da nova janela e serão recortadas */
+            shorten: components["schemas"]["CampaignOfferRefDto"][];
+            /** @description Terminavam/começavam junto com a campanha e podem acompanhar a nova data */
+            extendable: components["schemas"]["CampaignOfferRefDto"][];
+            /** @description Ficariam inteiramente fora da nova janela: saem do vínculo (datas mantidas) */
+            outside: components["schemas"]["CampaignOfferRefDto"][];
+            conflict: components["schemas"]["CampaignConflictDto"] | null;
+        };
+        CampaignDraftDto: {
+            name: string;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            palette: string;
+            /** @enum {string} */
+            headerMode: "TEXT" | "BANNER" | "HERO";
+            title: string | null;
+            subtitle: string | null;
+            buttonLabel: string | null;
+            /** @enum {string|null} */
+            heroSide: "LEFT" | "RIGHT" | null;
+            desktopImageUrl: string | null;
+            desktopFocusX: number;
+            desktopFocusY: number;
+            mobileImageUrl: string | null;
+            mobileFocusX: number;
+            mobileFocusY: number;
+            desktopHeight: number;
+            mobileHeight: number;
+            homeTitle: string | null;
+            homeText: string | null;
+            homeDesktopImageUrl: string | null;
+            homeMobileImageUrl: string | null;
+        };
+        PublicCampaignImageDto: {
+            url: string;
+            /** @description Ponto de foco horizontal, 0-100 */
+            focusX: number;
+            /** @description Ponto de foco vertical, 0-100 */
+            focusY: number;
+            /** @description Altura máxima (px) da imagem neste aparelho; ela aparece inteira, sem recorte */
+            height: number;
+        };
+        PublicCampaignHomeDto: {
+            /** @description Vazio = a home mantém o título padrão */
+            title: string | null;
+            /** @description Vazio = a home mantém o texto padrão */
+            text: string | null;
+            /** @description Imagem própria da home (desktop); nunca a do cabeçalho */
+            desktopImage: string | null;
+            /** @description Imagem própria da home (celular); nunca a do cabeçalho */
+            mobileImage: string | null;
+        };
+        PublicCampaignDto: {
+            slug: string;
+            name: string;
+            /** @enum {string} */
+            headerMode: "TEXT" | "BANNER" | "HERO";
+            /** @enum {string|null} */
+            heroSide: "LEFT" | "RIGHT" | null;
+            title: string | null;
+            subtitle: string | null;
+            buttonLabel: string | null;
+            desktopImage: components["schemas"]["PublicCampaignImageDto"] | null;
+            mobileImage: components["schemas"]["PublicCampaignImageDto"] | null;
+            home: components["schemas"]["PublicCampaignHomeDto"];
+            /** @description Variáveis de cor (`--color-*` => `#rrggbb`) resolvidas pelo backend a partir do catálogo fechado de paletas */
+            theme: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            endsAt: string;
+        };
+        /** @enum {string} */
+        QualityReason: "DAMAGE" | "TARNISH" | "TONE_MISMATCH" | "OUT_OF_SPEC" | "OTHER";
+        /** @enum {string} */
+        QualityOrigin: "ARRIVAL" | "LATER";
+        OpenQualityOccurrenceDto: {
+            /** @description ID da peça (precisa estar em estoque) */
+            productId: string;
+            reason: components["schemas"]["QualityReason"];
+            /** @description Texto livre (motivo OTHER) */
+            reasonNote?: string;
+            origin: components["schemas"]["QualityOrigin"];
+            /** @description Devolução que originou o problema */
+            returnId?: string;
+        };
+        /** @enum {string} */
+        OccurrenceStatus: "OPEN" | "CLOSED" | "CANCELLED";
+        /** @enum {string} */
+        QualityOutcome: "REBATHED" | "EXCHANGED" | "REFUNDED" | "UNRESOLVED_LOSS";
+        QualityOccurrenceDto: {
+            id: string;
+            productId: string;
+            serialNumber: string;
+            modelName: string;
+            supplierId: string;
+            supplierName: string;
+            reason: components["schemas"]["QualityReason"];
+            reasonNote: string | null;
+            origin: components["schemas"]["QualityOrigin"];
+            status: components["schemas"]["OccurrenceStatus"];
+            outcome: components["schemas"]["QualityOutcome"] | null;
+            rebathCost: number;
+            refundAmount: number | null;
+            unitCost: number;
+            /** @description Custo com o fornecedor desta ocorrência */
+            supplierCost: number;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** @description Dias desde o primeiro envio ao fornecedor (null se não enviada) */
+            daysAtSupplier: number | null;
+        };
+        CreateSupplierDispatchDto: {
+            /** @description Fornecedor que recebe a remessa */
+            supplierId: string;
+            /** @description Observações da remessa */
+            notes?: string;
+            /** @description Ocorrências OPEN já incluídas na criação (tudo ou nada: uma inválida cancela a remessa) */
+            occurrenceIds?: string[];
+        };
+        /** @enum {string} */
+        DispatchStatus: "OPEN" | "SENT" | "CLOSED" | "CANCELLED";
+        SupplierDispatchItemDto: {
+            id: string;
+            occurrence: components["schemas"]["QualityOccurrenceDto"];
+            /** Format: date-time */
+            sentAt: string | null;
+            /** Format: date-time */
+            returnedAt: string | null;
+        };
+        SupplierDispatchDetailDto: {
+            id: string;
+            supplierId: string;
+            supplierName: string;
+            status: components["schemas"]["DispatchStatus"];
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            sentAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            itemCount: number;
+            /** @description Itens já conferidos */
+            returnedCount: number;
+            /** @description Itens sem desfecho */
+            pendingCount: number;
+            items: components["schemas"]["SupplierDispatchItemDto"][];
+        };
+        AddOccurrencesToDispatchDto: {
+            /** @description Ocorrências OPEN a incluir */
+            occurrenceIds: string[];
+        };
+        ResolveDispatchItemDto: {
+            outcome: components["schemas"]["QualityOutcome"];
+            /** @description Custo do rebanho (REBATHED); padrão 0, nunca negativo */
+            rebathCost?: number;
+            /** @description Valor reembolsado (obrigatório em REFUNDED; de 0 até o custo da peça) */
+            refundAmount?: number;
+        };
+        SupplierDispatchDto: {
+            id: string;
+            supplierId: string;
+            supplierName: string;
+            status: components["schemas"]["DispatchStatus"];
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            sentAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            itemCount: number;
+            /** @description Itens já conferidos */
+            returnedCount: number;
+            /** @description Itens sem desfecho */
+            pendingCount: number;
+        };
+        SupplierQualityDto: {
+            supplierId: string;
+            supplierName: string;
+            /** @description Ocorrências não canceladas */
+            occurrences: number;
+            openCount: number;
+            /** @description Abertas com primeiro envio há mais de 30 dias */
+            overdueCount: number;
+            rebathedCount: number;
+            exchangedCount: number;
+            refundedCount: number;
+            lostCount: number;
+            /** @description Média de dias entre o primeiro envio e o desfecho (fechadas com envio; perda direta sem remessa fica de fora) */
+            averageDaysToResolve: number | null;
+            /** @description Custo total com o fornecedor (tabela fechada) */
+            totalCost: number;
+            /** @description Itens de lote com conferência (dentro ou fora do combinado) */
+            itemsConferred: number;
+            /** @description Itens conferidos que ficaram fora do combinado */
+            itemsOutOfSpec: number;
+            /** @description Desvio médio de peso (%), ponderado pelas peças contáveis, só itens conferidos; null sem conferência */
+            avgWeightDeviationPct: number | null;
+            /** @description Desvio médio de peso em módulo (%), ponderado pelas peças contáveis: +5% e -5% não se anulam; null sem conferência */
+            avgAbsWeightDeviationPct: number | null;
+        };
+        /** @enum {string} */
+        BaseMetal: "BRASS" | "ZAMAC" | "COPPER" | "STEEL" | "OTHER";
+        ModelSupplierSpecDto: {
+            id: string;
+            modelId: string;
+            supplierId: string;
+            supplierName: string;
+            agreedWeightG: number | null;
+            agreedPlatingMilesimos: number | null;
+            agreedBaseMetal: components["schemas"]["BaseMetal"] | null;
+            weightTolerancePct: number;
+        };
+        UpsertModelSupplierSpecDto: {
+            /** @description Peso por peça (g), 3 casas */
+            agreedWeightG?: number | null;
+            /** @description Milésimos de banho, 1 casa */
+            agreedPlatingMilesimos?: number | null;
+            agreedBaseMetal?: components["schemas"]["BaseMetal"] | null;
+            /** @description Tolerância de peso em % (0 a 100); padrão 5 */
+            weightTolerancePct?: number;
+        };
+        ItemSpecCriteriaDto: {
+            /** @enum {string} */
+            weight: "OK" | "OUT" | "NO_DATA";
+            /** @enum {string} */
+            plating: "OK" | "OUT" | "NO_DATA";
+            /** @enum {string} */
+            metal: "OK" | "OUT" | "NO_DATA";
+        };
+        ItemSpecEvaluationDto: {
+            /** @enum {string} */
+            status: "WITHIN" | "OUT" | "NOT_CONFERRED";
+            criteria: components["schemas"]["ItemSpecCriteriaDto"];
+            weightDeviationPct: number | null;
+        };
+        BatchItemSpecDto: {
+            modelId: string;
+            modelName: string;
+            /** @description Peças do lote deste modelo (sem as nascidas de troca) */
+            pieceCount: number;
+            agreedWeightG: number | null;
+            agreedPlatingMilesimos: number | null;
+            agreedBaseMetal: components["schemas"]["BaseMetal"] | null;
+            tolerancePct: number;
+            measuredAvgWeightG: number | null;
+            declaredPlatingMilesimos: number | null;
+            declaredBaseMetal: components["schemas"]["BaseMetal"] | null;
+            reportRef: string | null;
+            /** Format: date-time */
+            conferredAt: string | null;
+            /** @description Média das peças usando o peso próprio quando houver, senão o padrão do item */
+            effectiveAvgWeightG: number | null;
+            evaluation: components["schemas"]["ItemSpecEvaluationDto"];
+        };
+        UpsertBatchItemSpecDto: {
+            agreedWeightG?: number | null;
+            agreedPlatingMilesimos?: number | null;
+            agreedBaseMetal?: components["schemas"]["BaseMetal"] | null;
+            weightTolerancePct?: number;
+            /** @description Peso médio pesado (g por peça) */
+            measuredAvgWeightG?: number | null;
+            declaredPlatingMilesimos?: number | null;
+            declaredBaseMetal?: components["schemas"]["BaseMetal"] | null;
+            /** @description Referência do laudo */
+            reportRef?: string | null;
+        };
+        SetProductMeasuredWeightDto: {
+            /** @description Peso da peça (g); null remove o peso próprio */
+            measuredWeightG: number | null;
+        };
+        ProductMeasuredWeightDto: {
+            productId: string;
+            measuredWeightG: number | null;
+        };
+        OpenOutOfSpecOccurrencesDto: {
+            /** @description Observação gravada em cada ocorrência */
+            note?: string;
+        };
+        /** @enum {string} */
+        OutOfSpecSkipReason: "ALREADY_OPEN" | "NOT_IN_STOCK" | "NO_SUPPLIER" | "IN_PENDING_SHIPMENT" | "IN_PENDING_SALE";
+        SkippedPieceDto: {
+            productId: string;
+            serialNumber: string;
+            reason: components["schemas"]["OutOfSpecSkipReason"];
+        };
+        FailedPieceDto: {
+            productId: string;
+            serialNumber: string;
+            /** @description Mensagem em pt da falha inesperada */
+            message: string;
+        };
+        OpenOutOfSpecOccurrencesResultDto: {
+            opened: components["schemas"]["QualityOccurrenceDto"][];
+            skipped: components["schemas"]["SkippedPieceDto"][];
+            /** @description Peças em que o `open` falhou por erro inesperado; as demais seguem em `opened`/`skipped` */
+            failed: components["schemas"]["FailedPieceDto"][];
+        };
+        ModelSupplierComparisonDto: {
+            supplierId: string;
+            supplierName: string;
+            agreedWeightG: number | null;
+            agreedPlatingMilesimos: number | null;
+            agreedBaseMetal: components["schemas"]["BaseMetal"] | null;
+            /** @description Peso médio por peça, ponderado pelas peças contáveis, só itens conferidos */
+            avgMeasuredWeightG: number | null;
+            /** @description Desvio médio de peso (%), ponderado pelas peças contáveis, só itens conferidos */
+            weightDeviationPct: number | null;
+            /** @description Desvio médio de peso em módulo (%), ponderado pelas peças contáveis: +5% e -5% não se anulam */
+            avgAbsWeightDeviationPct: number | null;
+            itemsConferred: number;
+            itemsOutOfSpec: number;
+            /** @description Ocorrências OUT_OF_SPEC não canceladas */
+            outOfSpecOccurrences: number;
+        };
+        PromotionTargetDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productModelId: string | null;
+            productModelName: string | null;
+            /** Format: uuid */
+            categoryId: string | null;
+            categoryName: string | null;
+            /** @description Preço base atual da peça (só alvo por peça) */
+            basePrice: string | null;
+            /** @example 160.00 */
+            value: string;
+            unitLimit: number | null;
+            consumed: number;
+            /** @description Unidades em pedidos abertos (NEW/CONTACTED) */
+            reserved: number;
+            /** @description limite - consumidas - reservadas (mínimo 0); null = sem limite */
+            remaining: number | null;
+        };
+        PromotionDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED_PRICE" | "PERCENT_OFF";
+            /** @enum {string} */
+            status: "SCHEDULED" | "ACTIVE" | "ENDED" | "EXHAUSTED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            campaignId: string | null;
+            campaignName: string | null;
+            targets: components["schemas"]["PromotionTargetDto"][];
+        };
+        PromotionPageDto: {
+            items: components["schemas"]["PromotionDto"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        PromotionTargetInputDto: {
+            /** Format: uuid */
+            productModelId?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            /**
+             * @description Preço fixo (só alvo por peça) ou percentual de desconto (menor que 100), com até 2 casas
+             * @example 160.00
+             */
+            value: string;
+            /** @description Limite de unidades; só em alvo por peça. Vazio = sem limite */
+            unitLimit?: number | null;
+        };
+        CreatePromotionDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED_PRICE" | "PERCENT_OFF";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            targets: components["schemas"]["PromotionTargetInputDto"][];
+            /**
+             * Format: uuid
+             * @description Campanha à qual a oferta se liga (opcional; `null` desliga). As datas precisam ficar dentro da janela da campanha (409 OFFER_OUTSIDE_CAMPAIGN_WINDOW).
+             */
+            campaignId?: string | null;
+        };
+        UpdatePromotionTargetDto: {
+            /** Format: uuid */
+            productModelId?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            /**
+             * @description Preço fixo (só alvo por peça) ou percentual de desconto (menor que 100), com até 2 casas
+             * @example 160.00
+             */
+            value: string;
+            /** @description Limite de unidades; só em alvo por peça. Vazio = sem limite */
+            unitLimit?: number | null;
+            /**
+             * Format: uuid
+             * @description Id de um alvo existente (obrigatório para editar um já iniciado)
+             */
+            id?: string;
+        };
+        UpdatePromotionDto: {
+            name?: string;
+            /**
+             * @description Só antes de a promoção começar
+             * @enum {string}
+             */
+            kind?: "FIXED_PRICE" | "PERCENT_OFF";
+            /**
+             * Format: date-time
+             * @description Só antes de a promoção começar
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Sempre (exceto promoção encerrada à mão)
+             */
+            endsAt?: string;
+            /** @description Lista completa. Antes de começar troca alvos e valores; depois de começar só aceita os mesmos alvos (por id) com o mesmo valor e limite igual ou maior (vazio = sem limite) */
+            targets?: components["schemas"]["UpdatePromotionTargetDto"][];
+            /**
+             * Format: uuid
+             * @description Campanha à qual a oferta se liga (opcional; `null` desliga). As datas precisam ficar dentro da janela da campanha (409 OFFER_OUTSIDE_CAMPAIGN_WINDOW).
+             */
+            campaignId?: string | null;
+        };
+        PromotionDraftTargetDto: {
+            /** Format: uuid */
+            productModelId: string | null;
+            /** Format: uuid */
+            categoryId: string | null;
+            value: string;
+            unitLimit: number | null;
+        };
+        PromotionDraftDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED_PRICE" | "PERCENT_OFF";
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            targets: components["schemas"]["PromotionDraftTargetDto"][];
         };
     };
     responses: never;
@@ -4813,7 +8242,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Category"][];
+                    "application/json": components["schemas"]["CategoryListItemDto"][];
                 };
             };
             /** @description Unauthorized */
@@ -5382,7 +8811,7 @@ export interface operations {
                 /** @description Ordenação "campo:asc|desc". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate. */
                 sort?: string;
                 /** @description Um ou mais status (separados por vírgula). */
-                status?: ("IN_STOCK" | "ASSIGNED" | "SOLD")[];
+                status?: ("IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST")[];
                 /** @description Ids de modelos. */
                 modelId?: string[];
                 /** @description Ids de categorias. */
@@ -5699,17 +9128,30 @@ export interface operations {
             };
         };
     };
-    getCloudinarySignature: {
+    createProductModelImageUploadUrl: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateImageUploadUrlDto"];
+            };
+        };
         responses: {
-            /** @description Signature generated */
+            /** @description Upload policy generated */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadUrlResponseDto"];
+                };
+            };
+            /** @description Invalid content type */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5740,13 +9182,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description List of product models returned successfully */
+            /** @description List of product models returned successfully (favorites only for ADMIN) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProductModel"][];
+                    "application/json": components["schemas"]["ProductModelListItemDto"][];
                 };
             };
             /** @description Unauthorized */
@@ -5785,6 +9227,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getProductModelPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preços por modelo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPricesDto"][];
                 };
             };
             /** @description Unauthorized */
@@ -5916,6 +9392,281 @@ export interface operations {
             };
             /** @description Access denied */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setProductModelPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product model ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductModelPublicationDto"];
+            };
+        };
+        responses: {
+            /** @description Product model updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Invalid data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied (admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setProductModelFeatured: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product model ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductModelFeaturedDto"];
+            };
+        };
+        responses: {
+            /** @description Product model updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Invalid data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied (admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setProductModelSortOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product model ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductModelSortOrderDto"];
+            };
+        };
+        responses: {
+            /** @description Product model updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Invalid data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied (admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceProductModelImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product model ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceProductModelImagesDto"];
+            };
+        };
+        responses: {
+            /** @description Product model updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Invalid data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied (admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setProductModelSlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product model ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductModelSlugDto"];
+            };
+        };
+        responses: {
+            /** @description Product model updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductModel"];
+                };
+            };
+            /** @description Invalid data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied (admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product model not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6739,6 +10490,99 @@ export interface operations {
             };
             /** @description Access denied */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMyOrdersOptIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrdersOptInDto"];
+            };
+        };
+        responses: {
+            /** @description Opt-in updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersOptInResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only resellers */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateResellerLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reseller user ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateResellerLocationDto"];
+            };
+        };
+        responses: {
+            /** @description Location updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Invalid coordinates or not a reseller */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8027,6 +11871,158 @@ export interface operations {
             };
             /** @description Access denied */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeProfileDto"];
+                };
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use `bearer` em clientes sem cookie: o Origin não é exigido e nenhum cookie é limpo. */
+                "X-Preciosas-Client"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta apagada (idempotente). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falha ao apagar no provedor de identidade: nada foi alterado, repita. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeProfileDto"];
+                };
+            };
+            /** @description Dados inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não foi possível concluir o cadastro (mensagem genérica). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas (CPF, falhas de CPF ou trocas de CEP no dia). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeExportDto"];
+                };
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem perfil. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No máximo 3 por hora. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9732,6 +13728,84 @@ export interface operations {
             };
         };
     };
+    getOrderKpiSummary: {
+        parameters: {
+            query?: {
+                start?: string;
+                end?: string;
+                limit?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedido KPI summary returned successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderKpiSummaryDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrdersByReseller: {
+        parameters: {
+            query?: {
+                start?: string;
+                end?: string;
+                limit?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedidos by reseller returned successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersByResellerDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ResellerSaleKpi_getMonthlySales: {
         parameters: {
             query?: never;
@@ -10029,6 +14103,2712 @@ export interface operations {
             };
         };
     };
+    getSiteSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Site settings returned successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateSiteSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSiteSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description Site settings updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicSiteSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public site settings returned successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSiteSettingsDto"];
+                };
+            };
+        };
+    };
+    listPublicCatalog: {
+        parameters: {
+            query?: {
+                /** @description Id da categoria (as categorias não têm slug) */
+                category?: string;
+                /** @description Slug de uma campanha ativa: só peças com promoção vigente ligada a ela (alvo por peça, categoria ou catálogo todo). Slug desconhecido ou campanha fora da janela = lista vazia */
+                campaign?: string;
+                /** @description Busca por nome ou descrição (máx. 80 caracteres) */
+                q?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogPageDto"];
+                };
+            };
+        };
+    };
+    listPublicCatalogFeatured: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogItemDto"][];
+                };
+            };
+        };
+    };
+    listPublicCatalogBySlugs: {
+        parameters: {
+            query: {
+                /** @description Slugs separados por vírgula (até 100) */
+                slugs: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogBySlugsDto"];
+                };
+            };
+            /** @description More than 100 slugs */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogItemDto"];
+                };
+            };
+            /** @description Not published or unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicCatalogRegionStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicRegionStockDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not published or unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogCategoryDto"][];
+                };
+            };
+        };
+    };
+    listMyFavorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoriteSlugsDto"];
+                };
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mergeMyFavorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeFavoritesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoriteSlugsDto"];
+                };
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PROFILE_REQUIRED (sem perfil). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addMyFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Salvo (ou já estava). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Peça desconhecida. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FAVORITES_LIMIT (101º) ou PROFILE_REQUIRED (sem perfil). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeMyFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removido (ou não estava). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addAnonymousFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymousFavoriteDto"];
+            };
+        };
+        responses: {
+            /** @description Registrado (ou ignorado). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeAnonymousFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymousFavoriteDto"];
+            };
+        };
+        responses: {
+            /** @description Removido (ou não estava). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerSignUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerSignUpDto"];
+            };
+        };
+        responses: {
+            /** @description Sempre a mesma resposta, exista ou não a conta. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAcceptedMessageDto"];
+                };
+            };
+            /** @description Dados inválidos ou senha fora da política. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerConfirm: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use `bearer` em clientes sem cookie: os tokens vêm no corpo e o Origin não é exigido. */
+                "X-Preciosas-Client"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerConfirmDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAuthSessionDto"];
+                };
+            };
+            /** @description Código inválido ou expirado. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerResendCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerEmailDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAcceptedMessageDto"];
+                };
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerLogin: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use `bearer` em clientes sem cookie: os tokens vêm no corpo e o Origin não é exigido. */
+                "X-Preciosas-Client"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerLoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAuthSessionDto"];
+                };
+            };
+            /** @description E-mail ou senha inválidos (genérico). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerRefresh: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use `bearer` em clientes sem cookie: os tokens vêm no corpo e o Origin não é exigido. */
+                "X-Preciosas-Client"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRefreshDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAuthSessionDto"];
+                };
+            };
+            /** @description Sessão expirada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerLogout: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use `bearer` em clientes sem cookie: os tokens vêm no corpo e o Origin não é exigido. */
+                "X-Preciosas-Client"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRefreshDto"];
+            };
+        };
+        responses: {
+            /** @description Sempre, com ou sem sessão. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerForgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerEmailDto"];
+            };
+        };
+        responses: {
+            /** @description Sempre a mesma resposta, exista ou não a conta. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAcceptedMessageDto"];
+                };
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerResetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerResetPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerAcceptedMessageDto"];
+                };
+            };
+            /** @description Código inválido/expirado ou senha fora da política. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas (Retry-After). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    customerSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerSessionStatusDto"];
+                };
+            };
+            /** @description Sem sessão. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPublicOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOrderDto"];
+                };
+            };
+            /** @description Invalid cart */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Item not published or unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PROFILE_INCOMPLETE, ITEMS_UNAVAILABLE (unavailableSlugs) ou COUPON_NOT_APPLIED (hint com kind, code e message em pt-BR) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many requests (daily limit) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    markPublicOrderWaOpened: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marked (first time only) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyOrders: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResellerOrderPageDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrdersPage: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Texto: código do order, nome da peça ou nome da cliente (contém, sem diferenciar maiúsculas) */
+                search?: string;
+                /** @description createdAt = mais novos primeiro; status = NEW antes dos demais */
+                sort?: "createdAt" | "status";
+                status?: "NEW" | "CONTACTED" | "CONFIRMED" | "LOST" | "EXPIRED";
+                resellerId?: string;
+                start?: string;
+                end?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderPageDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateOrderStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderStatusResponseDto"];
+                };
+            };
+            /** @description Status not accepted (CONFIRMED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid status transition */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+            /** @description Invalid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setOrderItemAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOrderItemAvailabilityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+            /** @description Invalid availability or id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido or item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewOrderConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderConfirmationPreviewDto"];
+                };
+            };
+            /** @description Invalid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmOrderResponseDto"];
+                };
+            };
+            /** @description Invalid pieces, retirements or reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pedido not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Order not confirmable or piece unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    quotePublicCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartQuoteRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartQuoteDto"];
+                };
+            };
+            /** @description Invalid cart */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCartRulesPage: {
+        parameters: {
+            query?: {
+                status?: "SCHEDULED" | "ACTIVE" | "ENDED" | "EXHAUSTED";
+                kind?: "ORDER_DISCOUNT" | "BUY_X_GET_Y" | "BUNDLE";
+                /** @description Texto no nome ou no código */
+                q?: string;
+                /** @description Só as ligadas a esta campanha */
+                campaignId?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRulePageDto"];
+                };
+            };
+            /** @description Invalid filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCartRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRuleDto"];
+                };
+            };
+            /** @description Invalid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cart rule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCartRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCartRuleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRuleDto"];
+                };
+            };
+            /** @description Invalid or not allowed change */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cart rule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rule changed concurrently or duplicate code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCartRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCartRuleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRuleDto"];
+                };
+            };
+            /** @description Invalid cart rule */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Coupon code already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    endCartRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRuleDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cart rule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already ended */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicateCartRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartRuleDraftDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cart rule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCampaignPage: {
+        parameters: {
+            query?: {
+                status?: "SCHEDULED" | "ACTIVE" | "ENDED";
+                /** @description true = só arquivadas */
+                archived?: boolean;
+                /** @description Texto no nome da campanha */
+                q?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPageDto"];
+                };
+            };
+            /** @description Invalid filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listCampaignPalettes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaletteDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCampaignImageUploadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateImageUploadUrlDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadUrlResponseDto"];
+                };
+            };
+            /** @description Invalid content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
+                };
+            };
+            /** @description Invalid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCampaignDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
+                };
+            };
+            /** @description Invalid campaign */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAMPAIGN_OVERLAP */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCampaignDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
+                };
+            };
+            /** @description Invalid campaign */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAMPAIGN_OVERLAP */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewCampaignWindow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WindowPreviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignWindowPreviewDto"];
+                };
+            };
+            /** @description Invalid window */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicateCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDraftDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAMPAIGN_NOT_ARCHIVABLE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getActiveCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCampaignDto"];
+                };
+            };
+        };
+    };
+    listQualityOccurrences: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["OccurrenceStatus"];
+                supplierId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityOccurrenceDto"][];
+                };
+            };
+        };
+    };
+    openQualityOccurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenQualityOccurrenceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityOccurrenceDto"];
+                };
+            };
+            /** @description Piece not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Piece not in stock or already has an open occurrence */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelQualityOccurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Occurrence cancelled */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Occurrence not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Occurrence cannot be cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    discardQualityOccurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityOccurrenceDto"];
+                };
+            };
+            /** @description Occurrence not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Occurrence not open or piece not in quarantine */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listSupplierDispatches: {
+        parameters: {
+            query?: {
+                supplierId?: string;
+                status?: components["schemas"]["DispatchStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDto"][];
+                };
+            };
+        };
+    };
+    createSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupplierDispatchDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Supplier not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addOccurrencesToSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddOccurrencesToDispatchDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch or occurrence not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dispatch not open, occurrence or piece in the wrong state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pieces from a different supplier, or empty list */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sendSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch not open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Empty dispatch */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    closeSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch not sent */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dispatch not open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeOccurrenceFromSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                occurrenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch or item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dispatch not open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolveSupplierDispatchItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveDispatchItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchItemDto"];
+                };
+            };
+            /** @description Item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Item already resolved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid refund or rebath amount */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSupplierDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDispatchDetailDto"];
+                };
+            };
+            /** @description Dispatch not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSupplierQualitySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierQualityDto"][];
+                };
+            };
+        };
+    };
+    listModelSupplierSpecs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSupplierSpecDto"][];
+                };
+            };
+        };
+    };
+    upsertModelSupplierSpec: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modelId: string;
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertModelSupplierSpecDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSupplierSpecDto"];
+                };
+            };
+            /** @description Model or supplier not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid values */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteModelSupplierSpec: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modelId: string;
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Spec removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Spec not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getBatchItemSpecs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchItemSpecDto"][];
+                };
+            };
+            /** @description Batch not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upsertBatchItemSpec: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: string;
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertBatchItemSpecDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchItemSpecDto"];
+                };
+            };
+            /** @description Batch or model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid values or batch without supplier */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setProductMeasuredWeight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductMeasuredWeightDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductMeasuredWeightDto"];
+                };
+            };
+            /** @description Product not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid weight */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    openOutOfSpecOccurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: string;
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenOutOfSpecOccurrencesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenOutOfSpecOccurrencesResultDto"];
+                };
+            };
+            /** @description Batch, model or item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Item is within the agreed spec or not conferred */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getModelSupplierComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSupplierComparisonDto"][];
+                };
+            };
+            /** @description Model not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     App_root: {
         parameters: {
             query?: never;
@@ -10056,6 +16836,291 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPromotionsPage: {
+        parameters: {
+            query?: {
+                status?: "SCHEDULED" | "ACTIVE" | "ENDED" | "EXHAUSTED";
+                /** @description Texto no nome da promoção */
+                q?: string;
+                /** @description Só as ligadas a esta campanha */
+                campaignId?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionPageDto"];
+                };
+            };
+            /** @description Invalid filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDto"];
+                };
+            };
+            /** @description Invalid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promotion not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePromotionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDto"];
+                };
+            };
+            /** @description Invalid or not allowed change */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promotion not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePromotionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDto"];
+                };
+            };
+            /** @description Invalid promotion */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    endPromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promotion not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already ended */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicatePromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDraftDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promotion not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

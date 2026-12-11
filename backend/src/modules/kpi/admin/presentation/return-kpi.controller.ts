@@ -1,4 +1,4 @@
-import { Query, Controller, Param, Get } from '@nestjs/common'
+import { Query, Controller, Param, Get, ParseUUIDPipe } from '@nestjs/common'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { ApiOperation, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { AdminKpiEndpoint } from '@/shared/infra/auth/decorators/admin-kpi-endpoint.decorator'
@@ -42,7 +42,7 @@ export class AdminReturnKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('by-reseller/:id')
   async getReturnsByResellerId(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log('Get Returns By Reseller Id', 'AdminReturnKpiController')
@@ -63,7 +63,7 @@ export class AdminReturnKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('by-reseller/:id/total')
   async getTotalReturnsByResellerId(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(

@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer'
 import { validate } from 'class-validator'
 import { GetUserPageUseCase } from '@/modules/user/application/use-cases/get-user-page.use-case'
+import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { UserPageQueryDto } from '@/modules/user/application/dtos/user-page-query.dto'
 
 describe('GetUserPageUseCase', () => {
@@ -21,7 +22,25 @@ describe('GetUserPageUseCase', () => {
       limit: 10,
       statusCounts: { ACTIVE: 1 }
     })
-    expect(repo.findPage).toHaveBeenCalledWith(query)
+    expect(repo.findPage).toHaveBeenCalledWith(query, {
+      emailHidden: false
+    })
+  })
+
+  it('assistente: busca e ordem ignoram o e-mail (emailHidden)', async () => {
+    const repo = {
+      findPage: jest
+        .fn()
+        .mockResolvedValue({ items: [], total: 0, statusCounts: {} })
+    }
+    const useCase = new GetUserPageUseCase(repo as never)
+    const query = { search: 'maria@' } as UserPageQueryDto
+    await useCase.execute(query, { id: 'a' as never, role: Role.ASSISTANT })
+    expect(repo.findPage).toHaveBeenCalledWith(query, { emailHidden: true })
+    await useCase.execute(query, { id: 'b' as never, role: Role.ADMIN })
+    expect(repo.findPage).toHaveBeenLastCalledWith(query, {
+      emailHidden: false
+    })
   })
 })
 

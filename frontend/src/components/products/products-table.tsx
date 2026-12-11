@@ -1,7 +1,14 @@
 'use client'
 
 import { useCallback, useMemo, useState } from 'react'
-import { Gem, ImageOff, PackageOpen, Pencil, ShoppingBag } from 'lucide-react'
+import {
+  Gem,
+  ImageOff,
+  PackageOpen,
+  Pencil,
+  ShieldAlert,
+  ShoppingBag
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type {
   Category,
@@ -12,9 +19,9 @@ import type {
 import type { BatchSummary } from '@/hooks/use-batches'
 import { useProductHolders, useProductsPage } from '@/hooks/use-products'
 import { toProductsPageParams } from '@/components/products/products-query'
-import { cloudinaryThumb } from '@/lib/cloudinary'
 import { useFormatters } from '@/lib/use-formatters'
 import { useRouter } from '@/lib/i18n/navigation'
+import { Thumb } from '@/components/ui/thumb'
 import { cn } from '@/lib/utils'
 import {
   type DataTableAction,
@@ -37,6 +44,7 @@ import {
   DetailTotal,
   IconAction
 } from '@/components/data-table/detail-panel'
+import { PRODUCT_STATUSES } from '@/lib/quality'
 import { useRegisterCommandRecords } from '@/components/layout/command-menu'
 
 /** Quem está com a peça segundo o último romaneio/transferência. */
@@ -66,6 +74,8 @@ type ProductsTableProps = {
   emptyState?: React.ReactNode
   onEdit?: (product: Product) => void
   onSell?: (product: Product) => void
+  /** Abre uma ocorrência de qualidade (só peça em estoque; quem tem permissão). */
+  onReportProblem?: (product: Product) => void
 }
 
 const STATUS_STYLES: Record<
@@ -86,13 +96,31 @@ const STATUS_STYLES: Record<
     badge: 'bg-badge-4 text-badge-text-4',
     dot: 'bg-badge-text-4',
     tone: 'neutral'
+  },
+  // Estados de qualidade (a tela de Qualidade cuida do fluxo).
+  QUARANTINE: {
+    badge: 'bg-badge-3 text-badge-text-3',
+    dot: 'bg-badge-text-3',
+    tone: 'info'
+  },
+  AT_SUPPLIER: {
+    badge: 'bg-badge-2 text-badge-text-2',
+    dot: 'bg-badge-text-2',
+    tone: 'info'
+  },
+  LOST: {
+    badge: 'bg-badge-6 text-badge-text-6',
+    dot: 'bg-badge-text-6',
+    tone: 'neutral'
   }
 }
 
 const EMPTY: never[] = []
 const EMPTY_IDS: string[] = []
 
-const STATUSES: ProductStatus[] = ['IN_STOCK', 'ASSIGNED', 'SOLD']
+const ADMIN_STATUSES: ProductStatus[] = [...PRODUCT_STATUSES]
+// A revendedora só tem peças dela (com ela ou vendidas): sem os estados de qualidade.
+const RESELLER_STATUSES: ProductStatus[] = ['IN_STOCK', 'ASSIGNED', 'SOLD']
 
 const helper = createDataTableColumnHelper<ProductRow>()
 
@@ -104,12 +132,10 @@ function ProductThumb({
   className?: string
 }) {
   return row.photoUrl ? (
-    <img
-      src={cloudinaryThumb(row.photoUrl)}
+    <Thumb
+      src={row.photoUrl}
       alt={row.modelName}
-      loading="lazy"
-      decoding="async"
-      className={cn('shrink-0 rounded-md object-cover', className)}
+      className={cn('shrink-0 rounded-md', className)}
     />
   ) : (
     <span
@@ -132,12 +158,14 @@ export function ProductsTable({
   isLoading,
   emptyState,
   onEdit,
-  onSell
+  onSell,
+  onReportProblem
 }: ProductsTableProps) {
   const t = useTranslations('ProductsTable')
   const f = useFormatters()
   const router = useRouter()
   const isAdmin = variant === 'admin'
+  const statuses = isAdmin ? ADMIN_STATUSES : RESELLER_STATUSES
 
   const statusLabel = (status: ProductStatus) => t(`statuses.${status}`)
 
@@ -162,7 +190,9 @@ export function ProductsTable({
   const holderIds = useMemo(
     () =>
       isAdmin
-        ? products.filter((p) => p.status !== 'IN_STOCK').map((p) => p.id)
+        ? products
+            .filter((p) => p.status === 'ASSIGNED' || p.status === 'SOLD')
+            .map((p) => p.id)
         : EMPTY_IDS,
     [products, isAdmin]
   )
@@ -187,12 +217,12 @@ export function ProductsTable({
       fetching: isFetching,
       onQueryChange,
       viewCounts: {
-        all: STATUSES.reduce((sum, status) => sum + (counts[status] ?? 0), 0),
-        ...Object.fromEntries(STATUSES.map((s) => [s, counts[s] ?? 0]))
+        all: statuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0),
+        ...Object.fromEntries(statuses.map((s) => [s, counts[s] ?? 0]))
       },
       totals: { cost, price, margin: price - cost }
     }
-  }, [page, isFetching, onQueryChange])
+  }, [page, isFetching, onQueryChange, statuses])
 
   const modelOptions = useMemo(
     () =>
@@ -232,6 +262,12 @@ export function ProductsTable({
           product.status === 'SOLD' ? t('holder.sold') : t('holder.you')
       } else if (product.status === 'IN_STOCK') {
         holderName = t('holder.stock')
+      } else if (product.status === 'QUARANTINE') {
+        holderName = t('holder.quarantine')
+      } else if (product.status === 'AT_SUPPLIER') {
+        holderName = t('holder.atSupplier')
+      } else if (product.status === 'LOST') {
+        holderName = t('holder.lost')
       } else if (product.status === 'SOLD') {
         holderName = holder
           ? t('holder.soldBy', { name: holder.name })
@@ -254,7 +290,9 @@ export function ProductsTable({
         supplierName: batch?.supplierName ?? '—',
         holderName,
         holderSince:
-          product.status === 'IN_STOCK' ? null : (holder?.since ?? null)
+          product.status === 'ASSIGNED' || product.status === 'SOLD'
+            ? (holder?.since ?? null)
+            : null
       }
     })
   }, [products, productModels, categories, batches, holders, isAdmin, t])
@@ -319,7 +357,7 @@ export function ProductsTable({
             export: { value: (row: ProductRow) => statusLabel(row.status) },
             filter: {
               variant: 'select',
-              options: STATUSES.map((status) => ({
+              options: statuses.map((status) => ({
                 label: statusLabel(status),
                 value: status,
                 dotClassName: STATUS_STYLES[status].dot
@@ -443,7 +481,7 @@ export function ProductsTable({
             ]
           : [])
       ]),
-    [t, f, isAdmin, modelOptions, categoryOptions, supplierOptions]
+    [t, f, isAdmin, statuses, modelOptions, categoryOptions, supplierOptions]
   )
 
   const rowActions = (row: ProductRow): DataTableAction[] => [
@@ -468,6 +506,17 @@ export function ProductsTable({
             primary: true,
             disabled: row.status === 'SOLD',
             onSelect: () => onEdit(row)
+          }
+        ]
+      : []),
+    ...(onReportProblem
+      ? [
+          {
+            id: 'report-problem',
+            label: t('reportProblem'),
+            icon: ShieldAlert,
+            disabled: row.status !== 'IN_STOCK',
+            onSelect: () => onReportProblem(row)
           }
         ]
       : []),
@@ -506,7 +555,7 @@ export function ProductsTable({
       detailLabel={(row) => row.serial}
       views={[
         { id: 'all', label: t('views.all') },
-        ...STATUSES.map((status) => ({
+        ...statuses.map((status) => ({
           id: status,
           label: statusLabel(status),
           filter: (row: ProductRow) => row.status === status
@@ -516,12 +565,10 @@ export function ProductsTable({
         <div className="flex h-full flex-col">
           <div className="relative">
             {row.photoUrl ? (
-              <img
-                src={cloudinaryThumb(row.photoUrl, 480)}
+              <Thumb
+                src={row.photoUrl}
                 alt={row.modelName}
-                loading="lazy"
-                decoding="async"
-                className="aspect-square w-full object-cover"
+                className="aspect-square w-full"
               />
             ) : (
               <span className="bg-muted text-muted-foreground flex aspect-square w-full items-center justify-center">

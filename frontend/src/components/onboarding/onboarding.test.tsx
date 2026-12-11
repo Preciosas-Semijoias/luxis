@@ -182,7 +182,8 @@ describe('tour de primeiro acesso', () => {
     await waitFor(() => expect(dialog).toHaveClass('opacity-100'), {
       timeout: 2500
     })
-    expect(screen.getByText('2 de 9')).toBeInTheDocument()
+    // 18 passos do ADMIN (2 do Catálogo, Promoções, Qualidade, Combinado e conferência, Pedidos, Clientes e Configurações do site), menos o sino (opcional e ausente na tela)
+    expect(screen.getByText('2 de 18')).toBeInTheDocument()
   })
 
   it('usa uma chave de conclusão por perfil', async () => {

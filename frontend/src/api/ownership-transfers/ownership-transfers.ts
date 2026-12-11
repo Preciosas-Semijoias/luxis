@@ -41,6 +41,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -136,6 +156,7 @@ export type GetAllOwnershipTransfersQueryResult = NonNullable<Awaited<ReturnType
 export type GetAllOwnershipTransfersQueryError = ErrorType<void>
 
 
+/** @summary Get all ownership transfers */
 export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -146,6 +167,7 @@ export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all ownership transfers */
 export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -156,14 +178,12 @@ export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof ge
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all ownership transfers */
 export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get all ownership transfers
- */
-
+/** @summary Get all ownership transfers */
 export function useGetAllOwnershipTransfers<TData = Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllOwnershipTransfers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -218,25 +238,11 @@ export const getCreateOwnershipTransferUrl = () => {
  */
 export const createOwnershipTransfer = async (createOwnershipTransferDto: CreateOwnershipTransferDto, options?: Parameters<typeof customInstance>[1]): Promise<createOwnershipTransferResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createOwnershipTransferResponse>(getCreateOwnershipTransferUrl(),
+  return customInstance<createOwnershipTransferResponse>(getCreateOwnershipTransferUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createOwnershipTransferDto)
   }
 );}
@@ -279,9 +285,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOwnershipTransferMutationError = ErrorType<void>
     export type CreateOwnershipTransferMutationVariables = {data: CreateOwnershipTransferDto}
 
-    /**
- * @summary Create a new ownership transfer
- */
+    /** @summary Create a new ownership transfer */
 export const useCreateOwnershipTransfer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOwnershipTransfer>>, TError,CreateOwnershipTransferMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -391,6 +395,7 @@ export type GetOwnershipTransfersPageQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetOwnershipTransfersPageQueryError = ErrorType<void>
 
 
+/** @summary Get a page of ownership transfers (search, filters and sorting in the database) */
 export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError = ErrorType<void>>(
  params: undefined |  GetOwnershipTransfersPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -401,6 +406,7 @@ export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of ownership transfers (search, filters and sorting in the database) */
 export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError = ErrorType<void>>(
  params?: GetOwnershipTransfersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -411,14 +417,12 @@ export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a page of ownership transfers (search, filters and sorting in the database) */
 export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError = ErrorType<void>>(
  params?: GetOwnershipTransfersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a page of ownership transfers (search, filters and sorting in the database)
- */
-
+/** @summary Get a page of ownership transfers (search, filters and sorting in the database) */
 export function useGetOwnershipTransfersPage<TData = Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError = ErrorType<void>>(
  params?: GetOwnershipTransfersPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnershipTransfersPage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -520,6 +524,7 @@ export type GetOneOwnershipTransferQueryResult = NonNullable<Awaited<ReturnType<
 export type GetOneOwnershipTransferQueryError = ErrorType<void>
 
 
+/** @summary Get a specific ownership transfer */
 export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -530,6 +535,7 @@ export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific ownership transfer */
 export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -540,14 +546,12 @@ export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific ownership transfer */
 export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a specific ownership transfer
- */
-
+/** @summary Get a specific ownership transfer */
 export function useGetOneOwnershipTransfer<TData = Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneOwnershipTransfer>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -649,9 +653,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteOwnershipTransferMutationError = ErrorType<void>
     export type DeleteOwnershipTransferMutationVariables = {id: string}
 
-    /**
- * @summary Delete a ownership transfer
- */
+    /** @summary Delete a ownership transfer */
 export const useDeleteOwnershipTransfer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwnershipTransfer>>, TError,DeleteOwnershipTransferMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -705,25 +707,11 @@ export const getDecideOwnershipTransferItemsUrl = (id: string,) => {
 export const decideOwnershipTransferItems = async (id: string,
     decideItemsDto: DecideItemsDto, options?: Parameters<typeof customInstance>[1]): Promise<decideOwnershipTransferItemsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<decideOwnershipTransferItemsResponse>(getDecideOwnershipTransferItemsUrl(id),
+  return customInstance<decideOwnershipTransferItemsResponse>(getDecideOwnershipTransferItemsUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(decideItemsDto)
   }
 );}
@@ -766,9 +754,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DecideOwnershipTransferItemsMutationError = ErrorType<void>
     export type DecideOwnershipTransferItemsMutationVariables = {id: string;data: DecideItemsDto}
 
-    /**
- * @summary Accept, reject or cancel pieces of a transfer (rules depend on who asks)
- */
+    /** @summary Accept, reject or cancel pieces of a transfer (rules depend on who asks) */
 export const useDecideOwnershipTransferItems = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideOwnershipTransferItems>>, TError,DecideOwnershipTransferItemsMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -868,9 +854,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelOwnershipTransferMutationError = ErrorType<void>
     export type CancelOwnershipTransferMutationVariables = {id: string}
 
-    /**
- * @summary Cancel the whole transfer (its creator or an admin)
- */
+    /** @summary Cancel the whole transfer (its creator or an admin) */
 export const useCancelOwnershipTransfer = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelOwnershipTransfer>>, TError,CancelOwnershipTransferMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -919,25 +903,11 @@ export const getUpdateOwnershipTransferStatusUrl = (id: string,) => {
 export const updateOwnershipTransferStatus = async (id: string,
     updateOwnershipTransferStatusDto: UpdateOwnershipTransferStatusDto, options?: Parameters<typeof customInstance>[1]): Promise<updateOwnershipTransferStatusResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateOwnershipTransferStatusResponse>(getUpdateOwnershipTransferStatusUrl(id),
+  return customInstance<updateOwnershipTransferStatusResponse>(getUpdateOwnershipTransferStatusUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateOwnershipTransferStatusDto)
   }
 );}
@@ -980,9 +950,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOwnershipTransferStatusMutationError = ErrorType<void>
     export type UpdateOwnershipTransferStatusMutationVariables = {id: string;data: UpdateOwnershipTransferStatusDto}
 
-    /**
- * @summary Update the status of a ownership transfer
- */
+    /** @summary Update the status of a ownership transfer */
 export const useUpdateOwnershipTransferStatus = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOwnershipTransferStatus>>, TError,UpdateOwnershipTransferStatusMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

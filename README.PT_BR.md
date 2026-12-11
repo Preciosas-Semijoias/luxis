@@ -95,9 +95,32 @@ Preciosas Semijoias é uma **solução empresarial completa** projetada especifi
 - Gestão de fornecedores
 - Portfólio de clientes por revendedor
 
+### 🏷️ Promoções
+
+- Promoções de/por por peça: preço fixo por modelo ou percentual por modelo, categoria ou catálogo todo
+- Datas de início e fim (gravadas com fuso) e limite opcional de unidades por modelo
+- O preço é calculado no servidor e gravado no pedido; a promoção só é gasta quando o pedido é confirmado
+- A vitrine mostra o preço promocional, o selo, o timer e quantas peças restam
+
+### 📣 Campanhas sazonais
+
+- Página "Campanhas" na administração: uma janela de datas que troca o tema do site (paletas fechadas e testadas de contraste), o cabeçalho do Catálogo (texto, banner ou hero) e um bloco da home
+- Imagens (desktop e celular) por arrastar e soltar, com ponto de foco, e uma pré-visualização da home e do cabeçalho do Catálogo no celular e no computador
+- Só uma campanha fica ativa por vez; promoções e regras de carrinho podem ser ligadas e acompanham a janela (encurtar, estender ou desligar, com prévia antes de salvar)
+- O site mostra a campanha ativa em cerca de 60 segundos e volta ao visual padrão se o backend cair
+
+### 🎟️ Cupons e regras de carrinho
+
+- Cupons (com limite total e por cliente) e regras automáticas: desconto no pedido (percentual ou valor, teto e faixas por peças ou total), compre X leve Y e combos
+- Regras de primeira compra, clientes exclusivas, prioridade e empilhamento, escopo por modelo, categoria ou catálogo todo
+- O carrinho é cotado no servidor (cotação anônima, com limite de requisições) e o desconto é rateado por peça no pedido
+- Na confirmação as regras são recalculadas com as peças que realmente saem e só então são gastas
+- Aba "Regras e cupons" em Promoções, na administração
+
 ### 🖼️ Gestão de Imagens
 
-- Upload otimizado via Cloudinary
+- Envio direto do admin ao S3 (POST pré-assinado), servido pelo CloudFront
+- Toda foto aparece em 3:4 com ponto de foco por imagem (`object-position`)
 - Compressão automática de imagens
 - Múltiplas imagens por produto
 - Visualização responsiva
@@ -211,7 +234,7 @@ frontend/
 - **Autenticação**: JWT + Passport
 - **Autorização**: CASL (Role-Based Access Control)
 - **Documentação**: Swagger/OpenAPI
-- **Upload de Arquivos**: Cloudinary
+- **Upload de Arquivos**: AWS S3 + CloudFront
 - **Email**: MailerSend
 - **Testes**: Jest (Unit, Integration, E2E)
 - **Logs**: Pino
@@ -248,7 +271,6 @@ frontend/
 - **Node.js** 26.8.2 (gerenciado com nvm)
 - **PostgreSQL** 14+
 - Contas em:
-  - [Cloudinary](https://cloudinary.com/) (upload de imagens)
   - [MailerSend](https://www.mailersend.com/) (envio de emails)
 
 ### Instalação Rápida

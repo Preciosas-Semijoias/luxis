@@ -126,6 +126,7 @@ export type GetInventoryByIdQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetInventoryByIdQueryError = ErrorType<void>
 
 
+/** @summary Get inventory by ID */
 export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInventoryById>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInventoryById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -136,6 +137,7 @@ export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInvento
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get inventory by ID */
 export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInventoryById>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInventoryById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -146,14 +148,12 @@ export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInvento
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get inventory by ID */
 export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInventoryById>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInventoryById>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get inventory by ID
- */
-
+/** @summary Get inventory by ID */
 export function useGetInventoryById<TData = Awaited<ReturnType<typeof getInventoryById>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInventoryById>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient

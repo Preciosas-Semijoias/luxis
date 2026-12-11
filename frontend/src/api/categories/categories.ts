@@ -26,6 +26,7 @@ import type {
 
 import type {
   Category,
+  CategoryListItemDto,
   CreateCategoryDto,
   UpdateCategoryDto
 } from '../model';
@@ -36,6 +37,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -54,7 +75,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export type getAllCategoriesResponse200 = {
-  data: Category[]
+  data: CategoryListItemDto[]
   status: 200
 }
 
@@ -132,6 +153,7 @@ export type GetAllCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetAllCategoriesQueryError = ErrorType<void>
 
 
+/** @summary Get all categories */
 export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCategories>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCategories>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -142,6 +164,7 @@ export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCate
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all categories */
 export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCategories>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCategories>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -152,14 +175,12 @@ export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCate
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all categories */
 export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCategories>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCategories>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get all categories
- */
-
+/** @summary Get all categories */
 export function useGetAllCategories<TData = Awaited<ReturnType<typeof getAllCategories>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllCategories>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -214,25 +235,11 @@ export const getCreateCategoryUrl = () => {
  */
 export const createCategory = async (createCategoryDto: CreateCategoryDto, options?: Parameters<typeof customInstance>[1]): Promise<createCategoryResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createCategoryResponse>(getCreateCategoryUrl(),
+  return customInstance<createCategoryResponse>(getCreateCategoryUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCategoryDto)
   }
 );}
@@ -275,9 +282,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateCategoryMutationError = ErrorType<void>
     export type CreateCategoryMutationVariables = {data: CreateCategoryDto}
 
-    /**
- * @summary Create a new category
- */
+    /** @summary Create a new category */
 export const useCreateCategory = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCategory>>, TError,CreateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -372,6 +377,7 @@ export type GetOneCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetOneCategoryQueryError = ErrorType<void>
 
 
+/** @summary Get a specific category */
 export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCategory>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCategory>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -382,6 +388,7 @@ export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCatego
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific category */
 export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCategory>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCategory>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -392,14 +399,12 @@ export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCatego
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific category */
 export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCategory>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCategory>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a specific category
- */
-
+/** @summary Get a specific category */
 export function useGetOneCategory<TData = Awaited<ReturnType<typeof getOneCategory>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneCategory>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -455,25 +460,11 @@ export const getUpdateCategoryUrl = (id: string,) => {
 export const updateCategory = async (id: string,
     updateCategoryDto: UpdateCategoryDto, options?: Parameters<typeof customInstance>[1]): Promise<updateCategoryResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateCategoryResponse>(getUpdateCategoryUrl(id),
+  return customInstance<updateCategoryResponse>(getUpdateCategoryUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCategoryDto)
   }
 );}
@@ -516,9 +507,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCategoryMutationError = ErrorType<void>
     export type UpdateCategoryMutationVariables = {id: string;data: UpdateCategoryDto}
 
-    /**
- * @summary Update a category
- */
+    /** @summary Update a category */
 export const useUpdateCategory = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCategory>>, TError,UpdateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -613,9 +602,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteCategoryMutationError = ErrorType<void>
     export type DeleteCategoryMutationVariables = {id: string}
 
-    /**
- * @summary Delete a category
- */
+    /** @summary Delete a category */
 export const useDeleteCategory = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCategory>>, TError,DeleteCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -664,25 +651,11 @@ export const getUpdateCategoryStatusUrl = (id: string,) => {
 export const updateCategoryStatus = async (id: string,
     updateCategoryDto: UpdateCategoryDto, options?: Parameters<typeof customInstance>[1]): Promise<updateCategoryStatusResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateCategoryStatusResponse>(getUpdateCategoryStatusUrl(id),
+  return customInstance<updateCategoryStatusResponse>(getUpdateCategoryStatusUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCategoryDto)
   }
 );}
@@ -725,9 +698,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCategoryStatusMutationError = ErrorType<void>
     export type UpdateCategoryStatusMutationVariables = {id: string;data: UpdateCategoryDto}
 
-    /**
- * @summary Update the status of a category
- */
+    /** @summary Update the status of a category */
 export const useUpdateCategoryStatus = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCategoryStatus>>, TError,UpdateCategoryStatusMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<

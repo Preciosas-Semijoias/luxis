@@ -11,4 +11,6 @@ export interface TransferCustomerDto {
   fromResellerId: string;
   /** The ID of the to reseller */
   toResellerId: string;
+  /** Quando true, a cliente é COPIADA para a carteira de destino e permanece na carteira de origem (a carteira é N:N). Quando false ou ausente, a cliente é MOVIDA: sai da origem e entra no destino. */
+  keepInSource?: boolean;
 }

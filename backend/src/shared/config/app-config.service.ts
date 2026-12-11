@@ -1,5 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import {
+  buildPostgresConnection,
+  PostgresConnection
+} from '@/shared/config/postgres-connection'
+
+import { resolveTrustProxyHops } from '@/shared/infra/http/client-ip'
+
+const positiveInt = (raw: string | undefined, fallback: number): number =>
+  raw !== undefined && /^\d+$/.test(raw) && Number(raw) > 0
+    ? Number(raw)
+    : fallback
 
 type NodeEnv = 'development' | 'test' | 'production' | 'spec'
 type LogLevel = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace'
@@ -46,6 +57,46 @@ export class AppConfigService {
     return this.config.get<string>('AUTH_COOKIE_NAME', 'preciosas_auth_token')
   }
 
+  /** Cookies de sessão do cliente: `Secure` sempre, menos em development/test (http local). */
+  getCustomerCookieSecure(): boolean {
+    const env = this.getNodeEnv()
+    return env !== 'development' && env !== 'test'
+  }
+
+  /** Rotina de remoção de contas de cliente não confirmadas: padrão ligado só em produção. */
+  isCustomerPurgeEnabled(): boolean {
+    const raw = this.config.get<string>('CUSTOMER_PURGE_ENABLED')
+    if (raw === 'true') return true
+    if (raw === 'false') return false
+    return this.isProduction()
+  }
+
+  /** Limpeza de favoritos anônimos (12 meses): padrão ligado só em produção. */
+  isFavoritesPurgeEnabled(): boolean {
+    const raw = this.config.get<string>('FAVORITES_PURGE_ENABLED')
+    if (raw === 'true') return true
+    if (raw === 'false') return false
+    return this.isProduction()
+  }
+
+  /** Rotina de retenção de pedidos (expirar e apagar): padrão ligado só em produção. */
+  isOrderRetentionEnabled(): boolean {
+    const raw = this.config.get<string>('LEAD_RETENTION_ENABLED')
+    if (raw === 'true') return true
+    if (raw === 'false') return false
+    return this.isProduction()
+  }
+
+  /**
+   * Piso (ms) do tempo de resposta de sign-up/forgot-password/resend-code,
+   * para não distinguir conta existente por latência. 0 nos testes.
+   */
+  getAuthMinResponseMs(): number {
+    const raw = this.config.get<string>('AUTH_MIN_RESPONSE_MS')
+    if (raw !== undefined && /^\d+$/.test(raw)) return Number(raw)
+    return this.isTest() ? 0 : 400
+  }
+
   getLogRules(): string | undefined {
     return this.config.get<string>('LOG_RULES')
   }
@@ -81,10 +132,46 @@ export class AppConfigService {
       return ['http://localhost:3001', 'http://127.0.0.1:3001']
     }
 
-    return rawOrigins
+    const origins = rawOrigins
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean)
+    // A API responde com credenciais: `*` em produção refletiria qualquer origem.
+    if (this.isProduction() && origins.includes('*')) {
+      throw new BadRequestException(
+        'CORS_ORIGINS=* is not allowed in production (credentials are enabled)'
+      )
+    }
+    return origins
+  }
+
+  /** Saltos de proxy confiáveis (ver `resolveTrustProxyHops`). */
+  getTrustProxyHops(): number {
+    return resolveTrustProxyHops({
+      NODE_ENV: this.getNodeEnv(),
+      TRUST_PROXY_HOPS: this.config.get<string>('TRUST_PROXY_HOPS')
+    })
+  }
+
+  /** Segredo do proxy do site; sem ele o `x-preciosas-client-ip` é sempre ignorado. */
+  getSiteProxySecret(): string | undefined {
+    return this.config.get<string>('SITE_PROXY_SECRET') || undefined
+  }
+
+  /** Pedidos que uma cliente pode criar por dia (padrão 20). */
+  getOrdersPerCustomerPerDay(): number {
+    return positiveInt(
+      this.config.get<string>('LEADS_PER_CUSTOMER_PER_DAY'),
+      20
+    )
+  }
+
+  /** Trocas de CEP por dia no PATCH /me (padrão 5). */
+  getCepChangesPerCustomerPerDay(): number {
+    return positiveInt(
+      this.config.get<string>('CEP_CHANGES_PER_CUSTOMER_PER_DAY'),
+      5
+    )
   }
 
   getThrottleTtl(): number {
@@ -103,16 +190,33 @@ export class AppConfigService {
     return this.config.get<number>('CACHE_MAX', 100)
   }
 
-  getCloudinaryCloudName(): string | undefined {
-    return this.config.get<string>('CLOUDINARY_CLOUD_NAME')
+  getMediaBucket(): string | undefined {
+    return this.config.get<string>('MEDIA_BUCKET') || undefined
   }
 
-  getCloudinaryApiKey(): string | undefined {
-    return this.config.get<string>('CLOUDINARY_API_KEY')
+  getMediaRegion(): string {
+    return this.config.get<string>('MEDIA_REGION') || this.getAwsRegion()
   }
 
-  getCloudinaryApiSecret(): string | undefined {
-    return this.config.get<string>('CLOUDINARY_API_SECRET')
+  getMediaPublicBaseUrl(): string | undefined {
+    return this.config.get<string>('MEDIA_PUBLIC_BASE_URL') || undefined
+  }
+
+  /** Só em dev: endpoint do S3 simulado (path-style, sem credencial real). */
+  getMediaEndpoint(): string | undefined {
+    return this.config.get<string>('MEDIA_ENDPOINT') || undefined
+  }
+
+  /**
+   * Só em dev: endpoint do S3 simulado como o BACKEND o enxerga (no Docker o
+   * `localhost` do navegador não é o do container). Usado só na exclusão;
+   * sem ele vale o `MEDIA_ENDPOINT`.
+   */
+  getMediaInternalEndpoint(): string | undefined {
+    return (
+      this.config.get<string>('MEDIA_INTERNAL_ENDPOINT') ||
+      this.getMediaEndpoint()
+    )
   }
 
   getDatabaseHost(): string | undefined {
@@ -195,11 +299,96 @@ export class AppConfigService {
     return this.config.get<string>('MAILERSEND_API_URL') || undefined
   }
 
-  getCloudinaryUploadPrefix(): string | undefined {
-    return this.config.get<string>('CLOUDINARY_UPLOAD_PREFIX') || undefined
-  }
-
   getEmailFrom(): string | undefined {
     return this.config.get<string>('EMAIL_FROM')
+  }
+
+  /** Provedor de e-mail explícito; ausente = decidido pela presença da chave do MailerSend. */
+  getEmailProvider(): 'mailersend' | 'ses' | 'log' | undefined {
+    return (
+      this.config.get<'mailersend' | 'ses' | 'log'>('EMAIL_PROVIDER') ||
+      undefined
+    )
+  }
+
+  getSesConfigurationSet(): string | undefined {
+    return this.config.get<string>('SES_CONFIGURATION_SET') || undefined
+  }
+
+  getAwsRegion(): string {
+    return this.config.get<string>('AWS_REGION') || 'us-east-2'
+  }
+
+  /** Conexão Postgres de produção: DATABASE_URL, ou DB_* + SSL (ver postgres-connection.ts). */
+  getPostgresConnection(): PostgresConnection {
+    const env: Record<string, string | undefined> = {}
+    for (const nome of [
+      'DATABASE_URL',
+      'DB_HOST',
+      'DB_PORT',
+      'DB_NAME',
+      'DB_USER',
+      'DB_PASSWORD',
+      'DB_SSL',
+      'DB_SSL_CA_PATH',
+      'DB_SSL_REJECT_UNAUTHORIZED'
+    ]) {
+      const valor = this.config.get(nome)
+      env[nome] = valor === undefined ? undefined : String(valor)
+    }
+    return buildPostgresConnection(env)
+  }
+
+  // Cognito (opcionais por ora; a Fase 2 exige onde precisar)
+  getCognitoUserPoolId(): string | undefined {
+    return this.config.get<string>('COGNITO_USER_POOL_ID') || undefined
+  }
+
+  getCognitoIssuer(): string | undefined {
+    return this.config.get<string>('COGNITO_ISSUER') || undefined
+  }
+
+  getCognitoBackendClientId(): string | undefined {
+    return this.config.get<string>('COGNITO_BACKEND_CLIENT_ID') || undefined
+  }
+
+  getCognitoBackendClientSecret(): string | undefined {
+    return this.config.get<string>('COGNITO_BACKEND_CLIENT_SECRET') || undefined
+  }
+
+  // Geocodificação (opcionais)
+  getGeocodingProvider(): 'fixed' | 'aws' | undefined {
+    return this.config.get<'fixed' | 'aws'>('GEOCODING_PROVIDER') || undefined
+  }
+
+  getLocationPlaceIndex(): string | undefined {
+    return this.config.get<string>('LOCATION_PLACE_INDEX') || undefined
+  }
+
+  getCognitoProvider(): 'aws' | 'fake' | 'local' | undefined {
+    return (
+      this.config.get<'aws' | 'fake' | 'local'>('COGNITO_PROVIDER') || undefined
+    )
+  }
+
+  getCognitoEndpoint(): string | undefined {
+    return this.config.get<string>('COGNITO_ENDPOINT') || undefined
+  }
+
+  // Cofre de CPF (opcionais por ora)
+  getCpfKmsKeyId(): string | undefined {
+    return this.config.get<string>('CPF_KMS_KEY_ID') || undefined
+  }
+
+  getCpfHashKey(): string | undefined {
+    return this.config.get<string>('CPF_HASH_KEY') || undefined
+  }
+
+  getCpfVaultKey(): string | undefined {
+    return this.config.get<string>('CPF_VAULT_KEY') || undefined
+  }
+
+  getCpfVaultProvider(): string | undefined {
+    return this.config.get<string>('CPF_VAULT_PROVIDER') || undefined
   }
 }

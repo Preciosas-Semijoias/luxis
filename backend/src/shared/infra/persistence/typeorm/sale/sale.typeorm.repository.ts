@@ -145,19 +145,23 @@ export class SaleTypeOrmRepository implements SaleRepository {
 
   async update(sale: Sale): Promise<Sale> {
     const updatedEntity = await this.persistWithProducts(sale)
-    return SaleMapper.toDomain(updatedEntity, sale.productIds)
+    return SaleMapper.toDomain(
+      updatedEntity,
+      sale.productIds,
+      sale.appliedPrices
+    )
   }
 
   async create(sale: Sale): Promise<Sale> {
     const savedEntity = await this.persistWithProducts(sale)
-    return SaleMapper.toDomain(savedEntity, sale.productIds)
+    return SaleMapper.toDomain(savedEntity, sale.productIds, sale.appliedPrices)
   }
 
   async findById(id: UUID): Promise<Sale | null> {
     const entity = await this.repository.findOne({ where: { id } })
     if (!entity) return null
-    const productIds = await this.findProductIdsBySaleId(entity.id)
-    return SaleMapper.toDomain(entity, productIds)
+    const lines = await this.findLinesBySaleId(entity.id)
+    return SaleMapper.toDomain(entity, lines.productIds, lines.appliedPrices)
   }
 
   async findPage(
@@ -274,14 +278,17 @@ export class SaleTypeOrmRepository implements SaleRepository {
         sale.productIds.map((productId, index) => ({
           saleId: sale.id,
           productId,
-          position: index
+          position: index,
+          appliedPrice: sale.appliedPrices.get(productId) ?? null
         }))
       )
       return entity
     })
   }
 
-  private async findProductIdsBySaleId(saleId: UUID): Promise<UUID[]> {
+  private async findLinesBySaleId(
+    saleId: UUID
+  ): Promise<{ productIds: UUID[]; appliedPrices: Map<UUID, string> }> {
     const saleProductRepository = this.dataSource.getRepository(
       SaleProductTypeOrmEntity
     )
@@ -290,7 +297,17 @@ export class SaleTypeOrmRepository implements SaleRepository {
       order: { position: 'ASC' }
     })
 
-    return saleProducts.map((saleProduct) => saleProduct.productId)
+    return {
+      productIds: saleProducts.map((saleProduct) => saleProduct.productId),
+      appliedPrices: new Map(
+        saleProducts
+          .filter((saleProduct) => saleProduct.appliedPrice !== null)
+          .map((saleProduct) => [
+            saleProduct.productId,
+            saleProduct.appliedPrice as string
+          ])
+      )
+    }
   }
 
   private async toDomainList(entities: SaleTypeOrmEntity[]): Promise<Sale[]> {
@@ -308,14 +325,24 @@ export class SaleTypeOrmRepository implements SaleRepository {
       .getMany()
 
     const productsBySaleId = new Map<UUID, UUID[]>()
+    const appliedBySaleId = new Map<UUID, Map<UUID, string>>()
     for (const saleProduct of saleProducts) {
       const productIds = productsBySaleId.get(saleProduct.saleId) ?? []
       productIds.push(saleProduct.productId)
       productsBySaleId.set(saleProduct.saleId, productIds)
+      if (saleProduct.appliedPrice !== null) {
+        const applied = appliedBySaleId.get(saleProduct.saleId) ?? new Map()
+        applied.set(saleProduct.productId, saleProduct.appliedPrice)
+        appliedBySaleId.set(saleProduct.saleId, applied)
+      }
     }
 
     return entities.map((entity) =>
-      SaleMapper.toDomain(entity, productsBySaleId.get(entity.id))
+      SaleMapper.toDomain(
+        entity,
+        productsBySaleId.get(entity.id),
+        appliedBySaleId.get(entity.id)
+      )
     )
   }
 }

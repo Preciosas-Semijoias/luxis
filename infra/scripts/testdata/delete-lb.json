@@ -1,0 +1,6 @@
+{
+  "resource_changes": [
+    { "address": "module.backend.aws_lb.main", "type": "aws_lb", "change": { "actions": ["delete"], "after": null } },
+    { "address": "module.base.aws_cloudwatch_log_group.backend", "type": "aws_cloudwatch_log_group", "change": { "actions": ["update"], "after": {} } }
+  ]
+}

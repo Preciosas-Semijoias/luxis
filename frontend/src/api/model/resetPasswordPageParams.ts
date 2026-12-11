@@ -7,8 +7,6 @@
  */
 
 export type ResetPasswordPageParams = {
-/**
- * Reset password token
- */
-token: string;
+  /** Reset password token */
+  token: string;
 };

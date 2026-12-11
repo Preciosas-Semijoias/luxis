@@ -1,8 +1,18 @@
 'use client'
 
+import { ModelComparison } from '@/components/specs/model-comparison'
+import { ModelSupplierSpecs } from '@/components/specs/model-supplier-specs'
 import { useMemo } from 'react'
-import { Boxes, ImageOff, Pencil, Shapes, Trash2 } from 'lucide-react'
+import {
+  Boxes,
+  GalleryHorizontalEnd,
+  ImageOff,
+  Pencil,
+  Shapes,
+  Trash2
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import type { ModelPricesDto } from '@/api/model'
 import type {
   Category,
   ProductModel,
@@ -12,9 +22,15 @@ import {
   modelCountsFromSummary,
   type ProductSummaryRow
 } from '@/lib/kpi/metrics'
-import { cloudinaryThumb } from '@/lib/cloudinary'
+import { FavoritesCount } from '@/components/favorites/favorites-count'
+import {
+  favoritesOf,
+  hasFavoritesData,
+  type WithFavorites
+} from '@/lib/favorites-indicator'
 import { useFormatters } from '@/lib/use-formatters'
 import { useRouter } from '@/lib/i18n/navigation'
+import { Thumb } from '@/components/ui/thumb'
 import { cn } from '@/lib/utils'
 import {
   type DataTableAction,
@@ -38,26 +54,41 @@ import {
   IconAction
 } from '@/components/data-table/detail-panel'
 import { useRegisterCommandRecords } from '@/components/layout/command-menu'
+import {
+  ModelPriceLines,
+  priceRangeLabel,
+  priceRangeOf
+} from '@/components/models/model-prices'
 
-export type ModelRow = ProductModel & {
-  modelName: string
-  categoryName: string
-  price: number
-  productCount: number
-  inStockCount: number
-  assignedCount: number
-  soldCount: number
-  stockValue: number
-}
+export type ModelRow = ProductModel &
+  WithFavorites & {
+    /** Total de favoritos (logadas + anônimas); 0 sem o indicador. */
+    favoritesTotal: number
+    modelName: string
+    categoryName: string
+    price: number
+    /** Menor preço de venda das peças (faixa); 0 quando o modelo não tem peça. */
+    rangeMin: number
+    priceDetail?: ModelPricesDto
+    productCount: number
+    inStockCount: number
+    assignedCount: number
+    soldCount: number
+    stockValue: number
+  }
 
 type ModelsTableProps = {
-  models: ProductModel[]
+  models: (ProductModel & WithFavorites)[]
   categories: Category[]
   summary: ProductSummaryRow[]
+  /** Preços por modelo (só admin/assistente); sem isso a faixa e o detalhe não aparecem. */
+  prices?: ModelPricesDto[]
   isLoading?: boolean
   emptyState?: React.ReactNode
   onEdit?: (model: ProductModel) => void
   onDelete?: (model: ProductModel) => void
+  /** Catálogo público (só admin): publicação, destaque, ordem e galeria. */
+  onCatalog?: (model: ProductModel) => void
 }
 
 const STATUS_STYLES: Record<
@@ -93,12 +124,10 @@ function ModelThumb({
   className?: string
 }) {
   return model.photoUrl?.value ? (
-    <img
-      src={cloudinaryThumb(model.photoUrl.value)}
+    <Thumb
+      src={model.photoUrl.value}
       alt={model.modelName}
-      loading="lazy"
-      decoding="async"
-      className={cn('shrink-0 rounded-md object-cover', className)}
+      className={cn('shrink-0 rounded-md', className)}
     />
   ) : (
     <span
@@ -116,12 +145,15 @@ export function ModelsTable({
   models,
   categories,
   summary,
+  prices,
   isLoading,
   emptyState,
   onEdit,
-  onDelete
+  onDelete,
+  onCatalog
 }: ModelsTableProps) {
   const t = useTranslations('ModelsTable')
+  const tFav = useTranslations('Favorites')
   const f = useFormatters()
   const router = useRouter()
 
@@ -130,10 +162,15 @@ export function ModelsTable({
       categories.map((category) => [category.id, category.name.value])
     )
     const counts = modelCountsFromSummary(summary)
+    const priceById = new Map((prices ?? []).map((p) => [p.modelId, p]))
     return models.map((model) => {
       const own = counts.get(model.id)
+      const priceDetail = priceById.get(model.id)
       return {
         ...model,
+        priceDetail,
+        favoritesTotal: favoritesOf(model).total,
+        rangeMin: priceDetail?.minPrice ?? 0,
         modelName: model.name.value,
         categoryName: categoryNames.get(model.categoryId) ?? '—',
         price: Number(model.suggestedPrice.value) || 0,
@@ -144,7 +181,10 @@ export function ModelsTable({
         stockValue: own?.stockCost ?? 0
       }
     })
-  }, [models, categories, summary])
+  }, [models, categories, summary, prices])
+
+  // A API só manda o indicador ao admin: sem ele a coluna nem aparece.
+  const showFavorites = useMemo(() => hasFavoritesData(models), [models])
 
   useRegisterCommandRecords(
     rows.length
@@ -203,6 +243,54 @@ export function ModelsTable({
             <span className="font-medium">{f.currency(getValue())}</span>
           )
         }),
+        ...(prices
+          ? [
+              helper.accessor('rangeMin', {
+                id: 'priceRange',
+                header: t('priceRange'),
+                size: 170,
+                meta: {
+                  label: t('priceRange'),
+                  align: 'end',
+                  export: {
+                    value: (row: ModelRow) =>
+                      priceRangeLabel(priceRangeOf(row.priceDetail), f.currency)
+                  }
+                },
+                cell: ({ row }) => (
+                  <span className="text-muted-foreground">
+                    {priceRangeLabel(
+                      priceRangeOf(row.original.priceDetail),
+                      f.currency
+                    )}
+                  </span>
+                )
+              })
+            ]
+          : []),
+        ...(showFavorites
+          ? [
+              helper.accessor('favoritesTotal', {
+                id: 'favorites',
+                header: tFav('column'),
+                size: 120,
+                meta: {
+                  label: tFav('column'),
+                  align: 'end',
+                  export: { format: 'integer' },
+                  filter: { variant: 'range' },
+                  footerSum: true,
+                  format: (v) => f.number(v)
+                },
+                cell: ({ row }) => (
+                  <FavoritesCount
+                    source={row.original}
+                    className="justify-end"
+                  />
+                )
+              })
+            ]
+          : []),
         helper.accessor('inStockCount', {
           header: t('inStock'),
           size: 120,
@@ -278,7 +366,7 @@ export function ModelsTable({
           }
         })
       ]),
-    [t, f]
+    [t, tFav, f, prices, showFavorites]
   )
 
   const rowActions = (row: ModelRow): DataTableAction[] => [
@@ -290,6 +378,16 @@ export function ModelsTable({
             icon: Pencil,
             primary: true,
             onSelect: () => onEdit(row)
+          }
+        ]
+      : []),
+    ...(onCatalog
+      ? [
+          {
+            id: 'catalog',
+            label: t('catalog'),
+            icon: GalleryHorizontalEnd,
+            onSelect: () => onCatalog(row)
           }
         ]
       : []),
@@ -340,12 +438,10 @@ export function ModelsTable({
         <div className="flex h-full flex-col">
           <div className="relative">
             {row.photoUrl?.value ? (
-              <img
-                src={cloudinaryThumb(row.photoUrl.value, 480)}
+              <Thumb
+                src={row.photoUrl.value}
                 alt={row.modelName}
-                loading="lazy"
-                decoding="async"
-                className="aspect-square w-full object-cover"
+                className="aspect-square w-full"
               />
             ) : (
               <span className="bg-muted text-muted-foreground flex aspect-square w-full items-center justify-center">
@@ -410,11 +506,21 @@ export function ModelsTable({
             onNext={ctx.next}
             onPrevious={ctx.previous}
             actions={
-              onEdit && (
-                <IconAction label={t('edit')} onClick={() => onEdit(row)}>
-                  <Pencil />
-                </IconAction>
-              )
+              <>
+                {onCatalog && (
+                  <IconAction
+                    label={t('catalog')}
+                    onClick={() => onCatalog(row)}
+                  >
+                    <GalleryHorizontalEnd />
+                  </IconAction>
+                )}
+                {onEdit && (
+                  <IconAction label={t('edit')} onClick={() => onEdit(row)}>
+                    <Pencil />
+                  </IconAction>
+                )}
+              </>
             }
           />
           <DetailStats
@@ -428,12 +534,10 @@ export function ModelsTable({
           <DetailDivider />
           <DetailBody>
             {row.photoUrl?.value ? (
-              <img
-                src={cloudinaryThumb(row.photoUrl.value, 640)}
+              <Thumb
+                src={row.photoUrl.value}
                 alt={row.modelName}
-                loading="lazy"
-                decoding="async"
-                className="bg-muted mb-3 h-44 w-full rounded-lg object-cover"
+                className="bg-muted mb-3 h-44 w-full rounded-lg"
               />
             ) : (
               <div className="bg-muted text-muted-foreground mb-3 flex h-24 w-full flex-col items-center justify-center gap-1 rounded-lg text-xs">
@@ -451,6 +555,12 @@ export function ModelsTable({
                 label={t('stockValue')}
                 value={f.currency(row.stockValue)}
               />
+              {showFavorites && (
+                <DetailField
+                  label={tFav('column')}
+                  value={tFav('detailValue', { ...favoritesOf(row) })}
+                />
+              )}
               {row.description?.value && (
                 <DetailField
                   label={t('description')}
@@ -458,6 +568,14 @@ export function ModelsTable({
                 />
               )}
             </DetailSection>
+            {row.priceDetail && (
+              <DetailSection
+                title={t('prices')}
+                aside={<span>{t('qty')}</span>}
+              >
+                <ModelPriceLines data={row.priceDetail} />
+              </DetailSection>
+            )}
             <DetailSection
               title={t('piecesByStatus')}
               aside={<span>{t('qty')}</span>}
@@ -485,6 +603,8 @@ export function ModelsTable({
                 </DetailList>
               )}
             </DetailSection>
+            <ModelSupplierSpecs modelId={row.id} modelName={row.modelName} />
+            <ModelComparison modelId={row.id} />
           </DetailBody>
           <DetailDivider />
           <DetailFooter>

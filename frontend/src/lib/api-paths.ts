@@ -58,7 +58,7 @@ export const apiPaths = {
   productModels: {
     base: '/product-models',
     byId: (id: string) => `/product-models/${id}`,
-    cloudinarySignature: '/product-models/cloudinary-signature'
+    imageUploadUrl: '/product-models/images/upload-url'
   },
 
   // Sales

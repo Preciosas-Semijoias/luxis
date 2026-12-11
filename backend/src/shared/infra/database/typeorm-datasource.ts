@@ -9,7 +9,15 @@ import { SaleTypeOrmEntity } from '@/shared/infra/persistence/typeorm/sale/sale.
 import { SaleProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/sale/sale-product.typeorm.entity'
 import { BatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.entity'
 import { CategoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/category/category.typeorm.entity'
+import { ModelSupplierSpecTypeOrmEntity } from '@/shared/infra/persistence/typeorm/specs/model-supplier-spec.typeorm.entity'
+import { BatchItemSpecTypeOrmEntity } from '@/shared/infra/persistence/typeorm/specs/batch-item-spec.typeorm.entity'
+import { QualityOccurrenceTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/quality-occurrence.typeorm.entity'
+import { SupplierDispatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch.typeorm.entity'
+import { SupplierDispatchItemTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch-item.typeorm.entity'
+import { ProductModelSlugHistoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model-slug-history.typeorm.entity'
+import { ProductModelMergeTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model-merge.typeorm.entity'
 import { ProductModelTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.entity'
+import { ProductModelImageTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model-image.typeorm.entity'
 import { SupplierTypeOrmEntity } from '@/shared/infra/persistence/typeorm/supplier/supplier.typeorm.entity'
 import { TransferItemTypeOrmEntity } from '@/shared/infra/persistence/typeorm/ownership-transfer/transfer-item.typeorm.entity'
 import { ReturnContestationTypeOrmEntity } from '@/shared/infra/persistence/typeorm/return/return-contestation.typeorm.entity'
@@ -20,9 +28,21 @@ import { ConfigService } from '@nestjs/config'
 import * as dotenv from 'dotenv'
 import { BadRequestException } from '@nestjs/common'
 import { PasswordResetRequestTypeOrmEntity } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.entity'
+import { OrderTypeOrmEntity } from '@/shared/infra/persistence/typeorm/order/order.typeorm.entity'
+import { CartRuleTypeOrmEntity } from '@/shared/infra/persistence/typeorm/cart-rule/cart-rule.typeorm.entity'
+import { CampaignTypeOrmEntity } from '@/shared/infra/persistence/typeorm/campaign/campaign.typeorm.entity'
+import { CartRuleCustomerTypeOrmEntity } from '@/shared/infra/persistence/typeorm/cart-rule/cart-rule-customer.typeorm.entity'
+import { CartRuleRedemptionTypeOrmEntity } from '@/shared/infra/persistence/typeorm/cart-rule/cart-rule-redemption.typeorm.entity'
+import { OrderAppliedRuleTypeOrmEntity } from '@/shared/infra/persistence/typeorm/cart-rule/order-applied-rule.typeorm.entity'
+import { PromotionTypeOrmEntity } from '@/shared/infra/persistence/typeorm/promotion/promotion.typeorm.entity'
+import { PromotionTargetTypeOrmEntity } from '@/shared/infra/persistence/typeorm/promotion/promotion-target.typeorm.entity'
+import { OrderItemTypeOrmEntity } from '@/shared/infra/persistence/typeorm/order/order-item.typeorm.entity'
 import { CustomerTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer/customer.typeorm.entity'
 import { CustomerPortfolioTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer-portfolio/customer-portfolio.typeorm.entity'
 import { CustomerPortfolioCustomerTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer-portfolio/customer-portfolio-customer.typeorm.entity'
+import { CustomerFavoriteTypeOrmEntity } from '@/shared/infra/persistence/typeorm/favorite/customer-favorite.typeorm.entity'
+import { AnonymousFavoriteTypeOrmEntity } from '@/shared/infra/persistence/typeorm/favorite/anonymous-favorite.typeorm.entity'
+import { buildPostgresConnection } from '@/shared/config/postgres-connection'
 import { migrations } from '@/shared/infra/database/migrations'
 dotenv.config({ path: '.env.development' })
 
@@ -44,12 +64,31 @@ const commonConfig = {
     BatchTypeOrmEntity,
     CategoryTypeOrmEntity,
     ProductModelTypeOrmEntity,
+    ProductModelMergeTypeOrmEntity,
+    ProductModelSlugHistoryTypeOrmEntity,
+    ProductModelImageTypeOrmEntity,
     SupplierTypeOrmEntity,
     ReturnTypeOrmEntity,
     PasswordResetRequestTypeOrmEntity,
     CustomerTypeOrmEntity,
     CustomerPortfolioTypeOrmEntity,
-    CustomerPortfolioCustomerTypeOrmEntity
+    CustomerPortfolioCustomerTypeOrmEntity,
+    OrderTypeOrmEntity,
+    OrderItemTypeOrmEntity,
+    PromotionTypeOrmEntity,
+    PromotionTargetTypeOrmEntity,
+    CartRuleTypeOrmEntity,
+    CampaignTypeOrmEntity,
+    CartRuleCustomerTypeOrmEntity,
+    CartRuleRedemptionTypeOrmEntity,
+    OrderAppliedRuleTypeOrmEntity,
+    QualityOccurrenceTypeOrmEntity,
+    SupplierDispatchTypeOrmEntity,
+    SupplierDispatchItemTypeOrmEntity,
+    ModelSupplierSpecTypeOrmEntity,
+    BatchItemSpecTypeOrmEntity,
+    CustomerFavoriteTypeOrmEntity,
+    AnonymousFavoriteTypeOrmEntity
   ],
   migrations,
   synchronize: false
@@ -84,10 +123,8 @@ switch (appConfigService.getNodeEnv()) {
   case 'production':
     AppDataSource = new DataSource({
       type: 'postgres',
-      url: process.env.DATABASE_URL,
-      ssl: {
-        rejectUnauthorized: false
-      },
+      // DATABASE_URL ou DB_* + SSL (a tarefa avulsa de migração do ECS usa DB_*)
+      ...buildPostgresConnection(process.env),
       migrationsRun: true,
       ...commonConfig
     })

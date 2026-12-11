@@ -9,24 +9,20 @@ import type { GetUsersPageRoleItem } from './getUsersPageRoleItem';
 import type { GetUsersPageStatusItem } from './getUsersPageStatusItem';
 
 export type GetUsersPageParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Busca por nome, e-mail ou telefone.
- * @maxLength 80
- */
-search?: string;
-/**
- * Ordenação "campo:asc|desc". Campos: fullName, email, phone, role, status.
- */
-sort?: string;
-status?: GetUsersPageStatusItem[];
-role?: GetUsersPageRoleItem[];
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Busca por nome, e-mail ou telefone.
+   * @maxLength 80
+   */
+  search?: string;
+  /** Ordenação "campo:asc|desc". Campos: fullName, email, phone, role, status. */
+  sort?: string;
+  status?: GetUsersPageStatusItem[];
+  role?: GetUsersPageRoleItem[];
 };

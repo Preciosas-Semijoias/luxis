@@ -8,13 +8,20 @@ import {
   CircleHelp,
   Cog,
   FileBox,
+  GalleryHorizontalEnd,
+  Globe,
+  Inbox,
   LogOut,
   PackageOpen,
+  ShieldAlert,
   ShoppingBag,
   Sparkle,
   Store,
+  Megaphone,
+  Tag,
   Truck,
   Undo2,
+  UserRound,
   Users
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -22,9 +29,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -36,27 +40,19 @@ import {
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Link, usePathname, useRouter } from '@/lib/i18n/navigation'
+import { can } from '@/lib/permissions'
 import { useAuthStore } from '@/stores/use-auth-store'
 import { useAttention } from '@/hooks/use-attention'
+import { attentionSignals } from '@/components/dashboard/attention'
 import {
-  type AttentionSignal,
-  attentionSignals
-} from '@/components/dashboard/attention'
-import { SidebarSignals } from '@/components/dashboard/attention-ui'
-
-type NavItem = {
-  title: string
-  url: string
-  icon: React.ComponentType<{ className?: string }>
-  isActive: boolean
-  /** Contadores ao lado do nome (pendências, atrasos, avisos). */
-  signals?: AttentionSignal[]
-}
+  SidebarNavGroup,
+  type SidebarNavItem
+} from '@/components/layout/sidebar-nav-group'
 
 type NavGroup = {
   key: string
   label?: string
-  items: NavItem[]
+  items: SidebarNavItem[]
 }
 
 export function AdminSidebar({
@@ -76,9 +72,15 @@ export function AdminSidebar({
   const tReturns = useTranslations('Admin-Returns')
   const tTransfers = useTranslations('Admin-Transfers')
   const tModels = useTranslations('Admin-Models')
+  const tOrders = useTranslations('AdminOrders')
+  const tCatalog = useTranslations('CatalogPage')
+  const tPromotions = useTranslations('Promotions')
+  const tCampaigns = useTranslations('Campaigns')
 
   const tResize = useTranslations('SidebarResize')
   const { logout } = useAuthStore()
+  const role = useAuthStore((state) => state.user?.role)
+  const isAdmin = role === 'ADMIN'
   const { setOpenMobile } = useSidebar()
 
   // Mesma fonte de contagem do acesso rápido e das notificações.
@@ -90,6 +92,65 @@ export function AdminSidebar({
     toast.success(t('LogoutSuccess'))
     router.push('/admin-login')
   }
+
+  const ordersItem: SidebarNavItem[] = isAdmin
+    ? [
+        {
+          title: tOrders('title'),
+          url: '/home/orders',
+          icon: Inbox,
+          isActive: pathname.includes('/home/orders')
+        }
+      ]
+    : []
+
+  // Catálogo do site: só ADMIN (publicação, destaque, ordem e galeria)
+  const catalogItem: SidebarNavItem[] = isAdmin
+    ? [
+        {
+          title: tCatalog('title'),
+          url: '/home/catalog',
+          icon: GalleryHorizontalEnd,
+          isActive: pathname.includes('/home/catalog')
+        }
+      ]
+    : []
+
+  // Promoções: só ADMIN (a revendedora vê o preço promocional no catálogo e nos pedidos)
+  const promotionsItem: SidebarNavItem[] = isAdmin
+    ? [
+        {
+          title: tPromotions('title'),
+          url: '/home/promotions',
+          icon: Tag,
+          isActive: pathname.includes('/home/promotions')
+        }
+      ]
+    : []
+
+  // Campanhas sazonais: só ADMIN (tema, cabeçalho e home do site)
+  const campaignsItem: SidebarNavItem[] = isAdmin
+    ? [
+        {
+          title: tCampaigns('title'),
+          url: '/home/campaigns',
+          icon: Megaphone,
+          isActive: pathname.includes('/home/campaigns')
+        }
+      ]
+    : []
+
+  // Qualidade: ADMIN e ASSISTANT (a regra de acesso é a mesma da tela e do backend).
+  const qualityItem: SidebarNavItem[] = can(role, 'read', 'quality')
+    ? [
+        {
+          title: tSidebar('quality'),
+          url: '/home/quality',
+          icon: ShieldAlert,
+          isActive: pathname.includes('/home/quality')
+        }
+      ]
+    : []
 
   const groups: NavGroup[] = [
     {
@@ -104,8 +165,9 @@ export function AdminSidebar({
       ]
     },
     {
-      key: 'registers',
-      label: tSidebar('groupRegisters'),
+      // O que existe fisicamente: quem fornece, o que se vende, lotes e peças.
+      key: 'stock',
+      label: tSidebar('groupStock'),
       items: [
         {
           title: tSuppliers('title'),
@@ -131,10 +193,23 @@ export function AdminSidebar({
           icon: Box,
           isActive: pathname.includes('/home/products'),
           signals: signals.products
-        }
+        },
+        ...qualityItem
       ]
     },
     {
+      // A vitrine do site e o que chega por ela (só ADMIN).
+      key: 'online',
+      label: tSidebar('groupOnline'),
+      items: [
+        ...ordersItem,
+        ...catalogItem,
+        ...promotionsItem,
+        ...campaignsItem
+      ]
+    },
+    {
+      // A operação com as revendedoras: remessas, vendas, devoluções e transferências.
       key: 'resellers',
       label: tSidebar('groupResellers'),
       items: [
@@ -178,10 +253,16 @@ export function AdminSidebar({
           icon: Users,
           isActive: pathname.includes('/home/users'),
           signals: signals.users
+        },
+        {
+          title: tSidebar('customers'),
+          url: '/home/customers',
+          icon: UserRound,
+          isActive: pathname.includes('/home/customers')
         }
       ]
     }
-  ]
+  ].filter((group) => group.items.length > 0)
 
   const closeMobileMenu = () => setOpenMobile(false)
 
@@ -212,36 +293,13 @@ export function AdminSidebar({
       <SidebarSeparator />
       <SidebarContent className="mt-2">
         {groups.map((group) => (
-          <SidebarGroup key={group.key} className="py-1">
-            {group.label && (
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={item.isActive}
-                      className="min-h-11 md:min-h-8"
-                    >
-                      <Link
-                        href={item.url as '/home'}
-                        className="flex justify-between"
-                        onClick={closeMobileMenu}
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <item.icon className="size-4 shrink-0" />
-                          <span className="truncate">{item.title}</span>
-                        </div>
-                        <SidebarSignals signals={item.signals} />
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <SidebarNavGroup
+            key={group.key}
+            id={`admin:${group.key}`}
+            label={group.label}
+            items={group.items}
+            onNavigate={closeMobileMenu}
+          />
         ))}
       </SidebarContent>
       <SidebarSeparator />
@@ -259,6 +317,20 @@ export function AdminSidebar({
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {isAdmin && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.includes('/home/site-settings')}
+                className="min-h-11 md:min-h-8"
+              >
+                <Link href="/home/site-settings" onClick={closeMobileMenu}>
+                  <Globe className="size-4" />
+                  <span>{tSidebar('siteSettings')}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild

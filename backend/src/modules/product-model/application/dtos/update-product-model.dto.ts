@@ -6,7 +6,6 @@ import {
   IsUrl,
   IsUUID
 } from 'class-validator'
-import { UploadedFile } from '@/shared/types/uploaded-file'
 import { UUID } from 'crypto'
 import { ApiProperty } from '@nestjs/swagger'
 import { ProductModelStatus } from '@/modules/product-model/domain/enums/product-model-status.enum'
@@ -53,22 +52,12 @@ export class UpdateProductModelDto {
   description?: string
 
   @ApiProperty({
-    description: 'The photo of the product model',
-    type: String,
-    format: 'binary',
-    required: false
-  })
-  @IsOptional()
-  // Accept either a base64 string / remote URL or an uploaded file object (fallback)
-  photo?: string | UploadedFile
-
-  @ApiProperty({
     description: 'The photo URL of the product model',
-    example: 'https://example.com/photo.jpg',
+    example: 'https://cdn.example.com/product-models/<uuid>.jpg',
     type: String,
     required: false
   })
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   @IsOptional()
   photoUrl?: string
 

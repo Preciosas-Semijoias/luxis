@@ -22,7 +22,7 @@ Sistema de gestão de estoque desenvolvido com NestJS, seguindo os princípios d
 - 📊 Controle de estoque e lotes
 - 💰 Gestão de vendas e envios
 - 📧 Sistema de notificações por email
-- 📱 Upload de imagens com Cloudinary
+- 📱 Upload de imagens para o S3 (POST pré-assinado) servidas pelo CloudFront
 - 📝 Documentação da API com Swagger
 - 🔒 Rate limiting e segurança
 - 📈 Logs e monitoramento
@@ -35,7 +35,7 @@ Sistema de gestão de estoque desenvolvido com NestJS, seguindo os princípios d
 - [PostgreSQL](https://www.postgresql.org/)
 - [JWT](https://jwt.io/)
 - [CASL](https://casl.js.org/)
-- [Cloudinary](https://cloudinary.com/)
+- [AWS S3 + CloudFront](https://aws.amazon.com/s3/)
 - [MailerSend](https://www.mailersend.com/)
 - [Swagger](https://swagger.io/)
 - [Jest](https://jestjs.io/)
@@ -45,7 +45,6 @@ Sistema de gestão de estoque desenvolvido com NestJS, seguindo os princípios d
 - Node.js (versão LTS recomendada)
 - PostgreSQL
 - NPM
-- Conta no Cloudinary (para upload de imagens)
 - Conta no MailerSend (para envio de emails)
 
 ## 🔧 Instalação

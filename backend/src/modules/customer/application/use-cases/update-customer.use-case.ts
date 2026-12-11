@@ -8,6 +8,8 @@ import { CustomerPortfolioService } from '@/modules/customer-portfolio/applicati
 import { PhoneNumber } from '@/modules/user/domain/value-objects/phone-number.vo'
 import { Name } from '@/modules/user/domain/value-objects/name.vo'
 
+import { toCustomerView } from '@/modules/customer/application/mappers/customer-view.mapper'
+
 @Injectable()
 export class UpdateCustomerUseCase {
   constructor(
@@ -22,30 +24,28 @@ export class UpdateCustomerUseCase {
     dto: UpdateCustomerDto,
     user: UserPayload
   ): Promise<Customer> {
+    // Carteira primeiro, com a mesma resposta para "não existe" e "é de outra
+    // carteira": não vaza a existência de clientes alheias.
+    const portfolio = await this.customerPortfolioService.getPortfolio(
+      user.id,
+      user
+    )
+    if (!portfolio || !portfolio.hasCustomer(id)) {
+      throw new NotFoundException('Customer not found')
+    }
+
     const existingCustomer = await this.customerRepository.findById(id)
     if (!existingCustomer) {
       throw new NotFoundException('Customer not found')
     }
 
-    const portfolio = await this.customerPortfolioService.getPortfolio(
-      user.id,
-      user
-    )
-    if (!portfolio) {
-      throw new NotFoundException('Portfolio not found')
-    }
-
-    if (!portfolio.customers.includes(id)) {
-      throw new NotFoundException('Customer not found in portfolio')
-    }
-
-    const updatedCustomer = new Customer(
-      id,
+    // withContact preserva os dados de conta (e-mail, CPF protegido, etc.)
+    const updatedCustomer = existingCustomer.withContact(
       dto.name ? new Name(dto.name) : existingCustomer.name,
       dto.phone ? new PhoneNumber(dto.phone) : existingCustomer.phone
     )
 
     await this.customerRepository.update(updatedCustomer)
-    return updatedCustomer
+    return toCustomerView(updatedCustomer, user.role)
   }
 }

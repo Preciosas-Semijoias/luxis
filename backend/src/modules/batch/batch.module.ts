@@ -18,6 +18,7 @@ import { ProductModelTypeOrmRepository } from '@/shared/infra/persistence/typeor
 import { CategoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/category/category.typeorm.entity'
 import { ProductModelTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.entity'
 import { ProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product/product.typeorm.entity'
+import { ProductMeasuredWeightReader } from '@/modules/product/application/services/product-measured-weight.reader'
 import { AppModule } from '@/app.module'
 import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factory'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -40,6 +41,7 @@ import { SupplierTypeOrmEntity } from '@/shared/infra/persistence/typeorm/suppli
   providers: [
     CustomLogger,
     AppConfigService,
+    ProductMeasuredWeightReader,
     CreateBatchUseCase,
     GetAllBatchUseCase,
     GetBatchPageUseCase,

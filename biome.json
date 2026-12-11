@@ -8,6 +8,9 @@
       "!frontend/next-env.d.ts",
       "!frontend/src/api/**",
       "!frontend/src/types/**",
+      "!site/.next/**",
+      "!site/next-env.d.ts",
+      "!site/src/api/**",
       "!**/node_modules/**"
     ]
   },

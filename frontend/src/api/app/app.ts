@@ -131,7 +131,6 @@ export function useAppRoot<TData = Awaited<ReturnType<typeof appRoot>>, TError =
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appRoot>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useAppRoot<TData = Awaited<ReturnType<typeof appRoot>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appRoot>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -237,7 +236,6 @@ export function useAppHealth<TData = Awaited<ReturnType<typeof appHealth>>, TErr
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appHealth>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useAppHealth<TData = Awaited<ReturnType<typeof appHealth>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appHealth>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient

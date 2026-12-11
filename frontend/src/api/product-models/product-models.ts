@@ -25,8 +25,17 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CreateImageUploadUrlDto,
   CreateProductModelDto,
+  ImageUploadUrlResponseDto,
+  ModelPricesDto,
   ProductModel,
+  ProductModelListItemDto,
+  ReplaceProductModelImagesDto,
+  SetProductModelFeaturedDto,
+  SetProductModelPublicationDto,
+  SetProductModelSlugDto,
+  SetProductModelSortOrderDto,
   UpdateProductModelDto
 } from '../model';
 
@@ -36,6 +45,26 @@ import type { ErrorType } from '../../lib/orval-mutator';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -53,49 +82,54 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getCloudinarySignatureResponse200 = {
-  data: void
+export type createProductModelImageUploadUrlResponse200 = {
+  data: ImageUploadUrlResponseDto
   status: 200
 }
 
-export type getCloudinarySignatureResponse401 = {
+export type createProductModelImageUploadUrlResponse400 = {
+  data: void
+  status: 400
+}
+
+export type createProductModelImageUploadUrlResponse401 = {
   data: void
   status: 401
 }
 
-export type getCloudinarySignatureResponse403 = {
+export type createProductModelImageUploadUrlResponse403 = {
   data: void
   status: 403
 }
 
-export type getCloudinarySignatureResponseSuccess = (getCloudinarySignatureResponse200) & {
+export type createProductModelImageUploadUrlResponseSuccess = (createProductModelImageUploadUrlResponse200) & {
   headers: Headers;
 };
-export type getCloudinarySignatureResponseError = (getCloudinarySignatureResponse401 | getCloudinarySignatureResponse403) & {
+export type createProductModelImageUploadUrlResponseError = (createProductModelImageUploadUrlResponse400 | createProductModelImageUploadUrlResponse401 | createProductModelImageUploadUrlResponse403) & {
   headers: Headers;
 };
 
-export type getCloudinarySignatureResponse = (getCloudinarySignatureResponseSuccess | getCloudinarySignatureResponseError)
+export type createProductModelImageUploadUrlResponse = (createProductModelImageUploadUrlResponseSuccess | createProductModelImageUploadUrlResponseError)
 
-export const getGetCloudinarySignatureUrl = () => {
-
-
+export const getCreateProductModelImageUploadUrlUrl = () => {
 
 
-  return `/product-models/cloudinary-signature`
+
+
+  return `/product-models/images/upload-url`
 }
 
 /**
- * @summary Get Cloudinary upload signature
+ * @summary Create a pre-signed S3 upload (POST policy) for a model image
  */
-export const getCloudinarySignature = async ( options?: Parameters<typeof customInstance>[1]): Promise<getCloudinarySignatureResponse> => {
+export const createProductModelImageUploadUrl = async (createImageUploadUrlDto: CreateImageUploadUrlDto, options?: Parameters<typeof customInstance>[1]): Promise<createProductModelImageUploadUrlResponse> => {
 
-  return customInstance<getCloudinarySignatureResponse>(getGetCloudinarySignatureUrl(),
+  return customInstance<createProductModelImageUploadUrlResponse>(getCreateProductModelImageUploadUrlUrl(),
   {
     ...options,
-    method: 'GET'
-
-
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createImageUploadUrlDto)
   }
 );}
 
@@ -103,82 +137,53 @@ export const getCloudinarySignature = async ( options?: Parameters<typeof custom
 
 
 
-export const getGetCloudinarySignatureQueryKey = () => {
-    return [
-    `/product-models/cloudinary-signature`
-    ] as const;
+export const getCreateProductModelImageUploadUrlMutationKey = () => ['createProductModelImageUploadUrl'] as const;
+
+export const getCreateProductModelImageUploadUrlMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProductModelImageUploadUrl>>, TError,CreateProductModelImageUploadUrlMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProductModelImageUploadUrl>>, TError,CreateProductModelImageUploadUrlMutationVariables, TContext> => {
+
+const mutationKey = getCreateProductModelImageUploadUrlMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProductModelImageUploadUrl>>, CreateProductModelImageUploadUrlMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createProductModelImageUploadUrl(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProductModelImageUploadUrlMutationResult = NonNullable<Awaited<ReturnType<typeof createProductModelImageUploadUrl>>>
+    export type CreateProductModelImageUploadUrlMutationBody = CreateImageUploadUrlDto
+    export type CreateProductModelImageUploadUrlMutationError = ErrorType<void>
+    export type CreateProductModelImageUploadUrlMutationVariables = {data: CreateImageUploadUrlDto}
+
+    /** @summary Create a pre-signed S3 upload (POST policy) for a model image */
+export const useCreateProductModelImageUploadUrl = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProductModelImageUploadUrl>>, TError,CreateProductModelImageUploadUrlMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createProductModelImageUploadUrl>>,
+        TError,
+        CreateProductModelImageUploadUrlMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProductModelImageUploadUrlMutationOptions(options), queryClient);
     }
-
-
-export const getGetCloudinarySignatureQueryOptions = <TData = Awaited<ReturnType<typeof getCloudinarySignature>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetCloudinarySignatureQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCloudinarySignature>>> = ({ signal }) => getCloudinarySignature({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetCloudinarySignatureQueryResult = NonNullable<Awaited<ReturnType<typeof getCloudinarySignature>>>
-export type GetCloudinarySignatureQueryError = ErrorType<void>
-
-
-export function useGetCloudinarySignature<TData = Awaited<ReturnType<typeof getCloudinarySignature>>, TError = ErrorType<void>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCloudinarySignature>>,
-          TError,
-          Awaited<ReturnType<typeof getCloudinarySignature>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetCloudinarySignature<TData = Awaited<ReturnType<typeof getCloudinarySignature>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCloudinarySignature>>,
-          TError,
-          Awaited<ReturnType<typeof getCloudinarySignature>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetCloudinarySignature<TData = Awaited<ReturnType<typeof getCloudinarySignature>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Cloudinary upload signature
- */
-
-export function useGetCloudinarySignature<TData = Awaited<ReturnType<typeof getCloudinarySignature>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCloudinarySignature>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetCloudinarySignatureQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export type getAllProductModelsResponse200 = {
-  data: ProductModel[]
+    export type getAllProductModelsResponse200 = {
+  data: ProductModelListItemDto[]
   status: 200
 }
 
@@ -256,6 +261,7 @@ export type GetAllProductModelsQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetAllProductModelsQueryError = ErrorType<void>
 
 
+/** @summary Get all product models */
 export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllProductModels>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProductModels>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -266,6 +272,7 @@ export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllP
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all product models */
 export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllProductModels>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProductModels>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -276,14 +283,12 @@ export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllP
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get all product models */
 export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllProductModels>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProductModels>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get all product models
- */
-
+/** @summary Get all product models */
 export function useGetAllProductModels<TData = Awaited<ReturnType<typeof getAllProductModels>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProductModels>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -338,25 +343,11 @@ export const getCreateProductModelUrl = () => {
  */
 export const createProductModel = async (createProductModelDto: CreateProductModelDto, options?: Parameters<typeof customInstance>[1]): Promise<createProductModelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<createProductModelResponse>(getCreateProductModelUrl(),
+  return customInstance<createProductModelResponse>(getCreateProductModelUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createProductModelDto)
   }
 );}
@@ -399,9 +390,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateProductModelMutationError = ErrorType<void>
     export type CreateProductModelMutationVariables = {data: CreateProductModelDto}
 
-    /**
- * @summary Create a new product model
- */
+    /** @summary Create a new product model */
 export const useCreateProductModel = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProductModel>>, TError,CreateProductModelMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -412,7 +401,144 @@ export const useCreateProductModel = <TError = ErrorType<void>,
       > => {
       return useMutation(getCreateProductModelMutationOptions(options), queryClient);
     }
-    export type getOneProductModelResponse200 = {
+    export type getProductModelPricesResponse200 = {
+  data: ModelPricesDto[]
+  status: 200
+}
+
+export type getProductModelPricesResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getProductModelPricesResponse403 = {
+  data: void
+  status: 403
+}
+
+export type getProductModelPricesResponseSuccess = (getProductModelPricesResponse200) & {
+  headers: Headers;
+};
+export type getProductModelPricesResponseError = (getProductModelPricesResponse401 | getProductModelPricesResponse403) & {
+  headers: Headers;
+};
+
+export type getProductModelPricesResponse = (getProductModelPricesResponseSuccess | getProductModelPricesResponseError)
+
+export const getGetProductModelPricesUrl = () => {
+
+
+
+
+  return `/product-models/prices`
+}
+
+/**
+ * Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+ * @summary Faixa e detalhe de preços por modelo (derivados das peças)
+ */
+export const getProductModelPrices = async ( options?: Parameters<typeof customInstance>[1]): Promise<getProductModelPricesResponse> => {
+
+  return customInstance<getProductModelPricesResponse>(getGetProductModelPricesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProductModelPricesQueryKey = () => {
+    return [
+    `/product-models/prices`
+    ] as const;
+    }
+
+
+export const getGetProductModelPricesQueryOptions = <TData = Awaited<ReturnType<typeof getProductModelPrices>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProductModelPricesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProductModelPrices>>> = ({ signal }) => getProductModelPrices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProductModelPricesQueryResult = NonNullable<Awaited<ReturnType<typeof getProductModelPrices>>>
+export type GetProductModelPricesQueryError = ErrorType<void>
+
+
+/**
+ * Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+ * @summary Faixa e detalhe de preços por modelo (derivados das peças)
+ */
+export function useGetProductModelPrices<TData = Awaited<ReturnType<typeof getProductModelPrices>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProductModelPrices>>,
+          TError,
+          Awaited<ReturnType<typeof getProductModelPrices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+ * @summary Faixa e detalhe de preços por modelo (derivados das peças)
+ */
+export function useGetProductModelPrices<TData = Awaited<ReturnType<typeof getProductModelPrices>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProductModelPrices>>,
+          TError,
+          Awaited<ReturnType<typeof getProductModelPrices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+ * @summary Faixa e detalhe de preços por modelo (derivados das peças)
+ */
+export function useGetProductModelPrices<TData = Awaited<ReturnType<typeof getProductModelPrices>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Só admin e assistente. Traz preço de venda, quantidade, lotes e fornecedores; nunca o custo.
+ * @summary Faixa e detalhe de preços por modelo (derivados das peças)
+ */
+export function useGetProductModelPrices<TData = Awaited<ReturnType<typeof getProductModelPrices>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductModelPrices>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProductModelPricesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getOneProductModelResponse200 = {
   data: ProductModel
   status: 200
 }
@@ -496,6 +622,7 @@ export type GetOneProductModelQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetOneProductModelQueryError = ErrorType<void>
 
 
+/** @summary Get a specific product model */
 export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOneProductModel>>, TError = ErrorType<void>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneProductModel>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -506,6 +633,7 @@ export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOnePr
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific product model */
 export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOneProductModel>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneProductModel>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -516,14 +644,12 @@ export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOnePr
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a specific product model */
 export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOneProductModel>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneProductModel>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a specific product model
- */
-
+/** @summary Get a specific product model */
 export function useGetOneProductModel<TData = Awaited<ReturnType<typeof getOneProductModel>>, TError = ErrorType<void>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneProductModel>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -579,25 +705,11 @@ export const getUpdateProductModelUrl = (id: string,) => {
 export const updateProductModel = async (id: string,
     updateProductModelDto: UpdateProductModelDto, options?: Parameters<typeof customInstance>[1]): Promise<updateProductModelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customInstance<updateProductModelResponse>(getUpdateProductModelUrl(id),
+  return customInstance<updateProductModelResponse>(getUpdateProductModelUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateProductModelDto)
   }
 );}
@@ -640,9 +752,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateProductModelMutationError = ErrorType<void>
     export type UpdateProductModelMutationVariables = {id: string;data: UpdateProductModelDto}
 
-    /**
- * @summary Update a product model
- */
+    /** @summary Update a product model */
 export const useUpdateProductModel = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProductModel>>, TError,UpdateProductModelMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -737,9 +847,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteProductModelMutationError = ErrorType<void>
     export type DeleteProductModelMutationVariables = {id: string}
 
-    /**
- * @summary Delete a product model
- */
+    /** @summary Delete a product model */
 export const useDeleteProductModel = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProductModel>>, TError,DeleteProductModelMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -749,4 +857,534 @@ export const useDeleteProductModel = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteProductModelMutationOptions(options), queryClient);
+    }
+    export type setProductModelPublicationResponse200 = {
+  data: ProductModel
+  status: 200
+}
+
+export type setProductModelPublicationResponse400 = {
+  data: void
+  status: 400
+}
+
+export type setProductModelPublicationResponse401 = {
+  data: void
+  status: 401
+}
+
+export type setProductModelPublicationResponse403 = {
+  data: void
+  status: 403
+}
+
+export type setProductModelPublicationResponse404 = {
+  data: void
+  status: 404
+}
+
+export type setProductModelPublicationResponseSuccess = (setProductModelPublicationResponse200) & {
+  headers: Headers;
+};
+export type setProductModelPublicationResponseError = (setProductModelPublicationResponse400 | setProductModelPublicationResponse401 | setProductModelPublicationResponse403 | setProductModelPublicationResponse404) & {
+  headers: Headers;
+};
+
+export type setProductModelPublicationResponse = (setProductModelPublicationResponseSuccess | setProductModelPublicationResponseError)
+
+export const getSetProductModelPublicationUrl = (id: string,) => {
+
+
+
+
+  return `/product-models/${id}/publication`
+}
+
+/**
+ * @summary Publish or unpublish a product model in the catalog
+ */
+export const setProductModelPublication = async (id: string,
+    setProductModelPublicationDto: SetProductModelPublicationDto, options?: Parameters<typeof customInstance>[1]): Promise<setProductModelPublicationResponse> => {
+
+  return customInstance<setProductModelPublicationResponse>(getSetProductModelPublicationUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setProductModelPublicationDto)
+  }
+);}
+
+
+
+
+
+export const getSetProductModelPublicationMutationKey = () => ['setProductModelPublication'] as const;
+
+export const getSetProductModelPublicationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelPublication>>, TError,SetProductModelPublicationMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProductModelPublication>>, TError,SetProductModelPublicationMutationVariables, TContext> => {
+
+const mutationKey = getSetProductModelPublicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProductModelPublication>>, SetProductModelPublicationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProductModelPublication(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProductModelPublicationMutationResult = NonNullable<Awaited<ReturnType<typeof setProductModelPublication>>>
+    export type SetProductModelPublicationMutationBody = SetProductModelPublicationDto
+    export type SetProductModelPublicationMutationError = ErrorType<void>
+    export type SetProductModelPublicationMutationVariables = {id: string;data: SetProductModelPublicationDto}
+
+    /** @summary Publish or unpublish a product model in the catalog */
+export const useSetProductModelPublication = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelPublication>>, TError,SetProductModelPublicationMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProductModelPublication>>,
+        TError,
+        SetProductModelPublicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetProductModelPublicationMutationOptions(options), queryClient);
+    }
+    export type setProductModelFeaturedResponse200 = {
+  data: ProductModel
+  status: 200
+}
+
+export type setProductModelFeaturedResponse400 = {
+  data: void
+  status: 400
+}
+
+export type setProductModelFeaturedResponse401 = {
+  data: void
+  status: 401
+}
+
+export type setProductModelFeaturedResponse403 = {
+  data: void
+  status: 403
+}
+
+export type setProductModelFeaturedResponse404 = {
+  data: void
+  status: 404
+}
+
+export type setProductModelFeaturedResponseSuccess = (setProductModelFeaturedResponse200) & {
+  headers: Headers;
+};
+export type setProductModelFeaturedResponseError = (setProductModelFeaturedResponse400 | setProductModelFeaturedResponse401 | setProductModelFeaturedResponse403 | setProductModelFeaturedResponse404) & {
+  headers: Headers;
+};
+
+export type setProductModelFeaturedResponse = (setProductModelFeaturedResponseSuccess | setProductModelFeaturedResponseError)
+
+export const getSetProductModelFeaturedUrl = (id: string,) => {
+
+
+
+
+  return `/product-models/${id}/featured`
+}
+
+/**
+ * @summary Highlight or un-highlight a product model in the catalog
+ */
+export const setProductModelFeatured = async (id: string,
+    setProductModelFeaturedDto: SetProductModelFeaturedDto, options?: Parameters<typeof customInstance>[1]): Promise<setProductModelFeaturedResponse> => {
+
+  return customInstance<setProductModelFeaturedResponse>(getSetProductModelFeaturedUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setProductModelFeaturedDto)
+  }
+);}
+
+
+
+
+
+export const getSetProductModelFeaturedMutationKey = () => ['setProductModelFeatured'] as const;
+
+export const getSetProductModelFeaturedMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelFeatured>>, TError,SetProductModelFeaturedMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProductModelFeatured>>, TError,SetProductModelFeaturedMutationVariables, TContext> => {
+
+const mutationKey = getSetProductModelFeaturedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProductModelFeatured>>, SetProductModelFeaturedMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProductModelFeatured(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProductModelFeaturedMutationResult = NonNullable<Awaited<ReturnType<typeof setProductModelFeatured>>>
+    export type SetProductModelFeaturedMutationBody = SetProductModelFeaturedDto
+    export type SetProductModelFeaturedMutationError = ErrorType<void>
+    export type SetProductModelFeaturedMutationVariables = {id: string;data: SetProductModelFeaturedDto}
+
+    /** @summary Highlight or un-highlight a product model in the catalog */
+export const useSetProductModelFeatured = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelFeatured>>, TError,SetProductModelFeaturedMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProductModelFeatured>>,
+        TError,
+        SetProductModelFeaturedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetProductModelFeaturedMutationOptions(options), queryClient);
+    }
+    export type setProductModelSortOrderResponse200 = {
+  data: ProductModel
+  status: 200
+}
+
+export type setProductModelSortOrderResponse400 = {
+  data: void
+  status: 400
+}
+
+export type setProductModelSortOrderResponse401 = {
+  data: void
+  status: 401
+}
+
+export type setProductModelSortOrderResponse403 = {
+  data: void
+  status: 403
+}
+
+export type setProductModelSortOrderResponse404 = {
+  data: void
+  status: 404
+}
+
+export type setProductModelSortOrderResponseSuccess = (setProductModelSortOrderResponse200) & {
+  headers: Headers;
+};
+export type setProductModelSortOrderResponseError = (setProductModelSortOrderResponse400 | setProductModelSortOrderResponse401 | setProductModelSortOrderResponse403 | setProductModelSortOrderResponse404) & {
+  headers: Headers;
+};
+
+export type setProductModelSortOrderResponse = (setProductModelSortOrderResponseSuccess | setProductModelSortOrderResponseError)
+
+export const getSetProductModelSortOrderUrl = (id: string,) => {
+
+
+
+
+  return `/product-models/${id}/sort-order`
+}
+
+/**
+ * @summary Set the catalog sort order of a product model
+ */
+export const setProductModelSortOrder = async (id: string,
+    setProductModelSortOrderDto: SetProductModelSortOrderDto, options?: Parameters<typeof customInstance>[1]): Promise<setProductModelSortOrderResponse> => {
+
+  return customInstance<setProductModelSortOrderResponse>(getSetProductModelSortOrderUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setProductModelSortOrderDto)
+  }
+);}
+
+
+
+
+
+export const getSetProductModelSortOrderMutationKey = () => ['setProductModelSortOrder'] as const;
+
+export const getSetProductModelSortOrderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelSortOrder>>, TError,SetProductModelSortOrderMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProductModelSortOrder>>, TError,SetProductModelSortOrderMutationVariables, TContext> => {
+
+const mutationKey = getSetProductModelSortOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProductModelSortOrder>>, SetProductModelSortOrderMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProductModelSortOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProductModelSortOrderMutationResult = NonNullable<Awaited<ReturnType<typeof setProductModelSortOrder>>>
+    export type SetProductModelSortOrderMutationBody = SetProductModelSortOrderDto
+    export type SetProductModelSortOrderMutationError = ErrorType<void>
+    export type SetProductModelSortOrderMutationVariables = {id: string;data: SetProductModelSortOrderDto}
+
+    /** @summary Set the catalog sort order of a product model */
+export const useSetProductModelSortOrder = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelSortOrder>>, TError,SetProductModelSortOrderMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProductModelSortOrder>>,
+        TError,
+        SetProductModelSortOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetProductModelSortOrderMutationOptions(options), queryClient);
+    }
+    export type replaceProductModelImagesResponse200 = {
+  data: ProductModel
+  status: 200
+}
+
+export type replaceProductModelImagesResponse400 = {
+  data: void
+  status: 400
+}
+
+export type replaceProductModelImagesResponse401 = {
+  data: void
+  status: 401
+}
+
+export type replaceProductModelImagesResponse403 = {
+  data: void
+  status: 403
+}
+
+export type replaceProductModelImagesResponse404 = {
+  data: void
+  status: 404
+}
+
+export type replaceProductModelImagesResponseSuccess = (replaceProductModelImagesResponse200) & {
+  headers: Headers;
+};
+export type replaceProductModelImagesResponseError = (replaceProductModelImagesResponse400 | replaceProductModelImagesResponse401 | replaceProductModelImagesResponse403 | replaceProductModelImagesResponse404) & {
+  headers: Headers;
+};
+
+export type replaceProductModelImagesResponse = (replaceProductModelImagesResponseSuccess | replaceProductModelImagesResponseError)
+
+export const getReplaceProductModelImagesUrl = (id: string,) => {
+
+
+
+
+  return `/product-models/${id}/images`
+}
+
+/**
+ * @summary Replace the image gallery of a product model
+ */
+export const replaceProductModelImages = async (id: string,
+    replaceProductModelImagesDto: ReplaceProductModelImagesDto, options?: Parameters<typeof customInstance>[1]): Promise<replaceProductModelImagesResponse> => {
+
+  return customInstance<replaceProductModelImagesResponse>(getReplaceProductModelImagesUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(replaceProductModelImagesDto)
+  }
+);}
+
+
+
+
+
+export const getReplaceProductModelImagesMutationKey = () => ['replaceProductModelImages'] as const;
+
+export const getReplaceProductModelImagesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceProductModelImages>>, TError,ReplaceProductModelImagesMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof replaceProductModelImages>>, TError,ReplaceProductModelImagesMutationVariables, TContext> => {
+
+const mutationKey = getReplaceProductModelImagesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceProductModelImages>>, ReplaceProductModelImagesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  replaceProductModelImages(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplaceProductModelImagesMutationResult = NonNullable<Awaited<ReturnType<typeof replaceProductModelImages>>>
+    export type ReplaceProductModelImagesMutationBody = ReplaceProductModelImagesDto
+    export type ReplaceProductModelImagesMutationError = ErrorType<void>
+    export type ReplaceProductModelImagesMutationVariables = {id: string;data: ReplaceProductModelImagesDto}
+
+    /** @summary Replace the image gallery of a product model */
+export const useReplaceProductModelImages = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceProductModelImages>>, TError,ReplaceProductModelImagesMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof replaceProductModelImages>>,
+        TError,
+        ReplaceProductModelImagesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReplaceProductModelImagesMutationOptions(options), queryClient);
+    }
+    export type setProductModelSlugResponse200 = {
+  data: ProductModel
+  status: 200
+}
+
+export type setProductModelSlugResponse400 = {
+  data: void
+  status: 400
+}
+
+export type setProductModelSlugResponse401 = {
+  data: void
+  status: 401
+}
+
+export type setProductModelSlugResponse403 = {
+  data: void
+  status: 403
+}
+
+export type setProductModelSlugResponse404 = {
+  data: void
+  status: 404
+}
+
+export type setProductModelSlugResponseSuccess = (setProductModelSlugResponse200) & {
+  headers: Headers;
+};
+export type setProductModelSlugResponseError = (setProductModelSlugResponse400 | setProductModelSlugResponse401 | setProductModelSlugResponse403 | setProductModelSlugResponse404) & {
+  headers: Headers;
+};
+
+export type setProductModelSlugResponse = (setProductModelSlugResponseSuccess | setProductModelSlugResponseError)
+
+export const getSetProductModelSlugUrl = (id: string,) => {
+
+
+
+
+  return `/product-models/${id}/slug`
+}
+
+/**
+ * @summary Edit the catalog slug of a product model
+ */
+export const setProductModelSlug = async (id: string,
+    setProductModelSlugDto: SetProductModelSlugDto, options?: Parameters<typeof customInstance>[1]): Promise<setProductModelSlugResponse> => {
+
+  return customInstance<setProductModelSlugResponse>(getSetProductModelSlugUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setProductModelSlugDto)
+  }
+);}
+
+
+
+
+
+export const getSetProductModelSlugMutationKey = () => ['setProductModelSlug'] as const;
+
+export const getSetProductModelSlugMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelSlug>>, TError,SetProductModelSlugMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProductModelSlug>>, TError,SetProductModelSlugMutationVariables, TContext> => {
+
+const mutationKey = getSetProductModelSlugMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProductModelSlug>>, SetProductModelSlugMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProductModelSlug(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProductModelSlugMutationResult = NonNullable<Awaited<ReturnType<typeof setProductModelSlug>>>
+    export type SetProductModelSlugMutationBody = SetProductModelSlugDto
+    export type SetProductModelSlugMutationError = ErrorType<void>
+    export type SetProductModelSlugMutationVariables = {id: string;data: SetProductModelSlugDto}
+
+    /** @summary Edit the catalog slug of a product model */
+export const useSetProductModelSlug = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProductModelSlug>>, TError,SetProductModelSlugMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProductModelSlug>>,
+        TError,
+        SetProductModelSlugMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetProductModelSlugMutationOptions(options), queryClient);
     }

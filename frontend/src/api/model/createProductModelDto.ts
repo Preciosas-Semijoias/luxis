@@ -15,8 +15,6 @@ export interface CreateProductModelDto {
   suggestedPrice: string;
   /** The description of the product model */
   description?: string;
-  /** Photo of the product model */
-  photo?: Blob;
   /** The photo URL of the product model (direct upload) */
   photoUrl?: string;
 }

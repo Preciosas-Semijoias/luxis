@@ -22,7 +22,7 @@ Inventory management system built with NestJS, following Clean Architecture and 
 - 📊 Inventory and batch control
 - 💰 Sales and shipping management
 - 📧 Email notification system
-- 📱 Image upload with Cloudinary
+- 📱 Image upload to S3 (presigned POST) served by CloudFront
 - 📝 API documentation with Swagger
 - 🔒 Rate limiting and security
 - 📈 Logging and monitoring
@@ -42,7 +42,7 @@ Inventory management system built with NestJS, following Clean Architecture and 
 - [PostgreSQL](https://www.postgresql.org/)
 - [JWT](https://jwt.io/)
 - [CASL](https://casl.js.org/)
-- [Cloudinary](https://cloudinary.com/)
+- [AWS S3 + CloudFront](https://aws.amazon.com/s3/)
 - [MailerSend](https://www.mailersend.com/)
 - [Swagger](https://swagger.io/)
 - [Jest](https://jestjs.io/)
@@ -52,7 +52,6 @@ Inventory management system built with NestJS, following Clean Architecture and 
 - Node.js (LTS version recommended)
 - PostgreSQL
 - NPM
-- Cloudinary account (for image uploads)
 - MailerSend account (for sending emails)
 
 ## 🔧 Installation

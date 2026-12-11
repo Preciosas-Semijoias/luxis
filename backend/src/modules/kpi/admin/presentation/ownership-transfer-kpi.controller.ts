@@ -1,4 +1,4 @@
-import { Query, Controller, Param, Get } from '@nestjs/common'
+import { Query, Controller, Param, Get, ParseUUIDPipe } from '@nestjs/common'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { ApiOperation, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { AdminKpiEndpoint } from '@/shared/infra/auth/decorators/admin-kpi-endpoint.decorator'
@@ -44,7 +44,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('by-reseller/:id')
   async getOwnershipTransfersByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
@@ -71,7 +71,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('by-reseller/:id/total')
   async getTotalOwnershipTransfersByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
@@ -145,7 +145,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('received/by-reseller/:id')
   async getOwnershipTransfersReceivedByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
@@ -173,7 +173,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('received/by-reseller/:id/total')
   async getTotalOwnershipTransfersReceivedByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
@@ -200,7 +200,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('given/by-reseller/:id')
   async getOwnershipTransfersGivenByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
@@ -228,7 +228,7 @@ export class AdminOwnershipTransferKpiController {
   @ApiResponse({ status: 403, description: 'Access denied' })
   @Get('given/by-reseller/:id/total')
   async getTotalOwnershipTransfersGivenByResellerId(
-    @Param('id') id: UUID,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Query() qParams: ParamsDto
   ) {
     this.logger.log(
