@@ -9,7 +9,7 @@ tudo vem do upstream e a marca é reaplicada a cada sincronização.
 | Arquivo | Papel |
 |---|---|
 | `psj/rules.txt` | Regras de troca de texto (expressões `s///` do perl, aplicadas em ordem). |
-| `psj/overlay/**` | Arquivos copiados por cima da árvore (tema, logo etc.). |
+| `psj/overlay/**` | Arquivos copiados por cima da árvore (tema, logo, ícones). |
 | `psj/rebrand.sh <dir>` | Aplica regras + renomeios + overlay + tema e falha se sobrar "luxis". |
 | `psj/sync.sh` | Busca o upstream, monta a branch `sync/upstream` e faz o commit (não empurra nada). |
 | `psj/checks.sh [--plan]` | Checagens descobertas pelos workspaces da raiz (`--plan` só lista). |
@@ -197,9 +197,13 @@ Em produção, defina também `EMAIL_FROM`.
 
 ## Pendências
 
-- **Logo:** a tela de login ainda mostra "LUXIS": `luxis-light.png` só foi renomeado para
-  `preciosas-light.png`. Ponha a logo da Preciosas em
-  `psj/overlay/frontend/public/preciosas-light.png` (o overlay sobrescreve) e rode com `force`.
+- **Logo (resolvido):** a logo da marca (PDF do Canva) está arquivada em `psj/brand/` (PDFs
+  vetoriais sem fundo, PNGs transparentes nas variantes clara e escura, e o coração com o "TT"
+  isolado; o PDF original do Canva fica fora do repositório público porque traz o nome de uma
+  pessoa nos metadados). Ela entra pelo overlay: painel de login e redefinição de senha
+  (`frontend/public/preciosas-light.png`), ícone da aba (`favicon-preciosas.png`, `icon.tsx`,
+  `apple-icon.tsx`) e avatar da loja (`site/public/brand/avatar.webp`). Para trocar a logo,
+  substitua esses arquivos no overlay e rode o workflow com `force`.
 - **Domínio de e-mail `preciosas.dev` é provisório:** troque na regra da seção 6 de
   `psj/rules.txt` (ver "Trocar o domínio de e-mail").
 - **Stack renomeado não verificado de ponta a ponta:** o `docker compose` (projeto
