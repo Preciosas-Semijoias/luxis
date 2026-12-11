@@ -59,4 +59,28 @@ bash "$RB" "$T" 2>"$E2"; RC2=$?
 printf 'Luxisx\n' > "$T/sobra.txt"; sed -i.bak 's/Luxisx/LuXis/' "$T/sobra.txt"; rm -f "$T/sobra.txt.bak"
 bash "$RB" "$T" >/dev/null 2>&1 && bad "varredura deveria falhar com LuXis" || ok "varredura falha quando sobra luxis"
 
+# lockfiles: nomes reais são exceção; "block"/"clock" não
+L="$(mktemp -d)"; cp -R "$HERE/fixtures/." "$L/"
+printf 'export const a = "Luxis"\n' > "$L/block-menu.tsx"; printf 'export const a = "Luxis"\n' > "$L/clock.tsx"
+printf 'luxis@1\n' > "$L/yarn.lock"
+bash "$RB" "$L" >/dev/null 2>&1
+grep -q 'Preciosas Semijoias' "$L/block-menu.tsx" && ok "block-menu.tsx reescrito" || bad "block-menu.tsx não reescrito"
+grep -q 'Preciosas Semijoias' "$L/clock.tsx" && ok "clock.tsx reescrito" || bad "clock.tsx não reescrito"
+grep -qF 'luxis@1' "$L/yarn.lock" && ok "yarn.lock intacto" || bad "yarn.lock alterado"
+grep -qF '"luxis"' "$L/package-lock.json" && ok "package-lock.json intacto" || bad "package-lock.json alterado"
+rm -rf "$L"
+
+# repo git real, acessado por caminho symlinkado: ignorados/não rastreados não são tocados
+G="$(mktemp -d)"; mkdir "$G/real"; cp -R "$HERE/fixtures/." "$G/real/"
+printf '.env\ndist/\n' > "$G/real/.gitignore"
+printf 'SECRET=luxis\n' > "$G/real/.env"; mkdir "$G/real/dist"; printf 'Luxis build\n' > "$G/real/dist/out.js"
+( cd "$G/real" && git init -q && git add -A && git add -f .github && git -c user.email=t@t -c user.name=t commit -qm fx )
+ln -s "$G/real" "$G/link"
+bash "$RB" "$G/link" >/dev/null 2>"$E/e3"; RC3=$?
+[ "$RC3" -eq 0 ] && ok "git via symlink sai com 0" || bad "git via symlink saiu com $RC3: $(cat "$E/e3")"
+grep -qF 'SECRET=luxis' "$G/real/.env" && ok ".env ignorado intacto" || bad ".env ignorado foi reescrito"
+grep -qF 'Luxis build' "$G/real/dist/out.js" && ok "dist/ ignorado intacto" || bad "dist/ ignorado foi reescrito"
+grep -qF 'Preciosas-Semijoias/luxis.git' "$G/real/README.md" && ok "rastreado reescrito via symlink" || bad "rastreado não reescrito via symlink"
+rm -rf "$G"
+
 [ "$FAIL" -eq 0 ] && echo "TODOS OS TESTES PASSARAM" || { echo "HÁ FALHAS"; exit 1; }

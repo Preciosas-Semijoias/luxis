@@ -6,7 +6,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:?uso: rebrand.sh <diretório-alvo>}"
-TARGET="$(cd "$TARGET" && pwd)"
+TARGET="$(cd "$TARGET" && pwd -P)"
 RULES="$HERE/rules.txt"
 
 # Exceções: nunca reescritas nem varridas.
@@ -16,7 +16,7 @@ is_excluded() {
     .git/*|.superpowers/*|docs/superpowers/*|.github/workflows/*|psj/*|node_modules/*|*/node_modules/*) return 0 ;;
   esac
   case "$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')" in
-    *lock*) return 0 ;;
+    package-lock.json|yarn.lock|pnpm-lock.yaml|bun.lockb|composer.lock|cargo.lock|.terraform.lock.hcl|*.lock) return 0 ;;
   esac
   return 1
 }
