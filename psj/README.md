@@ -28,7 +28,8 @@ Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream` roda quatro jo
    `main` do PSJ e roda `psj/sync.sh`, que:
    - busca `main` de `https://github.com/Gabriel-Aguiar-Reis/luxis.git` (público, sem segredo);
    - se esse SHA é o mesmo de `psj/UPSTREAM_SHA`, termina com "nada a fazer" (os outros
-     jobs não rodam);
+     jobs não rodam), a não ser que a execução manual tenha `force` ligado (ver
+     "Rodar manualmente");
    - cria `sync/upstream` a partir do `main` do PSJ e troca a árvore pela do upstream,
      **preservando do PSJ** (a versão do upstream nesses caminhos é descartada):
      - `.github/workflows/**`
@@ -37,7 +38,9 @@ Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream` roda quatro jo
 
      Arquivos que existem no PSJ e não existem no upstream (fora dos preservados) somem;
    - roda `psj/rebrand.sh .`, grava `psj/UPSTREAM_SHA`, faz o commit
-     `chore(sync): upstream <sha>` (ou `... (rebrand FALHOU)`) e informa o `sync_sha`.
+     `chore(sync): upstream <sha>` (ou `... (rebrand FALHOU)`; `... (reaplicado)` com `force`)
+     e informa o `sync_sha`. O corpo do commit lista os workflows do upstream que diferem dos
+     do PSJ (ver "Mudanças de workflow no upstream são manuais").
 
    Depois empurra esse commit para a branch `sync/upstream` (só ela; com
    `--force-with-lease`, porque a branch é refeita do `main` a cada execução).
@@ -50,7 +53,10 @@ Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream` roda quatro jo
    andou, falha sem empurrar; basta rodar de novo. Fecha uma PR de falha antiga.
 4. **`report`** (`pull-requests: write`, sem checkout): quando o rebrand falhou ou `checks`
    não passou, abre (ou atualiza) a PR de `sync/upstream` para o `main` com o motivo, o fim
-   dos logs e os avisos. O `main` não é tocado e a execução termina vermelha.
+   dos logs e os avisos. O `main` não é tocado e a execução termina vermelha. **Não faça merge
+   dessa PR** (o corpo dela diz isso): ela contém justamente o que não passou. Enquanto a falha
+   estiver aberta, o `main` continua com o `psj/UPSTREAM_SHA` antigo, então a execução diária
+   reconstrói a branch e roda todas as checagens de novo, todo dia, até passar.
 
 ### Checagens por workspace
 
@@ -91,6 +97,18 @@ gh workflow run sync-upstream.yml -R Preciosas-Semijoias/luxis
 gh run list --workflow sync-upstream.yml -R Preciosas-Semijoias/luxis
 ```
 
+**`force`** (entrada booleana do disparo manual, padrão `false`): refaz o sync mesmo com o
+upstream já integrado. Serve para aplicar ao **mesmo** upstream uma mudança feita no `main` do
+PSJ em `psj/rules.txt`, `psj/overlay` ou `psj/rebrand.sh`; sem `force` o job diz "nada a fazer"
+porque só compara o SHA do upstream. Se a árvore rebrandada sair igual à do `main`, não há
+commit ("nada a commitar"). Com mudança, o commit sai como `chore(sync): upstream <sha>
+(reaplicado)` e passa pelas mesmas checagens e promoção. A entrada chega ao `psj/sync.sh` pela
+variável `SYNC_FORCE` (`env:`), nunca interpolada no script.
+
+```sh
+gh workflow run sync-upstream.yml -R Preciosas-Semijoias/luxis -f force=true
+```
+
 Para ver o resultado do rebrand localmente, sem empurrar nada (num clone limpo do PSJ, no `main`):
 
 ```sh
@@ -120,9 +138,33 @@ git checkout main         # volta; nada foi enviado
 
 O `GITHUB_TOKEN` não pode criar nem alterar arquivos em `.github/workflows`, então o sync
 **nunca** copia workflows do upstream. Quando um arquivo de `.github/workflows` do upstream
-não existe no PSJ ou tem conteúdo diferente, o job mostra um aviso (resumo da execução,
-anotação e corpo da PR de falha). Aplique a mudança à mão num commit normal no PSJ (ou
-ignore, se não fizer sentido aqui). O aviso se repete enquanto os arquivos diferirem.
+não existe no PSJ ou tem conteúdo diferente, o job avisa:
+
+- sync verde: no resumo da execução (e anotação) e no **corpo do commit** de sync que vai
+  para o `main` (`git log` mostra a lista);
+- sync vermelho: também no corpo da PR de falha.
+
+A comparação é do arquivo cru do upstream contra o do PSJ. Um workflow que você copiou e
+**adaptou** à mão continua diferente e o aviso se repete a cada sync; isso é esperado (confira
+se a diferença é só a sua adaptação).
+
+Aplique a mudança à mão num commit normal no PSJ (ou ignore, se não fizer sentido aqui). Cuidados:
+
+- **Workflow copiado não passa pelo rebrand.** O `rebrand.sh` não reescreve nem varre
+  `.github/workflows/*`. Exemplo: o `deploy-backend.yml` do upstream usa por padrão
+  `luxis-backend`, `luxis-cluster` e `luxis-migrate`, enquanto a infra rebrandada cria
+  recursos `preciosas-*`. Adapte esses nomes (e qualquer "luxis") à mão ao copiar, ou defina
+  as variáveis do repositório que ele lê (`ECR_REPOSITORY`, `ECS_CLUSTER`, `ECS_SERVICE`,
+  `ECS_TASK_FAMILY`, `ECS_MIGRATE_FAMILY`).
+- **Deploy não dispara sozinho depois de um sync.** O `promote` empurra para o `main` com o
+  `GITHUB_TOKEN`, e push feito com esse token não dispara workflows `on: push`. Os `deploy-*`
+  (on push no `main`) **não rodam** depois de um sync; dispare à mão:
+  `gh workflow run deploy-backend.yml -R Preciosas-Semijoias/luxis` (idem para os outros).
+  O workflow de sync não tem permissão `actions: write` de propósito.
+
+Outros arquivos de `.github` que **não** são workflows (por exemplo `dependabot.yml`,
+`CODEOWNERS`, `.github/actions/**`) vêm do upstream como qualquer arquivo e passam a valer no
+PSJ assim que um sync entra no `main`.
 
 ## Trocar o domínio de e-mail
 
@@ -134,5 +176,33 @@ s{\@luxis\.(com\.br|dev|local|test|com)\b}{\@preciosas.$1}gi
 
 Para usar um domínio real, troque só o lado direito, por exemplo
 `{\@preciosassemijoias.com.br}` (escape o `@` como `\@`). Rode `bash psj/test/rebrand.test.sh`
-(ajuste as expectativas de e-mail no teste) e faça o commit no `main`; o próximo sync aplica.
+(ajuste as expectativas de e-mail no teste) e faça o commit no `main`. O sync diário só refaz a
+árvore quando o upstream muda; para aplicar já, rode o workflow com `force`
+(`gh workflow run sync-upstream.yml -R Preciosas-Semijoias/luxis -f force=true`).
 Em produção, defina também `EMAIL_FROM`.
+
+## Regras que mexem em formato
+
+- **Identificadores compostos** (`psj/rules.txt` seção 6b): "Luxis" encostada em letra,
+  dígito, `-` ou `_` vira "Preciosas" sem espaço (`X-Luxis-Client` → `X-Preciosas-Client`,
+  `IdentidadesDoLuxis` → `IdentidadesDaPreciosas`). A varredura final do `rebrand.sh` falha se
+  sobrar "Preciosas Semijoias" encostada num identificador (o `\n` de uma string não conta).
+- **Largura de linha** (seção 8): a marca nova é mais longa e algumas linhas passam de 80
+  colunas, o que o biome reprova. As regras quebram as formas já vistas (texto de JSX, tag com
+  atributos, `expect(...).toBe(...)`, propriedade depois de `expect(`, objeto de uma
+  propriedade, objeto literal de strings, `.setItem(...)`) do jeito do `biome format`
+  (conferido em `psj/test/expected/largura.tsx`). **Forma nova** que estoure 80 colunas faz o
+  `check` falhar e o sync vira PR de falha: acrescente a forma na seção 8, com caso na fixture,
+  e rode o workflow de novo.
+
+## Pendências
+
+- **Logo:** a tela de login ainda mostra "LUXIS": `luxis-light.png` só foi renomeado para
+  `preciosas-light.png`. Ponha a logo da Preciosas em
+  `psj/overlay/frontend/public/preciosas-light.png` (o overlay sobrescreve) e rode com `force`.
+- **Domínio de e-mail `preciosas.dev` é provisório:** troque na regra da seção 6 de
+  `psj/rules.txt` (ver "Trocar o domínio de e-mail").
+- **Stack renomeado não verificado de ponta a ponta:** o `docker compose` (projeto
+  `preciosas`), o seed completo e o login com ele não foram exercitados (o compose usa as
+  mesmas portas do de desenvolvimento do Luxis). Migrações e drift foram rodados em Postgres
+  real; testes e checagens passam.
