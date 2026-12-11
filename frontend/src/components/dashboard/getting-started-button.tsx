@@ -24,7 +24,7 @@ import { useShipmentsPage } from '@/hooks/use-shipments'
 import { useGetSuppliers } from '@/hooks/use-suppliers'
 import { useUsersPage } from '@/hooks/use-users'
 
-const DISMISS_KEY = 'luxis-getting-started-dismissed'
+const DISMISS_KEY = 'preciosas-getting-started-dismissed'
 
 type ChecklistItem = {
   key: 'supplier' | 'model' | 'batch' | 'reseller' | 'shipment' | 'sale'

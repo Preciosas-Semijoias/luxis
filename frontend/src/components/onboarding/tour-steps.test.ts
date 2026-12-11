@@ -112,11 +112,11 @@ describe('persistência por perfil', () => {
       removeItem: (k: string) => void store.delete(k)
     }
     expect(onboardingStorageKey('ADMIN')).toBe(
-      'luxis-onboarding-complete:ADMIN'
+      'preciosas-onboarding-complete:ADMIN'
     )
     expect(readTourCompleted('ADMIN', storage)).toBe(false)
     writeTourCompleted('ADMIN', true, storage)
-    expect(store.get('luxis-onboarding-complete:ADMIN')).toBe('true')
+    expect(store.get('preciosas-onboarding-complete:ADMIN')).toBe('true')
     expect(readTourCompleted('ADMIN', storage)).toBe(true)
     expect(readTourCompleted('RESELLER', storage)).toBe(false)
     writeTourCompleted('ADMIN', false, storage)

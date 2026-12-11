@@ -27,7 +27,7 @@
     "typecheck": "cd frontend && npx tsc --noEmit && cd ../backend && npx tsc --noEmit",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:reset": "docker compose rm -sfv postgres && docker volume rm -f luxis_postgres_data && docker compose up -d --wait postgres",
+    "db:reset": "docker compose rm -sfv postgres && docker volume rm -f preciosas_postgres_data && docker compose up -d --wait postgres",
     "db:logs": "docker compose logs -f postgres"
   },
   "devDependencies": {

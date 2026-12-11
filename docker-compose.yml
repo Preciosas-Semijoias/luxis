@@ -1,4 +1,4 @@
-# Ambiente de desenvolvimento do Luxis.
+# Ambiente de desenvolvimento do sistema.
 #
 #   npm run dev:setup    primeira vez: sobe tudo e cria o cenário de teste
 #   npm run dev:up       sobe tudo (dados preservados)
@@ -8,7 +8,7 @@
 # Tudo aqui é só para desenvolvimento: senhas e segredos são de teste.
 # Detalhes em docs/DEVELOPMENT.md.
 
-name: luxis
+name: preciosas
 
 x-node-app: &node-app
   image: node:26-bookworm-slim
@@ -33,14 +33,14 @@ services:
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-luxis}
+      POSTGRES_DB: ${DB_NAME:-preciosas}
     ports:
       - '${DB_PORT:-5433}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test:
-        ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-luxis}']
+        ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-preciosas}']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -64,9 +64,9 @@ services:
     environment:
       PORT: 4010
       DATA_DIR: /data
-      MOCKS_PUBLIC_URL: http://${LUXIS_DEV_HOST:-localhost}:4010
+      MOCKS_PUBLIC_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010
       MAILPIT_URL: http://mailpit:8025
-      MAILPIT_PUBLIC_URL: http://${LUXIS_DEV_HOST:-localhost}:8025
+      MAILPIT_PUBLIC_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:8025
     ports:
       - '4010:4010'
     healthcheck:
@@ -103,12 +103,12 @@ services:
       DB_PORT: 5432
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DB_NAME: ${DB_NAME:-luxis}
+      DB_NAME: ${DB_NAME:-preciosas}
       DB_SYNCHRONIZE: 'false'
       JWT_SECRET: dev-only-not-a-secret
       JWT_EXPIRATION_TIME: 7d
-      AUTH_COOKIE_NAME: luxis_auth_token
-      CORS_ORIGINS: http://localhost:3001,http://${LUXIS_DEV_HOST:-localhost}:3001
+      AUTH_COOKIE_NAME: preciosas_auth_token
+      CORS_ORIGINS: http://localhost:3001,http://${PRECIOSAS_DEV_HOST:-localhost}:3001
       LOG_LEVEL: info
       # Login rápido do painel de dev troca de perfil várias vezes por minuto
       AUTH_THROTTLE_LIMIT: 100
@@ -120,8 +120,8 @@ services:
       CLOUDINARY_URL: cloudinary://dev:dev@demo?upload_prefix=http://mocks:4010/cloudinary
       MAILERSEND_API_KEY: dev
       MAILERSEND_API_URL: http://mocks:4010/mailersend/v1
-      EMAIL_FROM: nao-responda@luxis.dev
-      EMAIL_RESET_PASSWORD_URL: http://${LUXIS_DEV_HOST:-localhost}:3001/reset-password
+      EMAIL_FROM: nao-responda@preciosas.dev
+      EMAIL_RESET_PASSWORD_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:3001/reset-password
     healthcheck:
       test:
         [
@@ -156,12 +156,12 @@ services:
       NEXT_PUBLIC_API_URL: http://backend:3000
       NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: demo
       NEXT_PUBLIC_CLOUDINARY_API_KEY: dev
-      NEXT_PUBLIC_CLOUDINARY_UPLOAD_URL: http://${LUXIS_DEV_HOST:-localhost}:4010/cloudinary/v1_1/demo/image/upload
-      NEXT_PUBLIC_MOCKS_URL: http://${LUXIS_DEV_HOST:-localhost}:4010
-      NEXT_PUBLIC_MAILPIT_URL: http://${LUXIS_DEV_HOST:-localhost}:8025
+      NEXT_PUBLIC_CLOUDINARY_UPLOAD_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010/cloudinary/v1_1/demo/image/upload
+      NEXT_PUBLIC_MOCKS_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:4010
+      NEXT_PUBLIC_MAILPIT_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:8025
       # Senha das contas do seed de desenvolvimento (login rápido do painel de dev)
-      NEXT_PUBLIC_DEV_PASSWORD: Luxis@2026dev
-      LUXIS_DEV_HOST: ${LUXIS_DEV_HOST:-}
+      NEXT_PUBLIC_DEV_PASSWORD: Preciosas@2026dev
+      PRECIOSAS_DEV_HOST: ${PRECIOSAS_DEV_HOST:-}
       # Atraso fixo em toda chamada ao backend (ex.: 800 para imitar 4G ruim)
       DEV_API_LATENCY_MS: ${DEV_API_LATENCY_MS:-0}
     depends_on:

@@ -18,7 +18,7 @@ npm run dev:down    # desliga tudo
 | API e Swagger | http://localhost:3000/api/docs |
 | Serviços simulados: imagens enviadas e e-mails (com links clicáveis) | http://localhost:4010 |
 | Caixa de e-mails (Mailpit) | http://localhost:8025 |
-| Postgres | `localhost:5433`, usuário e senha `postgres`, banco `luxis` |
+| Postgres | `localhost:5433`, usuário e senha `postgres`, banco `preciosas` |
 
 Não precisa de conta no Cloudinary nem no MailerSend: os dois são simulados em `dev/mock-services/server.mjs`.
 
@@ -28,13 +28,13 @@ Não precisa de conta no Cloudinary nem no MailerSend: os dois são simulados em
 
 ### Contas de teste
 
-O cenário (`npm run dev:reset`) cria tudo pelos casos de uso reais, então respeita as mesmas regras de produção. Senha de todas: `Luxis@2026dev`.
+O cenário (`npm run dev:reset`) cria tudo pelos casos de uso reais, então respeita as mesmas regras de produção. Senha de todas: `Preciosas@2026dev`.
 
 | Perfil | E-mail |
 | --- | --- |
-| Administradora | admin@luxis.dev |
-| Suporte | suporte@luxis.dev |
-| Revendedoras | marina@luxis.dev, renata@luxis.dev, julia@luxis.dev |
+| Administradora | admin@preciosas.dev |
+| Suporte | suporte@preciosas.dev |
+| Revendedoras | marina@preciosas.dev, renata@preciosas.dev, julia@preciosas.dev |
 
 Também cria um cadastro pendente (camila@), uma revendedora inativa (patricia@), pedidos de "esqueci a senha" e peças, romaneios, vendas, devoluções e transferências em todos os status.
 
@@ -54,7 +54,7 @@ Para imitar uma rede lenta em todas as chamadas: `DEV_API_LATENCY_MS=800 npm run
 Com o celular no mesmo Wi-Fi do computador:
 
 ```bash
-LUXIS_DEV_HOST=192.168.0.10 npm run dev:up   # use o IP do computador (o dev:up mostra qual é)
+PRECIOSAS_DEV_HOST=192.168.0.10 npm run dev:up   # use o IP do computador (o dev:up mostra qual é)
 ```
 
 e abra `http://192.168.0.10:3001` no telefone. As imagens e os links de e-mail já saem com esse endereço.

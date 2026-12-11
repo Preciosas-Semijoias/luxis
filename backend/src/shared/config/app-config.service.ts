@@ -43,7 +43,7 @@ export class AppConfigService {
   }
 
   getAuthCookieName(): string {
-    return this.config.get<string>('AUTH_COOKIE_NAME', 'luxis_auth_token')
+    return this.config.get<string>('AUTH_COOKIE_NAME', 'preciosas_auth_token')
   }
 
   getLogRules(): string | undefined {

@@ -1,0 +1,62 @@
+# Regras de rebrand Luxis -> Preciosas Semijoias.
+# Uma regra por linha: expressão perl s///, aplicada em ordem a cada arquivo de texto.
+# Linhas em branco e iniciadas por # são ignoradas. Específicas antes das genéricas.
+# Trabalha em bytes (UTF-8 passa intacto); escape \@ para arroba literal.
+
+# 1. URL do repositório: o remoto do PSJ continua chamado "luxis" (só o dono muda).
+s{Gabriel-Aguiar-Reis/luxis}{Preciosas-Semijoias/luxis}gi
+
+# 2. Senha de desenvolvimento (não pode virar "Preciosas Semijoias@2026dev").
+s{Luxis\@2026dev}{Preciosas\@2026dev}g
+
+# 3. URL de imagem placeholder (espaço quebraria a URL).
+s{text=Luxis\b}{text=Preciosas+Semijoias}g
+
+# 4. Saudações de boas-vindas (crase).
+s{Bem-vinda ao Luxis}{Bem-vinda à Preciosas Semijoias}g
+s{Bem-vindo ao Luxis}{Bem-vindo à Preciosas Semijoias}g
+
+# 5. "Luxis" como nome genérico do sistema em frase.
+s{\bIn Luxis you see\b}{In the system you see}g
+s{\b([Ii]n) Luxis\b}{$1 the system}g
+s{\b((?:[NnDdAa]|[Pp]el)?[Oo]) Luxis\b(?!\@)}{$1 sistema}g
+
+# 6. Domínio de e-mail. Regra única: troque aqui "preciosas.<tld>" quando houver domínio real.
+#    (noreply@luxis.com.br, @luxis.dev, @luxis.local, @luxis.test, @luxis.com)
+s{\@luxis\.(com\.br|dev|local|test|com)\b}{\@preciosas.$1}gi
+
+# 6b. Identificadores compostos: a marca encostada em letra, dígito, "-" ou "_" não pode ganhar
+#     espaço (cabeçalho HTTP, Sid de IAM, nomes). Específicas primeiro; depois uma genérica que
+#     troca por "Preciosas" (sem espaço). "\nLuxis" (quebra de linha em string) não conta.
+#     A varredura final do rebrand.sh falha se sobrar "Preciosas Semijoias" encostada assim.
+s{\bX-Luxis-}{X-Preciosas-}g
+s{IdentidadesDoLuxis}{IdentidadesDaPreciosas}g
+s{(?:(?<=[A-Za-z0-9_-])(?<!\\[nrt]))Luxis|Luxis(?=[A-Za-z0-9_-])}{Preciosas}g
+
+# 7. Genéricas. "luxis" minúsculo preserva o nome do repo GitHub (Preciosas-Semijoias/luxis)
+#    e o diretório do clone ("cd luxis").
+s{LUXIS}{PRECIOSAS}g
+s{Luxis}{Preciosas Semijoias}g
+s{(?<!Preciosas-Semijoias/)(?<!cd )luxis}{preciosas}g
+
+# 8. Largura de linha (biome: lineWidth 80, indentação 2). A marca nova é mais longa e algumas
+#    linhas do upstream passam de 80 colunas; o biome do PSJ falharia. Quebra só as formas
+#    abaixo, só em linhas com a marca e só quando passam de 80 colunas (contadas em caracteres),
+#    do jeito que o "biome format" quebraria (conferido em psj/test/expected/largura.tsx).
+#    Forma nova no upstream que estoure 80: o check falha e o sync vira PR; acrescente a forma aqui.
+#    8a. Texto filho de JSX numa linha: <span ...>Preciosas Semijoias</span>
+s~^([ \t]*)(<(\w+)\b[^<>\n]*>)([^<>\n]*Preciosas Semijoias[^<>\n]*)(</\3>)$~do { my ($i, $o, $x, $c, $m, $w) = ($1, $2, $4, $5, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$o\n$i  $x\n$i$c" : $m }~mge
+#    8b. expect(...preciosas...).toBe('v')
+s~^([ \t]*)(expect\(.*preciosas.*\)\.toBe\()('[^'\n]*')\)$~do { my ($i, $h, $v, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$h\n$i  $v\n$i)" : $m }~mge
+#    8c. Chamada cujo último argumento é objeto de uma propriedade: f('x', { name: '... Preciosas Semijoias' })
+s~^([ \t]*)(\S.*\(.*, )\{ (\w+: '[^'\n]*Preciosas Semijoias[^'\n]*') \}\)$~do { my ($i, $h, $p, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$h\{\n$i  $p\n$i})" : $m }~mge
+#    8d. Objeto literal de strings numa linha: { label: '...', email: 'x@preciosas.dev', area: '...' },
+s~^([ \t]*)\{ ((?:\w+: '[^'\n]*', )*\w+: '[^'\n]*preciosas[^'\n]*'(?:, \w+: '[^'\n]*')*) \}(,?)$~do { my ($i, $b, $t, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i\{\n" . join(",\n", map {; "$i  $_" } split(/, (?=\w+: ')/, $b)) . "\n$i}$t" : $m }~mgei
+#    8e. Tag JSX de abertura com atributos: <Document title={...} author="Preciosas Semijoias">
+s%^([ \t]*)<(\w+)((?: \w+=(?:"[^"\n]*"|\{[^\n]*?\}))+)>$%do { my ($i, $n, $a, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); (length($w) > 80 && $a =~ /Preciosas/) ? "$i<$n\n" . join("", map {; "$i  $_\n" } $a =~ / (\w+=(?:"[^"\n]*"|\{[^\n]*?\}))(?= \w+=|$)/g) . "$i>" : $m }%mge
+#    8f. expect(X).toBe(\n v\n) cuja 1ª linha passou de 80: expect(\n X\n).toBe(v)
+s%^([ \t]*)expect\(([^\n]*preciosas[^\n]*)\)\.toBe\(\n\1  ([^\n]+)\n\1\)$%do { my ($i, $x, $v, $m) = ($1, $2, $3, $&); my $w = "${i}expect($x).toBe("; my $n = "$i  $x"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "${i}expect(\n$i  $x\n$i).toBe($v)" : $m }%mge
+#    8g. Propriedade depois do argumento de expect(: (await f({...preciosas...})).statusCode
+s%^([ \t]*expect\(\n)([ \t]*)(\([^\n]*preciosas[^\n]*\))(\.\w+)$%do { my ($e, $i, $x, $p, $m) = ($1, $2, $3, $4, $&); my $w = "$i$x$p"; my $n = "$i$x"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "$e$i$x\n$i  $p" : $m }%mge
+#    8h. .setItem('...preciosas...', valor) numa linha: um argumento por linha
+s%^([ \t]*)(\S*\.setItem\()('[^'\n]*preciosas[^'\n]*'), ([^\n]+)\)$%do { my ($i, $h, $k, $v, $m, $w) = ($1, $2, $3, $4, $&, $&); my $n = "$i  $v"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "$i$h\n$i  $k,\n$i  $v\n$i)" : $m }%mge

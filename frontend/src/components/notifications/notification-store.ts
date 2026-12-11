@@ -69,7 +69,7 @@ export function useNotificationMarks(
   /** Lista completa e sem erro: só então limpa marcas antigas. */
   complete: boolean
 ) {
-  const key = `luxis:notifications:${storageKey}`
+  const key = `preciosas:notifications:${storageKey}`
   const raw = useStoredString(key)
   const marks = useMemo(() => parseMarks(raw), [raw])
 
@@ -109,7 +109,7 @@ export function useNotificationMarks(
 }
 
 export type HomeView = 'quick' | 'notifications'
-const HOME_VIEW_KEY = 'luxis:home-view'
+const HOME_VIEW_KEY = 'preciosas:home-view'
 
 /** Visualização escolhida na tela inicial (acesso rápido ou notificações). */
 export function useHomeView() {

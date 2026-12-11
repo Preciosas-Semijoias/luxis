@@ -81,6 +81,8 @@ describe('primeiros passos no cabeçalho', () => {
     expect(
       screen.queryByRole('button', { name: /Primeiros passos/ })
     ).not.toBeInTheDocument()
-    expect(localStorage.getItem('luxis-getting-started-dismissed')).toBe('true')
+    expect(localStorage.getItem('preciosas-getting-started-dismissed')).toBe(
+      'true'
+    )
   })
 })

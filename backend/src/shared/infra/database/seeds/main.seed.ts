@@ -49,7 +49,7 @@ import { OwnershipTransferStatus } from '@/modules/ownership-transfer/domain/enu
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 import { bulkFactor, seedBulk } from '@/shared/infra/database/seeds/bulk.seed'
 
-export const DEV_PASSWORD = 'Luxis@2026dev'
+export const DEV_PASSWORD = 'Preciosas@2026dev'
 
 const photo = (slug: string) => `https://picsum.photos/seed/${slug}/600/600.jpg`
 
@@ -77,7 +77,7 @@ const PEOPLE: PersonDef[] = [
     key: 'admin',
     name: 'Helena',
     surname: 'Albuquerque',
-    email: 'admin@luxis.dev',
+    email: 'admin@preciosas.dev',
     phone: '11990000001',
     city: 'São Paulo',
     uf: FederativeUnit.SP,
@@ -87,7 +87,7 @@ const PEOPLE: PersonDef[] = [
     key: 'suporte',
     name: 'Ricardo',
     surname: 'Tavares',
-    email: 'suporte@luxis.dev',
+    email: 'suporte@preciosas.dev',
     phone: '11990000002',
     city: 'São Paulo',
     uf: FederativeUnit.SP,
@@ -97,7 +97,7 @@ const PEOPLE: PersonDef[] = [
     key: 'marina',
     name: 'Marina',
     surname: 'Couto',
-    email: 'marina@luxis.dev',
+    email: 'marina@preciosas.dev',
     phone: '19991110001',
     city: 'Campinas',
     uf: FederativeUnit.SP,
@@ -107,7 +107,7 @@ const PEOPLE: PersonDef[] = [
     key: 'renata',
     name: 'Renata',
     surname: 'Figueiredo',
-    email: 'renata@luxis.dev',
+    email: 'renata@preciosas.dev',
     phone: '21992220002',
     city: 'Rio de Janeiro',
     uf: FederativeUnit.RJ,
@@ -117,7 +117,7 @@ const PEOPLE: PersonDef[] = [
     key: 'julia',
     name: 'Júlia',
     surname: 'Nogueira',
-    email: 'julia@luxis.dev',
+    email: 'julia@preciosas.dev',
     phone: '31993330003',
     city: 'Belo Horizonte',
     uf: FederativeUnit.MG,
@@ -127,7 +127,7 @@ const PEOPLE: PersonDef[] = [
     key: 'camila',
     name: 'Camila',
     surname: 'Duarte',
-    email: 'camila@luxis.dev',
+    email: 'camila@preciosas.dev',
     phone: '41994440004',
     city: 'Curitiba',
     uf: FederativeUnit.PR,
@@ -137,7 +137,7 @@ const PEOPLE: PersonDef[] = [
     key: 'patricia',
     name: 'Patrícia',
     surname: 'Lopes',
-    email: 'patricia@luxis.dev',
+    email: 'patricia@preciosas.dev',
     phone: '51995550005',
     city: 'Porto Alegre',
     uf: FederativeUnit.RS,
@@ -373,7 +373,7 @@ async function run(app: AppContext) {
   const payloads: Record<string, UserPayload> = {}
   const bootstrapAdmin: UserPayload = {
     id: '00000000-0000-4000-8000-000000000000' as UUID,
-    email: 'bootstrap@luxis.dev',
+    email: 'bootstrap@preciosas.dev',
     role: Role.ADMIN,
     status: UserStatus.ACTIVE,
     name: 'Bootstrap'
@@ -425,8 +425,8 @@ async function run(app: AppContext) {
   const resellers = ['marina', 'renata', 'julia']
 
   // Pedidos de "esqueci a senha": renata (pendente) e julia (aprovado)
-  const resetRenata = await requestReset.execute('renata@luxis.dev')
-  const resetJulia = await requestReset.execute('julia@luxis.dev')
+  const resetRenata = await requestReset.execute('renata@preciosas.dev')
+  const resetJulia = await requestReset.execute('julia@preciosas.dev')
   await approveReset.execute(String(resetJulia.id))
   await ds.query(
     `UPDATE password_reset_requests SET created_at = $1 WHERE id = $2`,
@@ -772,7 +772,7 @@ async function printSummary(ds: DataSource) {
   console.log(`Senha de todas as usuárias: ${DEV_PASSWORD}`)
   const users: { email: string; role: string; status: string }[] =
     await ds.query(
-      `SELECT email, role, status FROM users WHERE email LIKE '%@luxis.dev' AND email NOT SIMILAR TO '%[0-9]+@luxis.dev' ORDER BY role, email`
+      `SELECT email, role, status FROM users WHERE email LIKE '%@preciosas.dev' AND email NOT SIMILAR TO '%[0-9]+@preciosas.dev' ORDER BY role, email`
     )
   console.log('\nUsuárias com nome fixo (login rápido):')
   for (const u of users) {

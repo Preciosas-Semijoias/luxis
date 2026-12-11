@@ -1,4 +1,4 @@
-# Documentacao do Luxis
+# Documentacao do sistema
 
 Este diretorio concentra a documentacao tecnica e operacional do projeto.
 

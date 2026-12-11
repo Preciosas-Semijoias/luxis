@@ -282,7 +282,7 @@ export async function seedBulk(ctx: BulkContext, factor: number) {
     const name = choice(FIRST)
     const surname = `${choice(LAST)} ${choice(LAST)}`
     const [city, uf, cep] = CITIES[index % CITIES.length]
-    const email = `${ctx.slug(name)}.${ctx.slug(surname.split(' ')[0])}${index}@luxis.dev`
+    const email = `${ctx.slug(name)}.${ctx.slug(surname.split(' ')[0])}${index}@preciosas.dev`
     const user = await createUser.execute({
       name,
       surname,

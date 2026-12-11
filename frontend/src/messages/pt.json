@@ -2,7 +2,7 @@
   "Login": {
     "title": "Olá de novo!",
     "button": "Acessar",
-    "description": "Entre em sua conta Luxis para continuar.",
+    "description": "Entre em sua conta Preciosas Semijoias para continuar.",
     "email": "Email",
     "password": "Senha",
     "forgotPassword": "Esqueceu sua senha?",
@@ -1106,7 +1106,7 @@
       "label": "Administradora",
       "steps": {
         "welcome": {
-          "title": "Bem-vinda ao Luxis",
+          "title": "Bem-vinda à Preciosas Semijoias",
           "description": "Em 1 minuto você vê onde fica cada etapa, do cadastro do fornecedor à venda da revendedora."
         },
         "kpis": {
@@ -1190,7 +1190,7 @@
       "label": "Revendedora",
       "steps": {
         "welcome": {
-          "title": "Bem-vinda ao Luxis",
+          "title": "Bem-vinda à Preciosas Semijoias",
           "description": "Em 1 minuto você vê como receber peças, vender e acompanhar os pagamentos."
         },
         "kpis": {

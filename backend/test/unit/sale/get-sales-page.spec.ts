@@ -21,7 +21,7 @@ function setup() {
 }
 
 const userOf = (role: Role) =>
-  ({ id: 'u-1', email: 'u@luxis.dev', role }) as unknown as UserPayload
+  ({ id: 'u-1', email: 'u@preciosas.dev', role }) as unknown as UserPayload
 
 describe('GetSalesPageUseCase', () => {
   it('admin e suporte consultam todas as vendas', async () => {

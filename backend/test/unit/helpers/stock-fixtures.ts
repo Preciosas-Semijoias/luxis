@@ -12,7 +12,7 @@ import { FakeDataSource, FakeEntityManager } from './fake-entity-manager'
 export function makeUser(role: Role): UserPayload {
   return {
     id: randomUUID(),
-    email: `${role.toLowerCase()}@luxis.test`,
+    email: `${role.toLowerCase()}@preciosas.test`,
     role,
     status: UserStatus.ACTIVE,
     name: role

@@ -2,7 +2,7 @@
   "Login": {
     "title": "Welcome Back",
     "button": "Login",
-    "description": "Login to your Luxis account to continue.",
+    "description": "Login to your Preciosas Semijoias account to continue.",
     "email": "Email",
     "password": "Password",
     "forgotPassword": "Forgot your password?",
@@ -1106,7 +1106,7 @@
       "label": "Administrator",
       "steps": {
         "welcome": {
-          "title": "Welcome to Luxis",
+          "title": "Welcome to Preciosas Semijoias",
           "description": "In one minute you will see where each stage lives, from registering a supplier to a reseller's sale."
         },
         "kpis": {
@@ -1190,7 +1190,7 @@
       "label": "Reseller",
       "steps": {
         "welcome": {
-          "title": "Welcome to Luxis",
+          "title": "Welcome to Preciosas Semijoias",
           "description": "In one minute you will see how to receive pieces, sell and track payments."
         },
         "kpis": {

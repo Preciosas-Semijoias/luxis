@@ -16,8 +16,8 @@ O backend escuta em `0.0.0.0` e usa `PORT` fornecida pelo ambiente. O healthchec
 
 O `render.yaml` cria:
 
-1. banco `luxis-db`;
-2. servico Node `luxis-backend` com `rootDir: backend`;
+1. banco `preciosas-db`;
+2. servico Node `preciosas-backend` com `rootDir: backend`;
 3. build por `backend/build.sh`;
 4. start por `npm run start:prod`;
 5. variaveis de banco e aplicacao.
@@ -29,7 +29,7 @@ Segredos preenchidos manualmente no Render:
 - credenciais Cloudinary;
 - credenciais do superusuario inicial;
 - MailerSend (`MAILERSEND_API_KEY`) e `EMAIL_FROM`;
-- `EMAIL_RESET_PASSWORD_URL` = endereço do frontend + `/reset-password` (ex.: `https://luxis.vercel.app/reset-password`). O e-mail leva `<essa URL>/<token>`.
+- `EMAIL_RESET_PASSWORD_URL` = endereço do frontend + `/reset-password` (ex.: `https://preciosas.vercel.app/reset-password`). O e-mail leva `<essa URL>/<token>`.
 
 Sem `MAILERSEND_API_KEY` o backend sobe normalmente e só não envia e-mail: a administradora copia o link na tela e envia pelo WhatsApp.
 

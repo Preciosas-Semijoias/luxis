@@ -2,7 +2,7 @@
 
 ## Visao geral
 
-O Luxis e um monorepo npm com dois workspaces:
+O sistema e um monorepo npm com dois workspaces:
 
 - `backend`: API NestJS, dominio, persistencia, autenticacao e jobs de suporte.
 - `frontend`: aplicacao Next.js com App Router, internacionalizacao e cliente React Query.

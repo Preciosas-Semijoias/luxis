@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌟 Luxis
+# 🌟 Preciosas Semijoias
 
 ### Sistema Inteligente de Gestão de Estoque para Revendedores
 
@@ -22,11 +22,11 @@
 
 > **Documentação técnica**: [Índice](docs/README.md) | [Desenvolvimento](docs/DEVELOPMENT.md) | [Arquitetura](docs/ARCHITECTURE.md) | [API](docs/API.md) | [Operação](docs/OPERATIONS.md)
 
-## 🎯 Sobre o Luxis
+## 🎯 Sobre o sistema
 
-Luxis é uma **solução empresarial completa** projetada especificamente para revendedores e distribuidores que precisam de controle total sobre seu estoque, vendas e operações. Desenvolvido com as tecnologias mais modernas do mercado, Luxis combina **performance**, **segurança** e **escalabilidade** em uma plataforma intuitiva e poderosa.
+Preciosas Semijoias é uma **solução empresarial completa** projetada especificamente para revendedores e distribuidores que precisam de controle total sobre seu estoque, vendas e operações. Desenvolvido com as tecnologias mais modernas do mercado, Preciosas Semijoias combina **performance**, **segurança** e **escalabilidade** em uma plataforma intuitiva e poderosa.
 
-### 💡 Por que Luxis?
+### 💡 Por que Preciosas Semijoias?
 
 - **🎨 Interface Moderna**: Experiência de usuário excepcional com design responsivo e intuitivo
 - **🔐 Segurança de Nível Empresarial**: Autenticação JWT, controle de acesso baseado em funções (RBAC) e proteção contra ataques
@@ -113,7 +113,7 @@ Luxis é uma **solução empresarial completa** projetada especificamente para r
 
 ## 🏗️ Arquitetura
 
-Luxis é construído sobre uma arquitetura moderna, escalável e mantível:
+Preciosas Semijoias é construído sobre uma arquitetura moderna, escalável e mantível:
 
 ### Backend - Clean Architecture + DDD
 
@@ -255,7 +255,7 @@ frontend/
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/gabriel-aguiar-reis/luxis.git
+git clone https://github.com/Preciosas-Semijoias/luxis.git
 cd luxis
 
 # 2. Instale as dependências
@@ -343,7 +343,7 @@ npm run start              # Inicia backend + frontend simultaneamente
 
 ## 🔒 Segurança
 
-Luxis implementa as melhores práticas de segurança:
+Preciosas Semijoias implementa as melhores práticas de segurança:
 
 - ✅ **Autenticação JWT** com cookie de sessão httpOnly
 - ✅ **RBAC (Role-Based Access Control)** com CASL
@@ -368,7 +368,7 @@ Luxis implementa as melhores práticas de segurança:
 
 ## 🧪 Testes
 
-Luxis possui cobertura de testes abrangente:
+Preciosas Semijoias possui cobertura de testes abrangente:
 
 ```bash
 # Backend
@@ -388,7 +388,7 @@ npm run test:cov           # Relatório de cobertura
 
 ## 🌍 Internacionalização
 
-Luxis é multilíngue desde sua concepção:
+Preciosas Semijoias é multilíngue desde sua concepção:
 
 - 🇧🇷 **Português (pt)**
 - 🇺🇸 **English (en)**
@@ -474,7 +474,7 @@ Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
 ## 🙏 Agradecimentos
 
-Luxis foi construído utilizando tecnologias open-source incríveis. Agradecimentos especiais às comunidades de:
+Preciosas Semijoias foi construído utilizando tecnologias open-source incríveis. Agradecimentos especiais às comunidades de:
 
 - [NestJS](https://nestjs.com/)
 - [Next.js](https://nextjs.org/)

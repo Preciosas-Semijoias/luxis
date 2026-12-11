@@ -11,7 +11,7 @@ import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 
 const userOf = (role: Role) =>
-  ({ id: 'u-1', email: 'u@luxis.dev', role }) as unknown as UserPayload
+  ({ id: 'u-1', email: 'u@preciosas.dev', role }) as unknown as UserPayload
 
 const cases = [
   {

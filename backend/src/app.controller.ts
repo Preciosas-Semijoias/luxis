@@ -11,7 +11,7 @@ export class AppController {
   root() {
     return {
       status: 'ok',
-      service: 'luxis-backend',
+      service: 'preciosas-backend',
       environment: this.config.getNodeEnv()
     }
   }

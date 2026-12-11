@@ -2,7 +2,7 @@
 
 O frontend pode rodar sem backend e sem banco usando uma massa de dados em memoria interceptada pelo [MSW](https://mswjs.io/) no navegador.
 
-As chamadas para `/api/auth/*` e `/api/backend/*` sao respondidas pelo service worker do MSW quando `NEXT_PUBLIC_LUXIS_MOCK_API=true`.
+As chamadas para `/api/auth/*` e `/api/backend/*` sao respondidas pelo service worker do MSW quando `NEXT_PUBLIC_PRECIOSAS_MOCK_API=true`.
 
 ## Como iniciar
 
@@ -13,7 +13,7 @@ npm --prefix frontend run dev:mock
 A flag equivalente e:
 
 ```bash
-NEXT_PUBLIC_LUXIS_MOCK_API=true
+NEXT_PUBLIC_PRECIOSAS_MOCK_API=true
 ```
 
 O mock e desativado automaticamente em `NODE_ENV=production`.
@@ -22,9 +22,9 @@ O mock e desativado automaticamente em `NODE_ENV=production`.
 
 Qualquer senha e aceita. Use um destes emails para trocar o perfil hidratado:
 
-- `admin@luxis.local` - administrador
-- `marina@luxis.local` - revendedora ativa
-- `renata@luxis.local` - revendedora ativa
+- `admin@preciosas.local` - administrador
+- `marina@preciosas.local` - revendedora ativa
+- `renata@preciosas.local` - revendedora ativa
 
 ## Dados incluidos
 

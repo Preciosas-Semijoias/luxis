@@ -37,7 +37,7 @@ import { PostalCode } from '@/modules/user/domain/value-objects/postal-code.vo'
 import { Residence } from '@/modules/user/domain/value-objects/residence.vo'
 import { Email } from '@/shared/common/value-object/email.vo'
 
-const AUTH_COOKIE_NAME = 'luxis_auth_token'
+const AUTH_COOKIE_NAME = 'preciosas_auth_token'
 
 class InMemoryUserRepository extends UserRepository {
   findPage(): Promise<never> {
@@ -223,7 +223,7 @@ describe('Auth cookie flow (integration)', () => {
         new Name('Auth'),
         new Name('Admin'),
         new PhoneNumber('12912345678'),
-        new Email('auth.admin@luxis.com'),
+        new Email('auth.admin@preciosas.com'),
         PasswordHash.generate(new Password(password)),
         Role.ADMIN,
         new Residence(
@@ -283,7 +283,7 @@ describe('Auth cookie flow (integration)', () => {
     await seedActiveAdmin('Password123!')
 
     const response = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'Password123!'
     })
 
@@ -298,7 +298,7 @@ describe('Auth cookie flow (integration)', () => {
     await seedActiveAdmin('Password123!')
 
     const loginResponse = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'Password123!'
     })
 
@@ -314,7 +314,7 @@ describe('Auth cookie flow (integration)', () => {
     expect(verifyResponse.status).toBe(200)
     expect(verifyResponse.body.valid).toBe(true)
     expect(verifyResponse.body.user).toMatchObject({
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       role: 'ADMIN',
       status: 'ACTIVE',
       name: 'Auth Admin'
@@ -325,7 +325,7 @@ describe('Auth cookie flow (integration)', () => {
     await seedActiveAdmin('Password123!')
 
     const loginResponse = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'Password123!'
     })
 
@@ -355,7 +355,7 @@ describe('Auth cookie flow (integration)', () => {
     await seedActiveAdmin('Password123!')
 
     const loginResponse = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'Password123!'
     })
 
@@ -371,14 +371,14 @@ describe('Auth cookie flow (integration)', () => {
     expect(changePasswordResponse.status).toBe(204)
 
     const oldPasswordLogin = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'Password123!'
     })
 
     expect(oldPasswordLogin.status).toBe(401)
 
     const newPasswordLogin = await apiRequest('POST', '/auth/login', {
-      email: 'auth.admin@luxis.com',
+      email: 'auth.admin@preciosas.com',
       password: 'NewPassword123!'
     })
 

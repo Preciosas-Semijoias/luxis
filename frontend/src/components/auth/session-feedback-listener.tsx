@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'next-intl'
 
-const SESSION_EXPIRED_EVENT = 'luxis:session-expired'
+const SESSION_EXPIRED_EVENT = 'preciosas:session-expired'
 
 export function SessionFeedbackListener() {
   const t = useTranslations('Common')

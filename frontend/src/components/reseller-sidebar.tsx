@@ -148,7 +148,7 @@ export function ResellerSidebar({
                   <Package className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="font-semibold">Luxis</span>
+                  <span className="font-semibold">Preciosas Semijoias</span>
                   <span className="text-muted-foreground">
                     {t('ResellerArea')}
                   </span>

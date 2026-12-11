@@ -54,7 +54,7 @@ export const databaseConfig = (
         port: 5433,
         username: 'postgres',
         password: 'postgres',
-        database: 'luxis',
+        database: 'preciosas',
         entities,
         synchronize: false,
         retryAttempts: 0,

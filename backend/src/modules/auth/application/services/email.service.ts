@@ -79,7 +79,7 @@ export class EmailService {
     return this.send({
       to: params.email,
       name: params.name,
-      subject: 'Luxis: crie sua nova senha',
+      subject: 'Preciosas Semijoias: crie sua nova senha',
       html: `
         <p>${escapeHtml(greeting)}!</p>
         <p>Seu pedido de nova senha foi aprovado. Toque no botão abaixo para criar a nova senha:</p>
@@ -100,7 +100,7 @@ export class EmailService {
     return this.send({
       to: params.email,
       name: params.name,
-      subject: 'Luxis: pedido de nova senha não aprovado',
+      subject: 'Preciosas Semijoias: pedido de nova senha não aprovado',
       html: `
         <p>${escapeHtml(greeting)}!</p>
         <p>Seu pedido de nova senha não foi aprovado. Se foi você quem pediu, fale com a administradora ou faça um novo pedido.</p>
@@ -113,13 +113,13 @@ export class EmailService {
     if (!this.isEnabled()) return false
     const apiKey = this.configService.getMailersendApiKey() as string
     const fromEmail =
-      this.configService.getEmailFrom() || 'noreply@luxis.com.br'
+      this.configService.getEmailFrom() || 'noreply@preciosas.com.br'
 
     try {
       const apiUrl = this.configService.getMailersendApiUrl()
       if (apiUrl) {
         await this.sendViaHttp(apiUrl, apiKey, {
-          from: { email: fromEmail, name: 'Luxis' },
+          from: { email: fromEmail, name: 'Preciosas Semijoias' },
           to: [{ email: message.to, name: message.name || message.to }],
           subject: message.subject,
           html: message.html,
@@ -127,7 +127,7 @@ export class EmailService {
         })
       } else {
         const params = new EmailParams()
-          .setFrom(new Sender(fromEmail, 'Luxis'))
+          .setFrom(new Sender(fromEmail, 'Preciosas Semijoias'))
           .setTo([new Recipient(message.to, message.name)])
           .setSubject(message.subject)
           .setHtml(message.html)

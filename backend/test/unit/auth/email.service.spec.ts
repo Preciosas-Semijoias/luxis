@@ -57,11 +57,11 @@ describe('EmailService', () => {
       MAILERSEND_API_KEY: 'key',
       MAILERSEND_API_URL: 'http://mocks/mailersend/v1',
       EMAIL_RESET_PASSWORD_URL: 'https://app.test/reset-password',
-      EMAIL_FROM: 'nao-responda@luxis.dev'
+      EMAIL_FROM: 'nao-responda@preciosas.dev'
     })
 
     const sent = await service.sendPasswordResetApproved({
-      email: 'ana@luxis.dev',
+      email: 'ana@preciosas.dev',
       name: 'Ana <b>',
       token: 'tok'
     })
@@ -70,7 +70,7 @@ describe('EmailService', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('http://mocks/mailersend/v1/email')
     const body = JSON.parse(init.body)
-    expect(body.to).toEqual([{ email: 'ana@luxis.dev', name: 'Ana <b>' }])
+    expect(body.to).toEqual([{ email: 'ana@preciosas.dev', name: 'Ana <b>' }])
     expect(body.html).toContain('https://app.test/reset-password/tok')
     expect(body.html).toContain('Ana &lt;b&gt;')
     expect(body.html).not.toContain('Ana <b>')

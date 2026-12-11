@@ -159,7 +159,7 @@ function createSeed(): MockDb {
     name: vo('Gabriel'),
     surname: vo('Admin'),
     phone: vo('+5511999990000'),
-    email: vo('admin@luxis.local'),
+    email: vo('admin@preciosas.local'),
     passwordHash: 'mock',
     role: 'ADMIN',
     status: 'ACTIVE',
@@ -179,7 +179,7 @@ function createSeed(): MockDb {
     id: 'user-reseller-a',
     name: vo('Marina'),
     surname: vo('Costa'),
-    email: vo('marina@luxis.local'),
+    email: vo('marina@preciosas.local'),
     phone: vo('+5511988881111'),
     role: 'RESELLER'
   }
@@ -188,7 +188,7 @@ function createSeed(): MockDb {
     id: 'user-reseller-b',
     name: vo('Renata'),
     surname: vo('Lima'),
-    email: vo('renata@luxis.local'),
+    email: vo('renata@preciosas.local'),
     phone: vo('+5511977772222'),
     role: 'RESELLER'
   }
@@ -197,7 +197,7 @@ function createSeed(): MockDb {
     id: 'user-pending',
     name: vo('Clara'),
     surname: vo('Pendente'),
-    email: vo('clara@luxis.local'),
+    email: vo('clara@preciosas.local'),
     phone: vo('+5511966663333'),
     role: 'UNASSIGNED',
     status: 'PENDING'
@@ -372,7 +372,7 @@ function createSeed(): MockDb {
     passwordResetRequests: [
       {
         id: 'reset-001',
-        email: vo('marina@luxis.local'),
+        email: vo('marina@preciosas.local'),
         status: 'PENDING',
         createdAt: iso(1)
       }
@@ -980,7 +980,7 @@ async function route(pathname: string, request: Request): Promise<MockResult> {
   if (pathname === '/auth/forgot-password') {
     database.passwordResetRequests.unshift({
       id: id('reset'),
-      email: vo(String(body.email ?? 'mock@luxis.local')),
+      email: vo(String(body.email ?? 'mock@preciosas.local')),
       status: 'PENDING',
       createdAt: new Date().toISOString()
     })
@@ -1367,7 +1367,7 @@ async function route(pathname: string, request: Request): Promise<MockResult> {
       id: id('user'),
       name: vo(body.name ?? 'Nova'),
       surname: vo(body.surname ?? 'Revendedora'),
-      email: vo(body.email ?? `user-${Date.now()}@luxis.local`),
+      email: vo(body.email ?? `user-${Date.now()}@preciosas.local`),
       phone: vo(body.phone ?? '+5511000000000'),
       role: body.role ?? 'RESELLER',
       status: body.status ?? 'ACTIVE'
@@ -1381,7 +1381,7 @@ async function route(pathname: string, request: Request): Promise<MockResult> {
       id: id('user'),
       name: vo(body.name ?? 'Cadastro'),
       surname: vo(body.surname ?? 'Pendente'),
-      email: vo(body.email ?? `signup-${Date.now()}@luxis.local`),
+      email: vo(body.email ?? `signup-${Date.now()}@preciosas.local`),
       phone: vo(body.phone ?? '+5511000000000'),
       role: 'UNASSIGNED',
       status: 'PENDING'
@@ -1434,7 +1434,7 @@ function toHttpResponse(response: MockResult) {
 export const handlers = [
   http.post('/api/auth/login', async ({ request }) => {
     const body = await readBody(request)
-    const email = String(body.email ?? 'admin@luxis.local')
+    const email = String(body.email ?? 'admin@preciosas.local')
     currentUserId =
       database.users.find((user) => user.email.value === email)?.id ??
       'user-admin'

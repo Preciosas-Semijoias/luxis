@@ -21,8 +21,8 @@ import { HeaderMenuItem } from '@/components/layout/header-menu'
 import { HeaderActions } from '@/components/layout/page-shell'
 import { KpiStripContext } from '@/components/kpi/kpi'
 
-const STORAGE_PREFIX = 'luxis:kpis:collapsed:'
-const CHANGE_EVENT = 'luxis:kpis-collapsed'
+const STORAGE_PREFIX = 'preciosas:kpis:collapsed:'
+const CHANGE_EVENT = 'preciosas:kpis-collapsed'
 
 function subscribe(callback: () => void) {
   window.addEventListener('storage', callback)

@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = await fetch(
-      'https://api.luxis.com.br/auth/forgot-password',
+      'https://api.preciosas.com.br/auth/forgot-password',
       {
         method: 'POST',
         headers: {

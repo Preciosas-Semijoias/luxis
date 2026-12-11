@@ -1,0 +1,294 @@
+# Sincroniza o main do upstream (Gabriel-Aguiar-Reis/luxis) com a marca do PSJ.
+# A lógica fica em psj/sync.sh e psj/checks.sh (testados em psj/test); aqui só se orquestra.
+#
+# Jobs (o código do upstream só roda no job "checks", que não tem escrita):
+#   sync     (contents: write)  psj/sync.sh + push da branch sync/upstream. Não roda npm.
+#   checks   (contents: read)   checkout do SHA exato do sync, sem credencial e sem cache;
+#                               npm ci + psj/checks.sh.
+#   promote  (contents: write)  só com sync ok e checks verde: empurra esse SHA para o main
+#                               (fast-forward, sem force). Não roda npm.
+#   report   (pull-requests: write)  sync ok mas rebrand/checks vermelhos: abre/atualiza a PR.
+#                               Não faz checkout nem roda código do upstream.
+# Ver psj/README.md.
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Refazer mesmo com o upstream já integrado (aplica regras novas de psj/ ao mesmo upstream)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/Gabriel-Aguiar-Reis/luxis.git
+  SYNC_BRANCH: sync/upstream
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      rc: ${{ steps.sync.outputs.rc }}
+      rebrand: ${{ steps.sync.outputs.rebrand }}
+      base_sha: ${{ steps.sync.outputs.base_sha }}
+      upstream_sha: ${{ steps.sync.outputs.upstream_sha }}
+      sync_sha: ${{ steps.sync.outputs.sync_sha }}
+    steps:
+      - name: Checkout do main do PSJ
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Identidade do commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Sincronizar e rebrandar (psj/sync.sh)
+        id: sync
+        env:
+          SYNC_WARNINGS_FILE: ${{ runner.temp }}/sync-logs/warnings.md
+          # Agendado não tem inputs: vira "false". Vai por env, nunca interpolado no script.
+          SYNC_FORCE: ${{ inputs.force == true && 'true' || 'false' }}
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/sync-logs"
+          bash psj/sync.sh 2>&1 | tee "$RUNNER_TEMP/sync-logs/sync.log"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # 0 = ok ou nada a fazer; 3 = rebrand falhou (commit de falha feito, segue para a PR)
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
+            echo "::error::psj/sync.sh falhou (rc=$rc) antes de criar o commit de sync"
+            exit "$rc"
+          fi
+
+      # A branch é refeita a partir do main a cada execução, então não é fast-forward da
+      # anterior: só ela é sobrescrita (com lease). O main nunca recebe push neste job.
+      - name: Empurrar a branch de sync
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_SHA: ${{ steps.sync.outputs.sync_sha }}
+        run: |
+          set -euo pipefail
+          [ -n "$SYNC_SHA" ] || { echo "::error::psj/sync.sh não informou sync_sha"; exit 1; }
+          [ "$(git rev-parse HEAD)" = "$SYNC_SHA" ] || { echo "::error::HEAD difere do sync_sha"; exit 1; }
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            push --force-with-lease="refs/heads/$SYNC_BRANCH" origin "$SYNC_SHA:refs/heads/$SYNC_BRANCH"
+
+      - name: Guardar logs do sync
+        if: always() && steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-logs
+          path: ${{ runner.temp }}/sync-logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  checks:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true' && needs.sync.outputs.rc == '0' && needs.sync.outputs.rebrand == 'ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout do commit de sync (SHA exato)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.sync.outputs.sync_sha }}
+          persist-credentials: false
+
+      - name: Conferir o SHA
+        env:
+          SYNC_SHA: ${{ needs.sync.outputs.sync_sha }}
+        run: |
+          [ "$(git rev-parse HEAD)" = "$SYNC_SHA" ] || { echo "::error::checkout não está no sync_sha"; exit 1; }
+
+      # Sem cache: npm ci roda scripts do upstream e não deve envenenar um cache compartilhado.
+      - name: Setup do Node (versão do .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Checagens (psj/checks.sh)
+        env:
+          CHECKS_SUMMARY: ${{ runner.temp }}/checks-logs/checks-summary.txt
+          CHECKS_LOG: ${{ runner.temp }}/checks-logs/checks.log
+        run: |
+          mkdir -p "$RUNNER_TEMP/checks-logs"
+          bash psj/checks.sh
+
+      - name: Guardar logs das checagens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks-logs
+          path: ${{ runner.temp }}/checks-logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ÚNICO caminho para o main: sync ok (rc 0, rebrand ok) e job checks com sucesso.
+  # Empurra o SHA testado, não HEAD; sem force: se o main andou, falha.
+  promote:
+    needs: [sync, checks]
+    if: >-
+      needs.sync.result == 'success' &&
+      needs.checks.result == 'success' &&
+      needs.sync.outputs.changed == 'true' &&
+      needs.sync.outputs.rc == '0' &&
+      needs.sync.outputs.rebrand == 'ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout (só git, nenhum código é executado)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Promover o SHA testado para o main (fast-forward)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SYNC_SHA: ${{ needs.sync.outputs.sync_sha }}
+          BASE_SHA: ${{ needs.sync.outputs.base_sha }}
+          UPSTREAM_SHA: ${{ needs.sync.outputs.upstream_sha }}
+        run: |
+          set -euo pipefail
+          auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
+          git "${auth[@]}" fetch --quiet --no-tags origin "refs/heads/main:refs/remotes/origin/main" "refs/heads/$SYNC_BRANCH:refs/remotes/origin/$SYNC_BRANCH"
+          git cat-file -e "$SYNC_SHA^{commit}" || { echo "::error::sync_sha $SYNC_SHA não encontrado"; exit 1; }
+          remote_main="$(git rev-parse refs/remotes/origin/main)"
+          if [ "$remote_main" != "$BASE_SHA" ]; then
+            echo "::error::O main andou durante o job ($BASE_SHA -> $remote_main). Nada foi empurrado; rode o workflow de novo."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$remote_main" "$SYNC_SHA"; then
+            echo "::error::$SYNC_SHA não descende do main; não promovo."
+            exit 1
+          fi
+          if [ "$(git rev-parse "$SYNC_SHA^")" != "$BASE_SHA" ]; then
+            echo "::error::O commit de sync não é filho direto do main do início do job; não promovo."
+            exit 1
+          fi
+          if ! git "${auth[@]}" push origin "$SYNC_SHA:refs/heads/main"; then
+            echo "::error::Push para o main rejeitado (o main andou ou há proteção de branch). Nada foi forçado."
+            exit 1
+          fi
+          echo "### Upstream \`${UPSTREAM_SHA:0:8}\` integrado no main (\`${SYNC_SHA:0:8}\`)" >> "$GITHUB_STEP_SUMMARY"
+          # Uma PR de falha anterior da branch de sync fica obsoleta.
+          pr="$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json number --jq '.[0].number // empty' || true)"
+          if [ -n "$pr" ]; then
+            gh pr close "$pr" --comment "Obsoleta: o upstream \`${UPSTREAM_SHA:0:8}\` foi integrado no main pelo sync." \
+              || echo "::warning::Não consegui fechar a PR #$pr; feche à mão."
+          fi
+
+  # Vermelho: rebrand falhou (rc 3) ou checks não passou. A branch já foi empurrada pelo job
+  # sync; aqui só a PR. Sem checkout, sem código do upstream. O job termina vermelho.
+  report:
+    needs: [sync, checks]
+    if: >-
+      !cancelled() &&
+      needs.sync.result == 'success' &&
+      needs.sync.outputs.changed == 'true' &&
+      (needs.sync.outputs.rc == '3' || needs.checks.result != 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Baixar logs
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/logs
+
+      - name: Abrir/atualizar PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RC: ${{ needs.sync.outputs.rc }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          UPSTREAM_SHA: ${{ needs.sync.outputs.upstream_sha }}
+          SYNC_SHA: ${{ needs.sync.outputs.sync_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          L="$RUNNER_TEMP/logs"
+          BODY="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "Sincronização automática com o upstream \`$UPSTREAM_SHA\` **não** entrou no main."
+            echo
+            echo "**Não faça merge desta PR: ela contém o que NÃO passou nas checagens. Corrija as regras no main e rode o workflow de novo.**"
+            echo
+            echo "Commit desta branch: \`$SYNC_SHA\`. Execução: $RUN_URL"
+            echo
+            if [ "$RC" = "3" ]; then
+              echo "**Motivo:** o rebrand (\`psj/rebrand.sh\`) falhou; o commit está marcado \"rebrand FALHOU\"."
+            elif [ -s "$L/checks-logs/checks-summary.txt" ]; then
+              echo "**Motivo:** checagens (job \`checks\`: $CHECKS_RESULT)"
+              echo
+              echo '```'
+              cat "$L/checks-logs/checks-summary.txt"
+              echo '```'
+            else
+              echo "**Motivo:** o job \`checks\` terminou como \`$CHECKS_RESULT\` sem resumo (falha no setup?). Veja a execução."
+            fi
+            echo
+            if [ -s "$L/sync-logs/warnings.md" ]; then cat "$L/sync-logs/warnings.md"; echo; fi
+            echo "<details><summary>Log do sync (fim)</summary>"
+            echo
+            echo '```'
+            tail -n 80 "$L/sync-logs/sync.log" 2>/dev/null | tail -c 20000 || true
+            echo '```'
+            echo "</details>"
+            echo
+            echo "<details><summary>Log das checagens (fim)</summary>"
+            echo
+            echo '```'
+            tail -n 200 "$L/checks-logs/checks.log" 2>/dev/null | tail -c 30000 || true
+            echo '```'
+            echo "</details>"
+            echo
+            echo "Veja \`psj/README.md\` (seção \"Quando falha\")."
+          } > "$BODY"
+
+          TITLE="chore(sync): upstream ${UPSTREAM_SHA:0:8} (falhou)"
+          COMPARE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$SYNC_BRANCH"
+          pr="$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$pr" ]; then
+            if ! gh pr edit "$pr" --title "$TITLE" --body-file "$BODY"; then
+              echo "::error::Não consegui atualizar a PR #$pr. A branch $SYNC_BRANCH foi empurrada: $COMPARE"
+              exit 1
+            fi
+            where="PR #$pr (atualizada)"
+          else
+            if ! gh pr create --base main --head "$SYNC_BRANCH" --title "$TITLE" --body-file "$BODY"; then
+              echo "::error::Não consegui abrir a PR (Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' pode estar desligada). A branch $SYNC_BRANCH foi empurrada; abra a PR à mão: $COMPARE"
+              exit 1
+            fi
+            where="PR nova para $SYNC_BRANCH"
+          fi
+          cat "$BODY" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Sync não promovido para o main; ver $where."
+          exit 1

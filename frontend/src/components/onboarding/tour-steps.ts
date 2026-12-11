@@ -197,7 +197,7 @@ export function tourKeyAction(key: string): TourKeyAction {
   }
 }
 
-const STORAGE_PREFIX = 'luxis-onboarding-complete'
+const STORAGE_PREFIX = 'preciosas-onboarding-complete'
 
 /** Chave de conclusão por perfil: cada papel tem o seu próprio tour. */
 export function onboardingStorageKey(role: TourRole) {

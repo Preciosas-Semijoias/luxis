@@ -305,7 +305,7 @@ export function DataTable<TData extends RowData>({
     ]
   )
   const [prefs, setPrefs, resetPrefs] = usePersistedState<Prefs>(
-    storageKey ? `luxis:table:${storageKey}:v1` : undefined,
+    storageKey ? `preciosas:table:${storageKey}:v1` : undefined,
     defaultPrefs
   )
   const setPref = useCallback(

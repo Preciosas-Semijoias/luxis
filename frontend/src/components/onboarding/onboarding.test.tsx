@@ -51,7 +51,7 @@ function loginAs(role: 'ADMIN' | 'ASSISTANT' | 'RESELLER') {
   })
 }
 
-const KEY = 'luxis-onboarding-complete:RESELLER'
+const KEY = 'preciosas-onboarding-complete:RESELLER'
 
 describe('tour de primeiro acesso', () => {
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('tour de primeiro acesso', () => {
     await renderWithIntl(<OnboardingModal />)
 
     const dialog = await screen.findByRole('dialog', {
-      name: 'Bem-vinda ao Luxis'
+      name: 'Bem-vinda à Preciosas Semijoias'
     })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
     expect(dialog).toHaveAccessibleDescription(/receber peças/)
@@ -98,7 +98,9 @@ describe('tour de primeiro acesso', () => {
   it('setas do teclado navegam e Esc pula (marcando como visto)', async () => {
     loginAs('RESELLER')
     await renderWithIntl(<OnboardingModal />)
-    await screen.findByRole('dialog', { name: 'Bem-vinda ao Luxis' })
+    await screen.findByRole('dialog', {
+      name: 'Bem-vinda à Preciosas Semijoias'
+    })
 
     fireEvent.keyDown(document.body, { key: 'ArrowRight' })
     expect(
@@ -106,7 +108,9 @@ describe('tour de primeiro acesso', () => {
     ).toBeInTheDocument()
     fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
     expect(
-      await screen.findByRole('dialog', { name: 'Bem-vinda ao Luxis' })
+      await screen.findByRole('dialog', {
+        name: 'Bem-vinda à Preciosas Semijoias'
+      })
     ).toBeInTheDocument()
 
     fireEvent.keyDown(document.body, { key: 'Escape' })
@@ -182,11 +186,13 @@ describe('tour de primeiro acesso', () => {
   })
 
   it('usa uma chave de conclusão por perfil', async () => {
-    localStorage.setItem('luxis-onboarding-complete:ADMIN', 'true')
+    localStorage.setItem('preciosas-onboarding-complete:ADMIN', 'true')
     loginAs('RESELLER')
     await renderWithIntl(<OnboardingModal />)
     expect(
-      await screen.findByRole('dialog', { name: 'Bem-vinda ao Luxis' })
+      await screen.findByRole('dialog', {
+        name: 'Bem-vinda à Preciosas Semijoias'
+      })
     ).toBeInTheDocument()
   })
 

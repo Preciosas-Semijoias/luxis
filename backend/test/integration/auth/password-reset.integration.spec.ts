@@ -39,7 +39,7 @@ import { PostalCode } from '@/modules/user/domain/value-objects/postal-code.vo'
 import { Residence } from '@/modules/user/domain/value-objects/residence.vo'
 import { Email } from '@/shared/common/value-object/email.vo'
 
-const AUTH_COOKIE_NAME = 'luxis_auth_token'
+const AUTH_COOKIE_NAME = 'preciosas_auth_token'
 
 class InMemoryUserRepository extends UserRepository {
   findPage(): Promise<never> {
@@ -343,13 +343,13 @@ describe('Password reset flow (integration)', () => {
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Reseller',
       surname: 'User',
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       password: 'Password123!',
       role: Role.RESELLER
     })
 
     const response = await apiRequest('POST', '/auth/forgot-password', {
-      email: 'reseller.user@luxis.com'
+      email: 'reseller.user@preciosas.com'
     })
 
     expect(response.status).toBe(202)
@@ -364,7 +364,7 @@ describe('Password reset flow (integration)', () => {
 
   it('answers the same for an unknown email (no account enumeration)', async () => {
     const response = await apiRequest('POST', '/auth/forgot-password', {
-      email: 'nobody@luxis.com'
+      email: 'nobody@preciosas.com'
     })
 
     expect(response.status).toBe(202)
@@ -376,7 +376,7 @@ describe('Password reset flow (integration)', () => {
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Admin',
       surname: 'User',
-      email: 'admin.user@luxis.com',
+      email: 'admin.user@preciosas.com',
       password: 'Password123!',
       role: Role.ADMIN
     })
@@ -384,13 +384,13 @@ describe('Password reset flow (integration)', () => {
       id: '22222222-2222-4222-8222-222222222222',
       name: 'Reseller',
       surname: 'User',
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       password: 'Password123!',
       role: Role.RESELLER
     })
 
     const requestResponse = await apiRequest('POST', '/auth/forgot-password', {
-      email: 'reseller.user@luxis.com'
+      email: 'reseller.user@preciosas.com'
     })
 
     expect(requestResponse.status).toBe(202)
@@ -399,7 +399,7 @@ describe('Password reset flow (integration)', () => {
     const resetToken = createdRequest.token as string
 
     const adminCookie = await loginAndGetCookie(
-      'admin.user@luxis.com',
+      'admin.user@preciosas.com',
       'Password123!'
     )
 
@@ -427,7 +427,7 @@ describe('Password reset flow (integration)', () => {
     expect(approveResponse.status).toBe(200)
     expect(approveResponse.body).toEqual({ emailSent: true })
     expect(emailService.sendPasswordResetApproved).toHaveBeenCalledWith({
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       name: 'Reseller User',
       token: resetToken
     })
@@ -449,13 +449,13 @@ describe('Password reset flow (integration)', () => {
     expect(resetResponse.status).toBe(204)
 
     const oldPasswordLogin = await apiRequest('POST', '/auth/login', {
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       password: 'Password123!'
     })
     expect(oldPasswordLogin.status).toBe(401)
 
     const newPasswordLogin = await apiRequest('POST', '/auth/login', {
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       password: 'NewPassword123!'
     })
     expect(newPasswordLogin.status).toBe(204)
@@ -471,7 +471,7 @@ describe('Password reset flow (integration)', () => {
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Admin',
       surname: 'User',
-      email: 'admin.user@luxis.com',
+      email: 'admin.user@preciosas.com',
       password: 'Password123!',
       role: Role.ADMIN
     })
@@ -479,13 +479,13 @@ describe('Password reset flow (integration)', () => {
       id: '22222222-2222-4222-8222-222222222222',
       name: 'Reseller',
       surname: 'User',
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       password: 'Password123!',
       role: Role.RESELLER
     })
 
     const requestResponse = await apiRequest('POST', '/auth/forgot-password', {
-      email: 'reseller.user@luxis.com'
+      email: 'reseller.user@preciosas.com'
     })
 
     expect(requestResponse.status).toBe(202)
@@ -493,7 +493,7 @@ describe('Password reset flow (integration)', () => {
     const resetRequestId = createdRequest.id as string
     const resetToken = createdRequest.token as string
     const adminCookie = await loginAndGetCookie(
-      'admin.user@luxis.com',
+      'admin.user@preciosas.com',
       'Password123!'
     )
 
@@ -507,7 +507,7 @@ describe('Password reset flow (integration)', () => {
     expect(rejectResponse.status).toBe(200)
     expect(rejectResponse.body).toEqual({ emailSent: true })
     expect(emailService.sendPasswordResetRejected).toHaveBeenCalledWith({
-      email: 'reseller.user@luxis.com',
+      email: 'reseller.user@preciosas.com',
       name: 'Reseller User'
     })
 

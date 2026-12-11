@@ -30,7 +30,7 @@ function setup(inventoryProducts?: string[]) {
 }
 
 const userOf = (role: Role) =>
-  ({ id: 'u-1', email: 'u@luxis.dev', role }) as unknown as UserPayload
+  ({ id: 'u-1', email: 'u@preciosas.dev', role }) as unknown as UserPayload
 
 describe('GetProductsPageUseCase', () => {
   it('admin e suporte consultam todo o universo (sem escopo)', async () => {

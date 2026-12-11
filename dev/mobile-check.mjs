@@ -19,7 +19,7 @@ const APP_URL = (process.env.APP_URL ?? 'http://localhost:3001').replace(
   /\/+$/,
   ''
 )
-const PASSWORD = process.env.DEV_PASSWORD ?? 'Luxis@2026dev'
+const PASSWORD = process.env.DEV_PASSWORD ?? 'Preciosas@2026dev'
 const OUT = join(import.meta.dirname, '.mobile-report')
 
 const CHROME_CANDIDATES = [
@@ -38,7 +38,7 @@ if (!executablePath) {
 const SCENARIOS = [
   {
     name: 'revendedora',
-    email: 'marina@luxis.dev',
+    email: 'marina@preciosas.dev',
     login: '/pt/login',
     pages: [
       '/pt/my-space',
@@ -54,7 +54,7 @@ const SCENARIOS = [
   },
   {
     name: 'admin',
-    email: 'admin@luxis.dev',
+    email: 'admin@preciosas.dev',
     login: '/pt/admin-login',
     pages: [
       '/pt/home',
@@ -180,7 +180,7 @@ for (const scenario of SCENARIOS) {
   // Não abrir o tour nem o painel de dev nas capturas
   await page.evaluateOnNewDocument(() => {
     for (const role of ['ADMIN', 'ASSISTANT', 'RESELLER']) {
-      localStorage.setItem(`luxis-onboarding-complete:${role}`, 'true')
+      localStorage.setItem(`preciosas-onboarding-complete:${role}`, 'true')
     }
   })
 

@@ -1,7 +1,7 @@
 import { defineConfig } from 'orval'
 
 export default defineConfig({
-  luxis: {
+  preciosas: {
     input: {
       // Usar arquivo local gerado pelo backend (npm run generate:spec no backend)
       // Para usar o servidor ao vivo: target: 'http://localhost:3000/api/docs-json'

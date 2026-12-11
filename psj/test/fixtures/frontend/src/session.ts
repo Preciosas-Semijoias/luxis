@@ -1,0 +1,7 @@
+const k = "luxis_auth_token"
+const e = "a@luxis.dev"
+const r = "noreply@luxis.com.br"
+const l = "x@luxis.local"
+const t = "x@luxis.test"
+const c = "x@luxis.com"
+const p = "Luxis@2026dev"

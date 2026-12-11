@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 
 const isMockApiEnabled =
   process.env.NODE_ENV !== 'production' &&
-  process.env.NEXT_PUBLIC_LUXIS_MOCK_API === 'true'
+  process.env.NEXT_PUBLIC_PRECIOSAS_MOCK_API === 'true'
 
 let workerStartPromise: Promise<unknown> | undefined
 

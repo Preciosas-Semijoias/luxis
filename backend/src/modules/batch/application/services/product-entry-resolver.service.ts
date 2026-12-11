@@ -55,7 +55,7 @@ export class ProductEntryResolver {
           new Description(''),
           new ImageURL(
             entry.photoUrl ??
-              'https://dummyimage.com/500x500/cccccc/000000.png&text=Luxis'
+              'https://dummyimage.com/500x500/cccccc/000000.png&text=Preciosas+Semijoias'
           )
         )
       )
