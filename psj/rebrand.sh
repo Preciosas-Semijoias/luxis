@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Uso: psj/rebrand.sh <diretório-alvo>
+# Aplica psj/rules.txt aos arquivos de texto do alvo, renomeia arquivos com "luxis" no nome,
+# copia psj/overlay/** e verifica que não sobrou "luxis" fora das exceções. Idempotente.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET="${1:?uso: rebrand.sh <diretório-alvo>}"
+TARGET="$(cd "$TARGET" && pwd)"
+RULES="$HERE/rules.txt"
+
+# Exceções: nunca reescritas nem varridas.
+is_excluded() {
+  local p="$1" base="${1##*/}"
+  case "$p" in
+    .git/*|.superpowers/*|docs/superpowers/*|.github/workflows/*|psj/*|node_modules/*|*/node_modules/*) return 0 ;;
+  esac
+  case "$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')" in
+    *lock*) return 0 ;;
+  esac
+  return 1
+}
+
+cd "$TARGET"
+
+# Lista de arquivos (relativos), separados por NUL.
+list_files() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ "$(git rev-parse --show-toplevel)" = "$TARGET" ]; then
+    git ls-files -z --cached --others --exclude-standard
+  else
+    find . \( -name .git -o -name node_modules \) -prune -o -type f -print0
+  fi
+}
+
+# Arquivos de texto não excluídos.
+TEXT_FILES=()
+collect() {
+  TEXT_FILES=()
+  local f
+  while IFS= read -r -d '' f; do
+    f="${f#./}"
+    [ -f "$f" ] || continue
+    is_excluded "$f" && continue
+    [ -s "$f" ] || continue
+    grep -Iq . "$f" 2>/dev/null || continue
+    TEXT_FILES+=("$f")
+  done < <(list_files)
+}
+
+# 1. Regras de conteúdo.
+collect
+CHANGED=0
+if [ "${#TEXT_FILES[@]}" -gt 0 ]; then
+  CHANGED=$(printf '%s\0' "${TEXT_FILES[@]}" | RULES="$RULES" perl -0777 -e '
+    open my $rf, "<", $ENV{RULES} or die "sem rules.txt: $!";
+    my @rules = do { local $/ = "\n"; grep { !/^\s*(#|$)/ } map { chomp; $_ } <$rf> };
+    my $code = "sub { my \$c = shift;\n" . join("", map { "{ local \$_ = \$c; $_; \$c = \$_; }\n" } @rules) . "return \$c }";
+    my $apply = eval $code or die "regra inválida: $@";
+    my $n = 0;
+    local $/ = "\0";
+    while (my $path = <STDIN>) {
+      chomp $path;
+      open my $in, "<:raw", $path or die "$path: $!";
+      local $/ = undef; my $old = <$in>; close $in;
+      my $new = $apply->($old);
+      if ($new ne $old) {
+        open my $out, ">:raw", $path or die "$path: $!";
+        print $out $new; close $out; $n++;
+      }
+    }
+    print $n;
+  ')
+fi
+
+# 2. Renomear arquivos/diretórios com "luxis" no nome (mais profundos primeiro).
+RENAMED=0
+while IFS= read -r -d '' p; do
+  p="${p#./}"
+  is_excluded "$p" && continue
+  dir="$(dirname "$p")"; base="$(basename "$p")"
+  new="$(printf '%s' "$base" | sed -e 's/LUXIS/PRECIOSAS/g' -e 's/Luxis/Preciosas/g' -e 's/luxis/preciosas/g')"
+  [ "$new" = "$base" ] && continue
+  mv "$p" "$dir/$new"
+  RENAMED=$((RENAMED + 1))
+done < <(find . -depth -iname '*luxis*' -not -path './.git/*' -not -path '*/node_modules/*' -print0)
+
+# 3. Overlay.
+if [ -d "$HERE/overlay" ]; then
+  cp -R "$HERE/overlay/." "$TARGET/"
+fi
+
+# 4. Varredura final: sobrou "luxis" fora das exceções e das ocorrências permitidas?
+collect
+LEFT=0
+if [ "${#TEXT_FILES[@]}" -gt 0 ]; then
+  printf '%s\0' "${TEXT_FILES[@]}" | perl -0 -e '
+    my $bad = 0;
+    while (my $path = <STDIN>) {
+      chomp $path;
+      open my $in, "<:raw", $path or next;
+      my $n = 0;
+      local $/ = "\n";
+      while (my $l = <$in>) {
+        $n++;
+        (my $t = $l) =~ s{Preciosas-Semijoias/luxis}{}gi;
+        $t =~ s{cd luxis\b}{}g;
+        if ($t =~ /luxis/i) { print STDERR "sobrou luxis: $path:$n\n"; $bad++; }
+      }
+    }
+    exit($bad ? 1 : 0);
+  ' || LEFT=1
+fi
+while IFS= read -r -d '' p; do
+  p="${p#./}"; is_excluded "$p" && continue
+  echo "sobrou luxis no nome: $p" >&2; LEFT=1
+done < <(find . -iname '*luxis*' -not -path './.git/*' -not -path '*/node_modules/*' -print0)
+
+echo "rebrand: $CHANGED arquivos reescritos, $RENAMED renomeados" >&2
+[ "$LEFT" -eq 0 ] || { echo "rebrand: FALHOU, sobrou 'luxis'" >&2; exit 1; }

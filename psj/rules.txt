@@ -1,0 +1,32 @@
+# Regras de rebrand Luxis -> Preciosas Semijoias.
+# Uma regra por linha: expressão perl s///, aplicada em ordem a cada arquivo de texto.
+# Linhas em branco e iniciadas por # são ignoradas. Específicas antes das genéricas.
+# Trabalha em bytes (UTF-8 passa intacto); escape \@ para arroba literal.
+
+# 1. URL do repositório: o remoto do PSJ continua chamado "luxis" (só o dono muda).
+s{Gabriel-Aguiar-Reis/luxis}{Preciosas-Semijoias/luxis}gi
+
+# 2. Senha de desenvolvimento (não pode virar "Preciosas Semijoias@2026dev").
+s{Luxis\@2026dev}{Preciosas\@2026dev}g
+
+# 3. URL de imagem placeholder (espaço quebraria a URL).
+s{text=Luxis\b}{text=Preciosas+Semijoias}g
+
+# 4. Saudações de boas-vindas (crase).
+s{Bem-vinda ao Luxis}{Bem-vinda à Preciosas Semijoias}g
+s{Bem-vindo ao Luxis}{Bem-vindo à Preciosas Semijoias}g
+
+# 5. "Luxis" como nome genérico do sistema em frase.
+s{\bIn Luxis you see\b}{In the system you see}g
+s{\b([Ii]n) Luxis\b}{$1 the system}g
+s{\b((?:[NnDdAa]|[Pp]el)?[Oo]) Luxis\b(?!\@)}{$1 sistema}g
+
+# 6. Domínio de e-mail. Regra única: troque aqui "preciosas.<tld>" quando houver domínio real.
+#    (noreply@luxis.com.br, @luxis.dev, @luxis.local, @luxis.test, @luxis.com)
+s{\@luxis\.(com\.br|dev|local|test|com)\b}{\@preciosas.$1}gi
+
+# 7. Genéricas. "luxis" minúsculo preserva o nome do repo GitHub (Preciosas-Semijoias/luxis)
+#    e o diretório do clone ("cd luxis").
+s{LUXIS}{PRECIOSAS}g
+s{Luxis}{Preciosas Semijoias}g
+s{(?<!Preciosas-Semijoias/)(?<!cd )luxis}{preciosas}g
