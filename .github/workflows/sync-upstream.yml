@@ -16,6 +16,11 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Refazer mesmo com o upstream já integrado (aplica regras novas de psj/ ao mesmo upstream)"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -57,6 +62,8 @@ jobs:
         id: sync
         env:
           SYNC_WARNINGS_FILE: ${{ runner.temp }}/sync-logs/warnings.md
+          # Agendado não tem inputs: vira "false". Vai por env, nunca interpolado no script.
+          SYNC_FORCE: ${{ inputs.force == true && 'true' || 'false' }}
         run: |
           set +e
           mkdir -p "$RUNNER_TEMP/sync-logs"
@@ -231,6 +238,8 @@ jobs:
           BODY="$RUNNER_TEMP/pr-body.md"
           {
             echo "Sincronização automática com o upstream \`$UPSTREAM_SHA\` **não** entrou no main."
+            echo
+            echo "**Não faça merge desta PR: ela contém o que NÃO passou nas checagens. Corrija as regras no main e rode o workflow de novo.**"
             echo
             echo "Commit desta branch: \`$SYNC_SHA\`. Execução: $RUN_URL"
             echo

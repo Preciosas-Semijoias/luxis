@@ -96,6 +96,34 @@ grep -qF "nada a fazer" "$OUT" && ok "(d) diz 'nada a fazer'" || bad "(d) saída
   && ok "(d) nenhum commit novo" || bad "(d) refs mudaram"
 out_has "changed=false" && ! out_has "sync_sha=" && ok "(d) changed=false, sem sync_sha" || bad "(d) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
 
+# (d2) SYNC_FORCE com o mesmo upstream e sem mudança de regra: roda, mas não comita vazio
+rm -f "$W/gh_output"
+export SYNC_FORCE=true; run_sync; RC=$?; unset SYNC_FORCE
+[ "$RC" -eq 0 ] && ok "(d2) force sem mudança sai com 0" || bad "(d2) saiu com $RC: $(cat "$OUT")"
+grep -qF "reaplicando" "$OUT" && grep -qF "nada a commitar" "$OUT" && ok "(d2) reaplica e diz 'nada a commitar'" || bad "(d2) saída: $(cat "$OUT")"
+[ "$(g "$PSJ" rev-parse main)" = "$MAIN1" ] && [ "$(g "$PSJ" rev-parse sync/upstream)" = "$SYNC1" ] \
+  && ok "(d2) nenhum commit novo e sync/upstream restaurada" || bad "(d2) refs mudaram"
+[ "$(g "$PSJ" symbolic-ref --short HEAD)" = main ] && [ -z "$(g "$PSJ" status --porcelain)" ] \
+  && ok "(d2) volta para o main, árvore limpa" || bad "(d2) HEAD/árvore: $(g "$PSJ" status --short --branch)"
+out_has "changed=false" && ! out_has "changed=true" && ! out_has "sync_sha=" && ok "(d2) changed=false, sem sync_sha" || bad "(d2) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
+
+# (d3) regra nova no main do PSJ + SYNC_FORCE com o mesmo upstream: comita a árvore nova
+printf 's{const p = }{const senha = }g\n' >> "$PSJ/psj/rules.txt"
+g "$PSJ" commit -qam "psj: regra nova"
+MAIN1="$(g "$PSJ" rev-parse main)"
+rm -f "$W/gh_output"
+run_sync; RC=$?
+[ "$RC" -eq 0 ] && grep -qF "nada a fazer" "$OUT" && ok "(d3) sem force continua 'nada a fazer'" || bad "(d3) sem force: rc=$RC $(cat "$OUT")"
+rm -f "$W/gh_output"
+export SYNC_FORCE=true; run_sync; RC=$?; unset SYNC_FORCE
+[ "$RC" -eq 0 ] && ok "(d3) force com regra nova sai com 0" || bad "(d3) saiu com $RC: $(cat "$OUT")"
+[ "$(g "$PSJ" rev-parse sync/upstream^)" = "$MAIN1" ] && show frontend/src/session.ts | grep -qF 'const senha = ' \
+  && ok "(d3) commit com a regra nova aplicada" || bad "(d3) regra nova não aplicada"
+g "$PSJ" log -1 --format=%s sync/upstream | grep -qF "(reaplicado)" && ok "(d3) commit marcado (reaplicado)" || bad "(d3) mensagem: $(g "$PSJ" log -1 --format=%s sync/upstream)"
+[ "$(show psj/UPSTREAM_SHA | tr -d '[:space:]')" = "$(g "$UP" rev-parse HEAD)" ] && ok "(d3) UPSTREAM_SHA igual" || bad "(d3) UPSTREAM_SHA mudou"
+out_has "changed=true" && out_has "sync_sha=$(g "$PSJ" rev-parse sync/upstream)" && ok "(d3) changed=true e sync_sha" || bad "(d3) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
+promote
+
 # (e) mudança de workflow no upstream: aviso, sem copiar
 printf '# mudança\n' >> "$UP/.github/workflows/ci.yml"
 printf 'name: novo\n' > "$UP/.github/workflows/novo.yml"
@@ -111,6 +139,9 @@ out_has "workflows_changed=true" && ok "(e) workflows_changed=true" || bad "(e) 
 [ "$(g "$PSJ" rev-parse sync/upstream:.github/workflows/ci.yml)" = "$(g "$PSJ" rev-parse main:.github/workflows/ci.yml)" ] \
   && ok "(e) ci.yml do upstream não copiado" || bad "(e) ci.yml foi copiado"
 ! tree_has .github/workflows/novo.yml && ok "(e) novo.yml não copiado" || bad "(e) novo.yml foi copiado"
+g "$PSJ" log -1 --format=%b sync/upstream | grep -qF -- "- .github/workflows/ci.yml" \
+  && g "$PSJ" log -1 --format=%b sync/upstream | grep -qF -- "- .github/workflows/novo.yml" \
+  && ok "(e) aviso de workflows no corpo do commit" || bad "(e) corpo do commit: $(g "$PSJ" log -1 --format=%b sync/upstream)"
 # sem mudança de workflow (d) não houve aviso
 promote
 

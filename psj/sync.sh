@@ -15,6 +15,9 @@
 #   UPSTREAM_URL        padrão https://github.com/Gabriel-Aguiar-Reis/luxis.git
 #   UPSTREAM_BRANCH     padrão main
 #   SYNC_BRANCH         padrão sync/upstream
+#   SYNC_FORCE          true/1: refaz mesmo com o upstream já integrado (para aplicar regras novas
+#                       de psj/ ao mesmo upstream). Se a árvore não mudar, não há commit
+#                       (changed=false, "nada a commitar").
 #   SYNC_WARNINGS_FILE  onde escrever os avisos em Markdown (padrão $RUNNER_TEMP ou temporário)
 #   GITHUB_OUTPUT / GITHUB_STEP_SUMMARY  usados se existirem (GitHub Actions)
 #
@@ -55,14 +58,20 @@ PREV=""
 if git cat-file -e "$BASE:$SHA_FILE" 2>/dev/null; then
   PREV="$(git show "$BASE:$SHA_FILE" | tr -d '[:space:]')"
 fi
+FORCE=0
+case "${SYNC_FORCE:-}" in true|1) FORCE=1 ;; esac
 if [ "$PREV" = "$UP" ]; then
-  echo "sync: upstream $UP já integrado; nada a fazer" >&2
-  output changed false
-  exit 0
+  if [ "$FORCE" -eq 0 ]; then
+    echo "sync: upstream $UP já integrado; nada a fazer" >&2
+    output changed false
+    exit 0
+  fi
+  echo "sync: upstream $UP já integrado, mas SYNC_FORCE=${SYNC_FORCE}: reaplicando" >&2
+elif [ -n "$PREV" ]; then
+  echo "sync: último integrado $PREV, novo $UP" >&2
+else
+  echo "sync: sem $SHA_FILE (nunca sincronizado); integrando $UP" >&2
 fi
-[ -n "$PREV" ] && echo "sync: último integrado $PREV, novo $UP" >&2 \
-               || echo "sync: sem $SHA_FILE (nunca sincronizado); integrando $UP" >&2
-output changed true
 
 # 3. Avisos de workflow: arquivos de .github/workflows do upstream ausentes ou diferentes no PSJ.
 #    Nunca são copiados (o GITHUB_TOKEN não pode alterar workflows); aplicar à mão.
@@ -105,6 +114,8 @@ is_preserved() {
   return 1
 }
 
+ORIG_REF="$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)"
+OLD_SYNC="$(git rev-parse -q --verify "refs/heads/$SYNC_BRANCH" || true)"
 git checkout --quiet -B "$SYNC_BRANCH" "$BASE"
 # Índice e árvore = upstream (remove o que era rastreado e não existe no upstream).
 git read-tree --reset -u "$UP"
@@ -138,14 +149,32 @@ output rebrand "$REBRAND"
 printf '%s\n' "$UP" > "$SHA_FILE"
 git add -A
 git add -f -- "$SHA_FILE"
+if [ "$REBRAND" = ok ] && git diff --cached --quiet "$BASE"; then
+  # Só acontece com SYNC_FORCE e o mesmo upstream: as regras de psj/ não mudaram nada.
+  echo "sync: árvore igual à do main; nada a commitar" >&2
+  git checkout --quiet "$ORIG_REF"
+  if [ -n "$OLD_SYNC" ]; then git branch --quiet -f "$SYNC_BRANCH" "$OLD_SYNC"; else git branch --quiet -D "$SYNC_BRANCH"; fi
+  output changed false
+  exit 0
+fi
+output changed true
 SUBJECT="chore(sync): upstream ${UP:0:8}"
+[ "$PREV" = "$UP" ] && SUBJECT="$SUBJECT (reaplicado)"
 [ "$REBRAND" = ok ] || SUBJECT="$SUBJECT (rebrand FALHOU)"
+BODY="Upstream: $UPSTREAM_URL@$UP
+Anterior: ${PREV:-nenhum}"
+if [ "${#WF_DIFF[@]}" -gt 0 ]; then
+  BODY="$BODY
+
+Aviso: workflows do upstream diferentes dos do PSJ (não copiados; aplicar à mão):"
+  for f in "${WF_DIFF[@]}"; do BODY="$BODY
+- $f"; done
+fi
 ID=()
 if [ -z "$(git config user.email || true)" ]; then
   ID=(-c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com")
 fi
-git "${ID[@]+"${ID[@]}"}" commit --quiet --no-verify -m "$SUBJECT" -m "Upstream: $UPSTREAM_URL@$UP
-Anterior: ${PREV:-nenhum}"
+git "${ID[@]+"${ID[@]}"}" commit --quiet --no-verify -m "$SUBJECT" -m "$BODY"
 SYNC_SHA="$(git rev-parse HEAD)"
 echo "sync: commit $(git rev-parse --short HEAD) em $SYNC_BRANCH: $SUBJECT" >&2
 echo "sync: sync_sha=$SYNC_SHA" >&2
