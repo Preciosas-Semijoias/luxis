@@ -1,7 +1,7 @@
 // Testa o tema PSJ: roda rebrand.sh numa cópia mínima (globals.css, layout.tsx e psj/) e
 // verifica import idempotente, themeColor, tokens obrigatórios, contraste WCAG e matiz.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -125,6 +125,27 @@ for (const sel of [':root', '.dark']) {
   check(miss.length === 0, `${sel}: tema cobre todos os tokens de cor do upstream${miss.length ? ' (faltam ' + miss.join(', ') + ')' : ''}`);
 }
 check(OPAQUE.length > 0, 'tema não vazio');
+// --- falha alta ---
+function failCase(name, mutate, rx) {
+  const d = mkdtempSync(join(tmpdir(), 'psj-fail-'));
+  for (const f of ['frontend/src/styles/globals.css', 'frontend/src/app/layout.tsx']) {
+    mkdirSync(dirname(join(d, f)), { recursive: true });
+    cpSync(join(ROOT, f), join(d, f));
+  }
+  cpSync(join(ROOT, 'psj'), join(d, 'psj'), { recursive: true });
+  mutate(d);
+  let code = 0, err = '';
+  try { execFileSync('bash', [join(ROOT, 'psj/rebrand.sh'), d], { stdio: ['ignore', 'pipe', 'pipe'] }); }
+  catch (e) { code = e.status ?? 1; err = String(e.stderr); }
+  check(code !== 0 && rx.test(err), `${name}: sai != 0 com mensagem (${code})`);
+}
+failCase('layout com themeColor em outro formato', (d) => {
+  const f = join(d, 'frontend/src/app/layout.tsx');
+  writeFileSync(f, readFileSync(f, 'utf8').replace(/'/g, '"'));
+}, /themeColor não ajustado/);
+failCase('frontend sem globals.css', (d) => rmSync(join(d, 'frontend/src/styles/globals.css')), /globals\.css não existe/);
+failCase('frontend sem layout.tsx', (d) => rmSync(join(d, 'frontend/src/app/layout.tsx')), /layout\.tsx não existe/);
+
 console.log(rows.join('\n'));
 console.log(fails ? `\n${fails} falha(s)` : '\ntudo ok');
 process.exit(fails ? 1 : 0);

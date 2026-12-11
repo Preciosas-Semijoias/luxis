@@ -90,19 +90,25 @@ if [ -d "$HERE/overlay" ]; then
 fi
 
 # 3b. Tema: import no fim do globals.css (uma vez só) e themeColor do layout.
+# Falha alto (exit 1) se os arquivos não existirem ou tiverem outra forma; o alvo
+# precisa da estrutura de frontend (as fixtures de teste trazem versões mínimas).
 GLOBALS="frontend/src/styles/globals.css"
-if [ -f "$GLOBALS" ] && [ -f "frontend/src/styles/psj-theme.css" ] \
-   && ! grep -qxF '@import "./psj-theme.css";' "$GLOBALS"; then
-  [ -z "$(tail -c1 "$GLOBALS")" ] || printf '\n' >> "$GLOBALS"
-  printf '\n@import "./psj-theme.css";\n' >> "$GLOBALS"
-fi
 LAYOUT="frontend/src/app/layout.tsx"
-if [ -f "$LAYOUT" ]; then
-  perl -0777 -i -pe '
-    s{(prefers-color-scheme:\s*light\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#faf6f0};
-    s{(prefers-color-scheme:\s*dark\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#0f1f1f};
-  ' "$LAYOUT"
+IMPORT_LINE='@import "./psj-theme.css";'
+for f in "$GLOBALS" "$LAYOUT"; do
+  [ -f "$f" ] || { echo "ERRO: $f não existe no alvo" >&2; exit 1; }
+done
+if ! grep -qxF "$IMPORT_LINE" "$GLOBALS"; then
+  [ -z "$(tail -c1 "$GLOBALS")" ] || printf '\n' >> "$GLOBALS"
+  printf '\n%s\n' "$IMPORT_LINE" >> "$GLOBALS"
 fi
+grep -qxF "$IMPORT_LINE" "$GLOBALS" || { echo "ERRO: import do tema ausente em $GLOBALS" >&2; exit 1; }
+perl -0777 -i -pe '
+  s{(prefers-color-scheme:\s*light\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#faf6f0};
+  s{(prefers-color-scheme:\s*dark\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#0f1f1f};
+' "$LAYOUT"
+grep -q "color: '#faf6f0'" "$LAYOUT" && grep -q "color: '#0f1f1f'" "$LAYOUT" \
+  || { echo "ERRO: themeColor não ajustado em $LAYOUT" >&2; exit 1; }
 
 # 4. Varredura final: sobrou "luxis" fora das exceções e das ocorrências permitidas?
 collect
