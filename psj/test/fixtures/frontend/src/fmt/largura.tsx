@@ -54,3 +54,24 @@ it('x', async () => {
   ).toBeInTheDocument()
   await screen.findByRole('dialog', { name: 'Luxis' })
 })
+
+describe('guard', () => {
+  it('y', async () => {
+    for (const bad of ['a']) {
+      expect((await me({ authorization: `Bearer ${bad}` })).statusCode).toBe(
+        401
+      )
+      expect((await me({ cookie: `luxis_session=${bad}` })).statusCode).toBe(
+        401
+      )
+    }
+    expect(
+      (await internal({ cookie: `luxis_session=${t.accessToken}` })).statusCode
+    ).toBe(401)
+    expect(
+      (await internal({ cookie: `luxis_s=${t.accessToken}` })).statusCode
+    ).toBe(401)
+    window.localStorage.setItem('luxis.favorites', JSON.stringify(['old', 'b']))
+    window.localStorage.setItem('luxis.f', JSON.stringify(['old']))
+  })
+})

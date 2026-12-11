@@ -54,3 +54,9 @@ s~^([ \t]*)(\S.*\(.*, )\{ (\w+: '[^'\n]*Preciosas Semijoias[^'\n]*') \}\)$~do { 
 s~^([ \t]*)\{ ((?:\w+: '[^'\n]*', )*\w+: '[^'\n]*preciosas[^'\n]*'(?:, \w+: '[^'\n]*')*) \}(,?)$~do { my ($i, $b, $t, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i\{\n" . join(",\n", map {; "$i  $_" } split(/, (?=\w+: ')/, $b)) . "\n$i}$t" : $m }~mgei
 #    8e. Tag JSX de abertura com atributos: <Document title={...} author="Preciosas Semijoias">
 s%^([ \t]*)<(\w+)((?: \w+=(?:"[^"\n]*"|\{[^\n]*?\}))+)>$%do { my ($i, $n, $a, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); (length($w) > 80 && $a =~ /Preciosas/) ? "$i<$n\n" . join("", map {; "$i  $_\n" } $a =~ / (\w+=(?:"[^"\n]*"|\{[^\n]*?\}))(?= \w+=|$)/g) . "$i>" : $m }%mge
+#    8f. expect(X).toBe(\n v\n) cuja 1ª linha passou de 80: expect(\n X\n).toBe(v)
+s%^([ \t]*)expect\(([^\n]*preciosas[^\n]*)\)\.toBe\(\n\1  ([^\n]+)\n\1\)$%do { my ($i, $x, $v, $m) = ($1, $2, $3, $&); my $w = "${i}expect($x).toBe("; my $n = "$i  $x"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "${i}expect(\n$i  $x\n$i).toBe($v)" : $m }%mge
+#    8g. Propriedade depois do argumento de expect(: (await f({...preciosas...})).statusCode
+s%^([ \t]*expect\(\n)([ \t]*)(\([^\n]*preciosas[^\n]*\))(\.\w+)$%do { my ($e, $i, $x, $p, $m) = ($1, $2, $3, $4, $&); my $w = "$i$x$p"; my $n = "$i$x"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "$e$i$x\n$i  $p" : $m }%mge
+#    8h. .setItem('...preciosas...', valor) numa linha: um argumento por linha
+s%^([ \t]*)(\S*\.setItem\()('[^'\n]*preciosas[^'\n]*'), ([^\n]+)\)$%do { my ($i, $h, $k, $v, $m, $w) = ($1, $2, $3, $4, $&, $&); my $n = "$i  $v"; utf8::decode($w); utf8::decode($n); (length($w) > 80 && length($n) <= 80) ? "$i$h\n$i  $k,\n$i  $v\n$i)" : $m }%mge

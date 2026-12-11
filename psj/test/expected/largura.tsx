@@ -69,3 +69,28 @@ it('x', async () => {
   ).toBeInTheDocument()
   await screen.findByRole('dialog', { name: 'Preciosas Semijoias' })
 })
+
+describe('guard', () => {
+  it('y', async () => {
+    for (const bad of ['a']) {
+      expect((await me({ authorization: `Bearer ${bad}` })).statusCode).toBe(
+        401
+      )
+      expect(
+        (await me({ cookie: `preciosas_session=${bad}` })).statusCode
+      ).toBe(401)
+    }
+    expect(
+      (await internal({ cookie: `preciosas_session=${t.accessToken}` }))
+        .statusCode
+    ).toBe(401)
+    expect(
+      (await internal({ cookie: `preciosas_s=${t.accessToken}` })).statusCode
+    ).toBe(401)
+    window.localStorage.setItem(
+      'preciosas.favorites',
+      JSON.stringify(['old', 'b'])
+    )
+    window.localStorage.setItem('preciosas.f', JSON.stringify(['old']))
+  })
+})
