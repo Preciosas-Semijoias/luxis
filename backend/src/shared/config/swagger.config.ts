@@ -1,8 +1,8 @@
 import { DocumentBuilder } from '@nestjs/swagger'
 
 export const swaggerConfig = new DocumentBuilder()
-  .setTitle('Luxis API')
-  .setDescription('System API for Luxis')
+  .setTitle('Preciosas Semijoias API')
+  .setDescription('System API for Preciosas Semijoias')
   .setVersion('1.0')
   .addBearerAuth()
   .build()

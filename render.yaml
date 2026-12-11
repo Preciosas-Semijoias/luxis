@@ -1,13 +1,13 @@
 databases:
-  - name: luxis-db
-    databaseName: luxis
-    user: luxis_user
+  - name: preciosas-db
+    databaseName: preciosas
+    user: preciosas_user
     plan: free
     region: oregon
 
 services:
   - type: web
-    name: luxis-backend
+    name: preciosas-backend
     runtime: node
     region: oregon
     plan: free
@@ -23,7 +23,7 @@ services:
       # Banco de dados (preenchido automaticamente pelo Render)
       - key: DATABASE_URL
         fromDatabase:
-          name: luxis-db
+          name: preciosas-db
           property: connectionString
 
       # App
@@ -44,9 +44,9 @@ services:
       - key: JWT_EXPIRATION_TIME
         value: 1d
       - key: AUTH_COOKIE_NAME
-        value: luxis_auth_token
+        value: preciosas_auth_token
 
-      # CORS — preencher com a URL do frontend no Vercel (ex: https://luxis.vercel.app)
+      # CORS — preencher com a URL do frontend no Vercel (ex: https://preciosas.vercel.app)
       - key: CORS_ORIGINS
         sync: false
 
@@ -75,6 +75,6 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
-      # URL do frontend no Vercel (ex: https://luxis.vercel.app/reset-password)
+      # URL do frontend no Vercel (ex: https://preciosas.vercel.app/reset-password)
       - key: EMAIL_RESET_PASSWORD_URL
         sync: false

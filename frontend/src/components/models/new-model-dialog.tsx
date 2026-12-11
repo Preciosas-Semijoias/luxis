@@ -115,7 +115,7 @@ export function NewModelDialog({
             photoUrl:
               photoUrl !== ''
                 ? photoUrl
-                : 'https://dummyimage.com/500x500/cccccc/000000.png&text=Luxis'
+                : 'https://dummyimage.com/500x500/cccccc/000000.png&text=Preciosas+Semijoias'
           })
           reset()
           onClose()

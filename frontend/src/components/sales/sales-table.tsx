@@ -181,7 +181,7 @@ export function SalesTable({
       const now = new Date()
       const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
       const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '')
-      const fileName = `comprovante-${dateStr}-${timeStr}-luxis.pdf`
+      const fileName = `comprovante-${dateStr}-${timeStr}-preciosas.pdf`
 
       // google-libphonenumber só é carregada quando o PDF é gerado
       const { PhoneNumberUtil } = await import('google-libphonenumber')

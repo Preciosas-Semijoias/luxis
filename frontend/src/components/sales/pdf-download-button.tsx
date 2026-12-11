@@ -33,7 +33,7 @@ export function PDFDownloadButton({ sale, phoneUtil }: PDFDownloadButtonProps) {
       const now = new Date()
       const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
       const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '')
-      const fileName = `${tReceipt('pdf.filePrefix')}-${dateStr}-${timeStr}-luxis.pdf`
+      const fileName = `${tReceipt('pdf.filePrefix')}-${dateStr}-${timeStr}-preciosas.pdf`
 
       const blob = await generateSaleReceiptPdf(sale, phoneUtil, locale, {
         title: tReceipt('pdf.title'),

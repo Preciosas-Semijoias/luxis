@@ -7,7 +7,7 @@ import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { UserPayload } from '@/shared/infra/auth/interfaces/user-payload.interface'
 
 const userOf = (role: Role) =>
-  ({ id: 'r-1', email: 'r@luxis.dev', role }) as unknown as UserPayload
+  ({ id: 'r-1', email: 'r@preciosas.dev', role }) as unknown as UserPayload
 
 function setup(portfolio: { customers: string[] } | null = null) {
   const repo = {

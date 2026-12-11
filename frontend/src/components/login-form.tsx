@@ -134,7 +134,7 @@ export function LoginForm({
                           <InputGroupInput
                             {...field}
                             type="email"
-                            placeholder="email@luxis.com"
+                            placeholder="email@preciosas.com"
                             inputMode="email"
                             autoCapitalize="none"
                             autoCorrect="off"
@@ -231,7 +231,7 @@ export function LoginForm({
             </form>
             <div className="bg-muted relative hidden md:block">
               <img
-                src="/luxis-light.png"
+                src="/preciosas-light.png"
                 alt={t('title')}
                 loading="lazy"
                 decoding="async"

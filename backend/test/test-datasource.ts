@@ -7,7 +7,7 @@ const testDb = newDb({ autoCreateForeignKeyIndices: true })
 testDb.public.registerFunction({
   name: 'current_database',
   returns: DataType.text,
-  implementation: () => 'luxis_test'
+  implementation: () => 'preciosas_test'
 })
 
 testDb.public.registerFunction({

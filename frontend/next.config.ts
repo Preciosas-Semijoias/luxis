@@ -6,9 +6,9 @@ const nextConfig: NextConfig = {
   skipProxyUrlNormalize: false,
   skipTrailingSlashRedirect: true,
   reactStrictMode: true,
-  // Acesso pelo celular na mesma rede em dev (ex.: LUXIS_DEV_HOST=192.168.0.10)
-  allowedDevOrigins: process.env.LUXIS_DEV_HOST
-    ? [process.env.LUXIS_DEV_HOST]
+  // Acesso pelo celular na mesma rede em dev (ex.: PRECIOSAS_DEV_HOST=192.168.0.10)
+  allowedDevOrigins: process.env.PRECIOSAS_DEV_HOST
+    ? [process.env.PRECIOSAS_DEV_HOST]
     : undefined,
   images: {
     remotePatterns: [

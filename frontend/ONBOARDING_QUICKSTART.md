@@ -2,7 +2,7 @@
 
 ## 🎯 O que foi implementado?
 
-Um sistema completo de onboarding interativo com animações suaves para dar boas-vindas aos usuários do Luxis.
+Um sistema completo de onboarding interativo com animações suaves para dar boas-vindas aos usuários do sistema.
 
 ## 📦 Pacotes instalados
 
@@ -92,7 +92,7 @@ import { OnboardingSettings } from '@/components/onboarding/onboarding-settings'
 {
   "Onboarding": {
     "welcome": {
-      "title": "Bem-vindo ao Luxis! ✨",
+      "title": "Bem-vindo à Preciosas Semijoias! ✨",
       "description": "..."
     },
     "inventory": { ... },
@@ -143,7 +143,7 @@ Similar ao português, mas traduzido.
 1. **Limpe o localStorage** (opcional, para simular primeiro acesso):
 
    ```javascript
-   localStorage.removeItem('luxis-onboarding-complete')
+   localStorage.removeItem('preciosas-onboarding-complete')
    ```
 
 2. **Faça login** como admin ou revendedor
@@ -193,7 +193,7 @@ Atualize `totalSteps` no `OnboardingProvider` para corresponder ao número de it
 ## 📝 Notas importantes
 
 - O onboarding é mostrado **apenas na primeira vez** que o usuário acessa
-- O estado é **persistido no localStorage** com a chave `luxis-onboarding-complete`
+- O estado é **persistido no localStorage** com a chave `preciosas-onboarding-complete`
 - O modal está integrado nos **layouts de admin e revendedor**
 - É possível **reiniciar o tour** nas configurações
 

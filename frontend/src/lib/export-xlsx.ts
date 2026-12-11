@@ -59,7 +59,7 @@ export async function exportToXlsx({
 }: ExportXlsxOptions) {
   const { default: ExcelJS } = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Luxis'
+  workbook.creator = 'Preciosas Semijoias'
   workbook.created = new Date()
 
   const sheet = workbook.addWorksheet(sanitizeSheetName(sheetName), {

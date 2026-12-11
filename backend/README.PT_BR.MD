@@ -1,4 +1,4 @@
-# Luxis - Sistema de Gestão de Estoque (BACKEND)
+# Preciosas Semijoias - Sistema de Gestão de Estoque (BACKEND)
 
 [![NestJS](https://img.shields.io/badge/NestJS-EA2845?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -53,7 +53,7 @@ Sistema de gestão de estoque desenvolvido com NestJS, seguindo os princípios d
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/gabriel-aguiar-reis/luxis.git
+git clone https://github.com/Preciosas-Semijoias/luxis.git
 cd luxis
 ```
 

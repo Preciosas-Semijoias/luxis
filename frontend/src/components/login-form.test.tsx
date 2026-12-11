@@ -67,7 +67,7 @@ vi.mock('sonner', () => ({
 
 function fillAndSubmit() {
   fireEvent.change(screen.getAllByLabelText('Email')[0], {
-    target: { value: 'user@luxis.com' }
+    target: { value: 'user@preciosas.com' }
   })
   fireEvent.change(screen.getByLabelText('Senha'), {
     target: { value: 'Password@123' }

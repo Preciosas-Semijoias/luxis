@@ -13,12 +13,12 @@
 type DevLatencyState = { coldStartUntil: number; coldStartMs: number }
 
 const globalState = globalThis as unknown as {
-  __luxisDevLatency?: DevLatencyState
+  __preciosasDevLatency?: DevLatencyState
 }
 
 function state(): DevLatencyState {
-  globalState.__luxisDevLatency ??= { coldStartUntil: 0, coldStartMs: 0 }
-  return globalState.__luxisDevLatency
+  globalState.__preciosasDevLatency ??= { coldStartUntil: 0, coldStartMs: 0 }
+  return globalState.__preciosasDevLatency
 }
 
 export const isDevToolsEnabled = () => process.env.NODE_ENV !== 'production'

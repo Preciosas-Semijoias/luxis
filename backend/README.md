@@ -1,4 +1,4 @@
-# Luxis - Inventory Management System (BACKEND)
+# Preciosas Semijoias - Inventory Management System (BACKEND)
 
 [![NestJS](https://img.shields.io/badge/NestJS-EA2845?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -60,7 +60,7 @@ Inventory management system built with NestJS, following Clean Architecture and 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/gabriel-aguiar-reis/luxis.git
+git clone https://github.com/Preciosas-Semijoias/luxis.git
 cd luxis
 ```
 

@@ -14,7 +14,7 @@ Documento de desenvolvimento. O conteúdo para quem usa o sistema (administrador
 
 ## Tour
 
-- O papel vem de `useAuthStore`. `OnboardingProvider` guarda a conclusão em `localStorage` com chave por perfil: `luxis-onboarding-complete:<ADMIN|ASSISTANT|RESELLER>`.
+- O papel vem de `useAuthStore`. `OnboardingProvider` guarda a conclusão em `localStorage` com chave por perfil: `preciosas-onboarding-complete:<ADMIN|ASSISTANT|RESELLER>`.
 - Só **Concluir** e **Pular tour** marcam como concluído. Clique fora, Esc e o X do dialog estão desligados de propósito.
 - O modal cabe em 360 px (`max-h` em `dvh`, rolagem interna, rodapé fixo).
 - Para rever: botão "Rever o tour" na Ajuda ou em Configurações, Aparência (`startOnboarding()` apaga a chave do perfil).

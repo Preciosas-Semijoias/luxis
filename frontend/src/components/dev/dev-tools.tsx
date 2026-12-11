@@ -17,19 +17,19 @@ const MAILPIT_URL =
 
 // Mesmas contas criadas pelo seed de desenvolvimento (npm run dev:reset)
 const PROFILES = [
-  { label: 'Administradora', email: 'admin@luxis.dev', area: '/home' },
-  { label: 'Suporte', email: 'suporte@luxis.dev', area: '/home' },
+  { label: 'Administradora', email: 'admin@preciosas.dev', area: '/home' },
+  { label: 'Suporte', email: 'suporte@preciosas.dev', area: '/home' },
   {
     label: 'Marina (revendedora)',
-    email: 'marina@luxis.dev',
+    email: 'marina@preciosas.dev',
     area: '/my-space'
   },
   {
     label: 'Renata (revendedora)',
-    email: 'renata@luxis.dev',
+    email: 'renata@preciosas.dev',
     area: '/my-space'
   },
-  { label: 'Júlia (revendedora)', email: 'julia@luxis.dev', area: '/my-space' }
+  { label: 'Júlia (revendedora)', email: 'julia@preciosas.dev', area: '/my-space' }
 ] as const
 
 export default function DevTools() {
@@ -68,7 +68,7 @@ export default function DevTools() {
 
   const resetTour = () => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('luxis-onboarding-complete'))
+      if (key.startsWith('preciosas-onboarding-complete'))
         localStorage.removeItem(key)
     }
     toast.success('Tour reiniciado. Recarregue a página.')

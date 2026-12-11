@@ -2,7 +2,7 @@
 
 ## 📋 Visão Geral
 
-O sistema Luxis utiliza **diferentes Value Objects** para representar "nome" dependendo do **contexto de negócio** (Bounded Context). Isso segue os princípios de **Domain-Driven Design (DDD)**.
+O sistema Preciosas Semijoias utiliza **diferentes Value Objects** para representar "nome" dependendo do **contexto de negócio** (Bounded Context). Isso segue os princípios de **Domain-Driven Design (DDD)**.
 
 ## 🎯 Bounded Contexts Identificados
 

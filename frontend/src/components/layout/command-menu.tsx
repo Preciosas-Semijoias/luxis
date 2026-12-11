@@ -46,8 +46,8 @@ type CommandMenuContextValue = {
 
 const CommandMenuContext = createContext<CommandMenuContextValue | null>(null)
 
-export const OPEN_RECORD_EVENT = 'luxis:open-record'
-export const CREATE_INTENT_EVENT = 'luxis:create'
+export const OPEN_RECORD_EVENT = 'preciosas:open-record'
+export const CREATE_INTENT_EVENT = 'preciosas:create'
 
 /**
  * Executa `onCreate` quando a página é aberta com `?new=1` (vindo do ⌘K) ou

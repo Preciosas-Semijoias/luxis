@@ -1,4 +1,4 @@
-// Serviços externos simulados para desenvolvimento do Luxis.
+// Serviços externos simulados para desenvolvimento do sistema.
 //
 // - Cloudinary: upload (direto do navegador ou pelo SDK do backend), exclusão
 //   e entrega das imagens. Caminhos com /seed/ geram um placeholder.
@@ -149,7 +149,7 @@ async function handleImage(res, path) {
     })
   }
   // Sementes (/seed/<slug>) e imagens que sumiram viram placeholder
-  send(res, 200, placeholderSvg(id || 'luxis'), {
+  send(res, 200, placeholderSvg(id || 'preciosas'), {
     'Content-Type': 'image/svg+xml',
     'Cache-Control': 'public, max-age=86400'
   })
@@ -168,7 +168,7 @@ async function forwardToMailpit(mail) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        From: { Email: mail.from?.email ?? 'noreply@luxis.dev', Name: mail.from?.name ?? 'Luxis' },
+        From: { Email: mail.from?.email ?? 'noreply@preciosas.dev', Name: mail.from?.name ?? 'Preciosas Semijoias' },
         To: (mail.to ?? []).map((t) => ({ Email: t.email, Name: t.name ?? '' })),
         Subject: mail.subject ?? '(sem assunto)',
         HTML: mail.html ?? '',
@@ -217,7 +217,7 @@ function panel() {
     .map((u) => `<a href="${esc(u.url)}" target="_blank"><img src="${esc(u.url)}" alt="" loading="lazy"><span>${esc(u.folder)}</span></a>`)
     .join('')
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Luxis · serviços simulados</title><meta http-equiv="refresh" content="10">
+<title>Preciosas Semijoias · serviços simulados</title><meta http-equiv="refresh" content="10">
 <style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#141016;color:#eee;max-width:960px}
 h1{font-size:22px}h2{font-size:17px;margin-top:28px}.muted{color:#999;font-size:13px}a{color:#d58cf0}
 ul{list-style:none;padding:0}li{background:#211a24;border-radius:10px;padding:12px;margin-bottom:8px}
@@ -225,7 +225,7 @@ ul{list-style:none;padding:0}li{background:#211a24;border-radius:10px;padding:12
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .grid a{display:block;background:#211a24;border-radius:10px;overflow:hidden;font-size:12px;text-decoration:none}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.grid span{display:block;padding:6px;color:#bbb}</style></head>
-<body><h1>Luxis · serviços simulados</h1>
+<body><h1>Preciosas Semijoias · serviços simulados</h1>
 <p class="muted">Cloudinary e MailerSend falsos para desenvolvimento. Atualiza a cada 10 s.
 ${MAILPIT_URL ? `Caixa de entrada completa: <a href="${MAILPIT_PUBLIC_URL}" target="_blank">Mailpit</a>.` : ''}</p>
 <h2>E-mails enviados (${emails.length})</h2>${mailRows ? `<ul>${mailRows}</ul>` : '<p class="muted">Nenhum e-mail ainda. Peça "Esqueci a senha" no app.</p>'}

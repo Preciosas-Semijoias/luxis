@@ -5,7 +5,7 @@
   "packageManager": "npm@11.9.0",
   "scripts": {
     "dev": "next dev --turbopack -p 3001 -H 0.0.0.0",
-    "dev:mock": "NEXT_PUBLIC_LUXIS_MOCK_API=true next dev --turbopack -p 3001 -H 0.0.0.0",
+    "dev:mock": "NEXT_PUBLIC_PRECIOSAS_MOCK_API=true next dev --turbopack -p 3001 -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "check": "biome check src *.ts *.mts *.mjs",

@@ -121,7 +121,7 @@ export function AdminLoginForm({
                           <InputGroupInput
                             {...field}
                             type="email"
-                            placeholder="admin@luxis.com"
+                            placeholder="admin@preciosas.com"
                             autoComplete="email"
                             autoFocus
                             aria-label="Email"
@@ -204,7 +204,7 @@ export function AdminLoginForm({
             </form>
             <div className="bg-muted relative hidden md:block">
               <img
-                src="/luxis-light.png"
+                src="/preciosas-light.png"
                 alt={t('title')}
                 className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.9]"
               />

@@ -134,7 +134,7 @@ export function PageShell({
   const title = t(`${pageId}.title`)
 
   useEffect(() => {
-    document.title = `${title} · Luxis`
+    document.title = `${title} · Preciosas Semijoias`
   }, [title])
 
   return (
