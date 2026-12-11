@@ -89,6 +89,21 @@ if [ -d "$HERE/overlay" ]; then
   cp -R "$HERE/overlay/." "$TARGET/"
 fi
 
+# 3b. Tema: import no fim do globals.css (uma vez só) e themeColor do layout.
+GLOBALS="frontend/src/styles/globals.css"
+if [ -f "$GLOBALS" ] && [ -f "frontend/src/styles/psj-theme.css" ] \
+   && ! grep -qxF '@import "./psj-theme.css";' "$GLOBALS"; then
+  [ -z "$(tail -c1 "$GLOBALS")" ] || printf '\n' >> "$GLOBALS"
+  printf '\n@import "./psj-theme.css";\n' >> "$GLOBALS"
+fi
+LAYOUT="frontend/src/app/layout.tsx"
+if [ -f "$LAYOUT" ]; then
+  perl -0777 -i -pe '
+    s{(prefers-color-scheme:\s*light\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#faf6f0};
+    s{(prefers-color-scheme:\s*dark\)\x27,\s*color:\s*\x27)#[0-9a-fA-F]{3,8}}{$1#0f1f1f};
+  ' "$LAYOUT"
+fi
+
 # 4. Varredura final: sobrou "luxis" fora das exceções e das ocorrências permitidas?
 collect
 LEFT=0
