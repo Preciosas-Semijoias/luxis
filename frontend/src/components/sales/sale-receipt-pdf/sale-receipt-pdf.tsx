@@ -104,7 +104,10 @@ export function SaleReceiptPDF({
 
   try {
     return (
-      <Document title={`${labels.title} ${sale.id}`} author="Preciosas Semijoias">
+      <Document
+        title={`${labels.title} ${sale.id}`}
+        author="Preciosas Semijoias"
+      >
         <Page size="A4" style={styles.page}>
           <View style={styles.band} fixed>
             <Text style={styles.brand}>PRECIOSAS</Text>
@@ -240,7 +243,9 @@ export function SaleReceiptPDF({
               {labels.at}{' '}
               {format(new Date(), 'HH:mm', { locale: currentDateLocale })}
             </Text>
-            <Text style={styles.footerText}>Preciosas Semijoias · ID {sale.id}</Text>
+            <Text style={styles.footerText}>
+              Preciosas Semijoias · ID {sale.id}
+            </Text>
           </View>
         </Page>
       </Document>

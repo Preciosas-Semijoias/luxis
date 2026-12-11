@@ -98,7 +98,9 @@ describe('tour de primeiro acesso', () => {
   it('setas do teclado navegam e Esc pula (marcando como visto)', async () => {
     loginAs('RESELLER')
     await renderWithIntl(<OnboardingModal />)
-    await screen.findByRole('dialog', { name: 'Bem-vinda à Preciosas Semijoias' })
+    await screen.findByRole('dialog', {
+      name: 'Bem-vinda à Preciosas Semijoias'
+    })
 
     fireEvent.keyDown(document.body, { key: 'ArrowRight' })
     expect(
@@ -106,7 +108,9 @@ describe('tour de primeiro acesso', () => {
     ).toBeInTheDocument()
     fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
     expect(
-      await screen.findByRole('dialog', { name: 'Bem-vinda à Preciosas Semijoias' })
+      await screen.findByRole('dialog', {
+        name: 'Bem-vinda à Preciosas Semijoias'
+      })
     ).toBeInTheDocument()
 
     fireEvent.keyDown(document.body, { key: 'Escape' })
@@ -186,7 +190,9 @@ describe('tour de primeiro acesso', () => {
     loginAs('RESELLER')
     await renderWithIntl(<OnboardingModal />)
     expect(
-      await screen.findByRole('dialog', { name: 'Bem-vinda à Preciosas Semijoias' })
+      await screen.findByRole('dialog', {
+        name: 'Bem-vinda à Preciosas Semijoias'
+      })
     ).toBeInTheDocument()
   })
 

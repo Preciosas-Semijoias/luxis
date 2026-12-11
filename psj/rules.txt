@@ -30,3 +30,19 @@ s{\@luxis\.(com\.br|dev|local|test|com)\b}{\@preciosas.$1}gi
 s{LUXIS}{PRECIOSAS}g
 s{Luxis}{Preciosas Semijoias}g
 s{(?<!Preciosas-Semijoias/)(?<!cd )luxis}{preciosas}g
+
+# 8. Largura de linha (biome: lineWidth 80, indentação 2). A marca nova é mais longa e algumas
+#    linhas do upstream passam de 80 colunas; o biome do PSJ falharia. Quebra só as formas
+#    abaixo, só em linhas com a marca e só quando passam de 80 colunas (contadas em caracteres),
+#    do jeito que o "biome format" quebraria (conferido em psj/test/expected/largura.tsx).
+#    Forma nova no upstream que estoure 80: o check falha e o sync vira PR; acrescente a forma aqui.
+#    8a. Texto filho de JSX numa linha: <span ...>Preciosas Semijoias</span>
+s~^([ \t]*)(<(\w+)\b[^<>\n]*>)([^<>\n]*Preciosas Semijoias[^<>\n]*)(</\3>)$~do { my ($i, $o, $x, $c, $m, $w) = ($1, $2, $4, $5, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$o\n$i  $x\n$i$c" : $m }~mge
+#    8b. expect(...preciosas...).toBe('v')
+s~^([ \t]*)(expect\(.*preciosas.*\)\.toBe\()('[^'\n]*')\)$~do { my ($i, $h, $v, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$h\n$i  $v\n$i)" : $m }~mge
+#    8c. Chamada cujo último argumento é objeto de uma propriedade: f('x', { name: '... Preciosas Semijoias' })
+s~^([ \t]*)(\S.*\(.*, )\{ (\w+: '[^'\n]*Preciosas Semijoias[^'\n]*') \}\)$~do { my ($i, $h, $p, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i$h\{\n$i  $p\n$i})" : $m }~mge
+#    8d. Objeto literal de strings numa linha: { label: '...', email: 'x@preciosas.dev', area: '...' },
+s~^([ \t]*)\{ ((?:\w+: '[^'\n]*', )*\w+: '[^'\n]*preciosas[^'\n]*'(?:, \w+: '[^'\n]*')*) \}(,?)$~do { my ($i, $b, $t, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); length($w) > 80 ? "$i\{\n" . join(",\n", map {; "$i  $_" } split(/, (?=\w+: ')/, $b)) . "\n$i}$t" : $m }~mgei
+#    8e. Tag JSX de abertura com atributos: <Document title={...} author="Preciosas Semijoias">
+s%^([ \t]*)<(\w+)((?: \w+=(?:"[^"\n]*"|\{[^\n]*?\}))+)>$%do { my ($i, $n, $a, $m, $w) = ($1, $2, $3, $&, $&); utf8::decode($w); (length($w) > 80 && $a =~ /Preciosas/) ? "$i<$n\n" . join("", map {; "$i  $_\n" } $a =~ / (\w+=(?:"[^"\n]*"|\{[^\n]*?\}))(?= \w+=|$)/g) . "$i>" : $m }%mge

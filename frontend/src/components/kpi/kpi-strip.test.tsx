@@ -71,7 +71,9 @@ describe('KpiStrip', () => {
     expect(item.getAttribute('data-close')).toBe('false')
     expect(item.textContent).toContain('stripLabel')
     fireEvent.click(item)
-    expect(window.localStorage.getItem('preciosas:kpis:collapsed:test')).toBe('1')
+    expect(window.localStorage.getItem('preciosas:kpis:collapsed:test')).toBe(
+      '1'
+    )
   })
 
   it('mostra os cards e recolhe lembrando a escolha da tela', () => {
@@ -81,7 +83,9 @@ describe('KpiStrip', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.click(toggle)
-    expect(window.localStorage.getItem('preciosas:kpis:collapsed:test')).toBe('1')
+    expect(window.localStorage.getItem('preciosas:kpis:collapsed:test')).toBe(
+      '1'
+    )
     expect(
       screen
         .getByRole('button', { name: 'showStrip' })

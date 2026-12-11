@@ -29,7 +29,11 @@ const PROFILES = [
     email: 'renata@preciosas.dev',
     area: '/my-space'
   },
-  { label: 'Júlia (revendedora)', email: 'julia@preciosas.dev', area: '/my-space' }
+  {
+    label: 'Júlia (revendedora)',
+    email: 'julia@preciosas.dev',
+    area: '/my-space'
+  }
 ] as const
 
 export default function DevTools() {

@@ -38,6 +38,10 @@ hasnt README.md 'Gabriel-Aguiar-Reis'
 has README.md 'cd luxis'
 has README.md '/preciosas-light.png'
 
+# linhas que passaram de 80 colunas quebram como o biome (saída conferida com biome format)
+diff -u "$HERE/expected/largura.tsx" "$T/frontend/src/fmt/largura.tsx" >"$E/fmt.diff" \
+  && ok "quebra de linha igual à do biome" || bad "quebra de linha difere do biome: $(cat "$E/fmt.diff")"
+
 # binário intacto e renomeado
 [ -f "$T/frontend/public/preciosas-light.png" ] && ok "luxis-light.png renomeado" || bad "luxis-light.png não renomeado"
 [ ! -e "$T/frontend/public/luxis-light.png" ] && ok "nome antigo removido" || bad "nome antigo ainda existe"
