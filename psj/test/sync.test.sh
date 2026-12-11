@@ -57,6 +57,8 @@ run_sync; RC=$?
 g "$PSJ" log -1 --format=%s sync/upstream | grep -qF "chore(sync): upstream ${UP1:0:8}" && ok "(a) mensagem do commit" || bad "(a) mensagem: $(g "$PSJ" log -1 --format=%s sync/upstream)"
 out_has "changed=true" && out_has "rebrand=ok" && out_has "upstream_sha=$UP1" && out_has "base_sha=$MAIN0" \
   && ok "(a) saídas do GITHUB_OUTPUT" || bad "(a) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
+out_has "sync_sha=$(g "$PSJ" rev-parse sync/upstream)" && ok "(a) sync_sha = commit criado" || bad "(a) sync_sha ausente/errado: $(cat "$W/gh_output" 2>/dev/null)"
+grep -qF "sync_sha=$(g "$PSJ" rev-parse sync/upstream)" "$OUT" && ok "(a) sync_sha impresso no log" || bad "(a) sync_sha fora do log"
 [ -z "$(g "$PSJ" status --porcelain)" ] && ok "(a) árvore limpa após sync" || bad "(a) árvore suja: $(g "$PSJ" status --porcelain)"
 
 # (b) árvore rebrandada e preservados mantidos
@@ -92,7 +94,7 @@ run_sync; RC=$?
 grep -qF "nada a fazer" "$OUT" && ok "(d) diz 'nada a fazer'" || bad "(d) saída: $(cat "$OUT")"
 [ "$(g "$PSJ" rev-parse main)" = "$MAIN1" ] && [ "$(g "$PSJ" rev-parse sync/upstream)" = "$SYNC1" ] \
   && ok "(d) nenhum commit novo" || bad "(d) refs mudaram"
-out_has "changed=false" && ok "(d) changed=false" || bad "(d) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
+out_has "changed=false" && ! out_has "sync_sha=" && ok "(d) changed=false, sem sync_sha" || bad "(d) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
 
 # (e) mudança de workflow no upstream: aviso, sem copiar
 printf '# mudança\n' >> "$UP/.github/workflows/ci.yml"
@@ -120,7 +122,7 @@ rm -f "$W/gh_output"
 run_sync; RC=$?
 [ "$RC" -eq 3 ] && ok "(f) sai com 3 quando o rebrand falha" || bad "(f) saiu com $RC: $(cat "$OUT")"
 [ "$(g "$PSJ" rev-parse main)" = "$MAIN2" ] && ok "(f) main local intacto" || bad "(f) main mudou"
-out_has "rebrand=failed" && ok "(f) rebrand=failed" || bad "(f) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
+out_has "rebrand=failed" && out_has "sync_sha=$(g "$PSJ" rev-parse sync/upstream)" && ok "(f) rebrand=failed e sync_sha do commit de falha" || bad "(f) GITHUB_OUTPUT: $(cat "$W/gh_output" 2>/dev/null)"
 g "$PSJ" log -1 --format=%s sync/upstream | grep -qF "FALHOU" && ok "(f) commit de falha marcado" || bad "(f) mensagem: $(g "$PSJ" log -1 --format=%s sync/upstream)"
 grep -qF "sobrou luxis" "$OUT" && ok "(f) log mostra o motivo" || bad "(f) log sem motivo"
 

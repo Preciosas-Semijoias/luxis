@@ -12,19 +12,23 @@ tudo vem do upstream e a marca é reaplicada a cada sincronização.
 | `psj/overlay/**` | Arquivos copiados por cima da árvore (tema, logo etc.). |
 | `psj/rebrand.sh <dir>` | Aplica regras + renomeios + overlay + tema e falha se sobrar "luxis". |
 | `psj/sync.sh` | Busca o upstream, monta a branch `sync/upstream` e faz o commit (não empurra nada). |
+| `psj/checks.sh [--plan]` | Checagens descobertas pelos workspaces da raiz (`--plan` só lista). |
 | `psj/UPSTREAM_SHA` | SHA do último `main` do upstream integrado. |
 | `.github/workflows/sync-upstream.yml` | Roda o sync, as checagens e promove ou abre PR. |
 
 Testes: `bash psj/test/rebrand.test.sh`, `node psj/test/theme-contrast.test.mjs`,
-`bash psj/test/sync.test.sh` (repositórios git locais temporários, sem rede).
+`bash psj/test/sync.test.sh` (repositórios git locais temporários, sem rede),
+`bash psj/test/checks.test.sh` (descoberta de workspaces com npm falso).
 
 ## Como a sincronização funciona
 
-Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream`:
+Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream` roda quatro jobs:
 
-1. Faz checkout do `main` do PSJ e roda `psj/sync.sh`, que:
+1. **`sync`** (`contents: write`, não roda npm nem código do upstream): faz checkout do
+   `main` do PSJ e roda `psj/sync.sh`, que:
    - busca `main` de `https://github.com/Gabriel-Aguiar-Reis/luxis.git` (público, sem segredo);
-   - se esse SHA é o mesmo de `psj/UPSTREAM_SHA`, termina com "nada a fazer";
+   - se esse SHA é o mesmo de `psj/UPSTREAM_SHA`, termina com "nada a fazer" (os outros
+     jobs não rodam);
    - cria `sync/upstream` a partir do `main` do PSJ e troca a árvore pela do upstream,
      **preservando do PSJ** (a versão do upstream nesses caminhos é descartada):
      - `.github/workflows/**`
@@ -32,16 +36,50 @@ Todo dia às 06:00 UTC (e sob demanda) o workflow `Sync upstream`:
      - `docs/superpowers/**/2026-12-11-marca-configuravel*`
 
      Arquivos que existem no PSJ e não existem no upstream (fora dos preservados) somem;
-   - roda `psj/rebrand.sh .`, grava `psj/UPSTREAM_SHA` e faz o commit
-     `chore(sync): upstream <sha>` (ou `... (rebrand FALHOU)` se o rebrand falhar).
-2. Roda as checagens: `npm ci`, `npm run check` (biome), `tsc --noEmit` em `frontend` e
-   `backend`, `npm test -w frontend` (vitest), `npm run test:unit -w backend` (jest, sem
-   Postgres) e os testes de `psj/test`.
-3. **Tudo verde:** `git push origin HEAD:main` (fast-forward, sem force). Se o `main` andou
-   durante o job, o push é rejeitado e o job falha; basta rodar de novo.
-   **Algo vermelho:** empurra só a branch `sync/upstream` e abre (ou atualiza) uma PR
-   para o `main` com o motivo, o fim dos logs e os avisos. O `main` não é tocado e o job
-   termina vermelho.
+   - roda `psj/rebrand.sh .`, grava `psj/UPSTREAM_SHA`, faz o commit
+     `chore(sync): upstream <sha>` (ou `... (rebrand FALHOU)`) e informa o `sync_sha`.
+
+   Depois empurra esse commit para a branch `sync/upstream` (só ela; com
+   `--force-with-lease`, porque a branch é refeita do `main` a cada execução).
+2. **`checks`** (`contents: read`): checkout do `sync_sha` exato, sem credencial salva e sem
+   cache do npm; `psj/checks.sh` roda `npm ci`, as checagens por workspace (abaixo) e os
+   testes de `psj/test`. Não roda se o rebrand falhou.
+3. **`promote`** (`contents: write`, não roda código): só quando `sync` e `checks` passaram.
+   Confere que o `main` remoto ainda é o do início do job e que o `sync_sha` é filho direto
+   dele, e faz `git push origin <sync_sha>:main` (fast-forward, sem force). Se o `main`
+   andou, falha sem empurrar; basta rodar de novo. Fecha uma PR de falha antiga.
+4. **`report`** (`pull-requests: write`, sem checkout): quando o rebrand falhou ou `checks`
+   não passou, abre (ou atualiza) a PR de `sync/upstream` para o `main` com o motivo, o fim
+   dos logs e os avisos. O `main` não é tocado e a execução termina vermelha.
+
+### Checagens por workspace
+
+`psj/checks.sh` lê `workspaces` do `package.json` da raiz (aceita `"dir"` e `"dir/*"`) e, para
+cada workspace com `package.json`, roda:
+
+| Tipo | Comando |
+|---|---|
+| lint | `npm run check -w <ws>` (script `check`, obrigatório) |
+| typecheck | `npm run typecheck -w <ws>` se existir; senão `tsc --noEmit` se houver `tsconfig.json` |
+| unit | `npm run test:unit -w <ws>` se existir; senão `npm run test -w <ws>` |
+
+Hoje isso dá biome + `tsc` + vitest no `frontend` e biome + `tsc` + jest unitário (sem
+Postgres) no `backend`. Um workspace novo do upstream (por exemplo `site/`) entra sozinho.
+**Se um workspace não tiver como fazer alguma das três checagens, ou se existir um
+`package.json` fora dos workspaces** (até 3 níveis, fora de `psj/`), a checagem falha e o
+sync vira PR: adicione o script no upstream (ou o diretório aos `workspaces`) antes de
+integrar. Para ver o plano sem rodar nada: `bash psj/checks.sh --plan`.
+
+### Risco que sobra
+
+O job `checks` executa código do upstream (`npm ci` com scripts de ciclo de vida, testes),
+mas com um token só de leitura, sem credencial no `.git/config` e sem cache compartilhado;
+ele não consegue empurrar para o `main` nem para a branch. O que ele ainda pode fazer:
+alterar os próprios logs (que vão para a PR) e escrever no cache do Actions do repositório
+(nenhum workflow do PSJ usa cache hoje; não adicione `cache: npm` sem rever isso). Além disso,
+quando as checagens passam, o código do upstream entra no `main` por definição. Isso é
+aceitável porque o upstream é o repositório da própria dona; se um dia não for, a promoção
+automática deve virar PR obrigatória.
 
 Como a árvore do PSJ não descende do upstream, o histórico não serve para saber o que já foi
 integrado; por isso o `psj/UPSTREAM_SHA`.

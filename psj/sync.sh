@@ -18,7 +18,7 @@
 #   SYNC_WARNINGS_FILE  onde escrever os avisos em Markdown (padrão $RUNNER_TEMP ou temporário)
 #   GITHUB_OUTPUT / GITHUB_STEP_SUMMARY  usados se existirem (GitHub Actions)
 #
-# Saídas (GITHUB_OUTPUT): changed, rebrand (ok|failed), upstream_sha, base_sha,
+# Saídas (GITHUB_OUTPUT): changed, rebrand (ok|failed), upstream_sha, base_sha, sync_sha,
 #   workflows_changed, warnings_file.
 # Código de saída: 0 = commit feito ou nada a fazer; 3 = rebrand falhou (commit de falha feito
 #   em sync/upstream, para a PR); outro = erro antes de qualquer commit.
@@ -146,7 +146,10 @@ if [ -z "$(git config user.email || true)" ]; then
 fi
 git "${ID[@]+"${ID[@]}"}" commit --quiet --no-verify -m "$SUBJECT" -m "Upstream: $UPSTREAM_URL@$UP
 Anterior: ${PREV:-nenhum}"
+SYNC_SHA="$(git rev-parse HEAD)"
 echo "sync: commit $(git rev-parse --short HEAD) em $SYNC_BRANCH: $SUBJECT" >&2
+echo "sync: sync_sha=$SYNC_SHA" >&2
+output sync_sha "$SYNC_SHA"
 
 [ "$REBRAND" = ok ] || exit 3
 exit 0
