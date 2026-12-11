@@ -31,6 +31,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # O token não fica em .git/config: as checagens rodam código do upstream (npm ci).
+          # Os passos de push passam a credencial só no próprio comando.
+          persist-credentials: false
 
       - name: Identidade do commit
         run: |
@@ -114,7 +117,7 @@ jobs:
             echo "::error::O commit de sync não é filho direto do main do início do job; não promovo."
             exit 1
           fi
-          if ! git push origin "HEAD:refs/heads/main"; then
+          if ! git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:refs/heads/main"; then
             echo "::error::Push para o main rejeitado (o main andou durante o job?). Nada foi forçado; rode o workflow de novo."
             exit 1
           fi
@@ -145,7 +148,7 @@ jobs:
           set -euo pipefail
           # A branch de sync é refeita a partir do main a cada execução; só ela pode ser
           # sobrescrita (com lease). O main nunca recebe push neste passo.
-          git push --force-with-lease="refs/heads/$SYNC_BRANCH" origin "HEAD:refs/heads/$SYNC_BRANCH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push --force-with-lease="refs/heads/$SYNC_BRANCH" origin "HEAD:refs/heads/$SYNC_BRANCH"
 
           BODY="$RUNNER_TEMP/pr-body.md"
           {
