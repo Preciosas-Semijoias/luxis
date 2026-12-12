@@ -7,7 +7,14 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:?uso: rebrand.sh <diretório-alvo>}"
 TARGET="$(cd "$TARGET" && pwd -P)"
-RULES="$HERE/rules.txt"
+# Perfil: "completo" (padrão, usado pelo sync) ou "label" (só o texto visível; usado pelo preview
+# contra o banco de desenvolvimento do Luxis: sem renomear arquivos nem varrer "luxis").
+PROFILE="${PSJ_PROFILE:-completo}"
+case "$PROFILE" in
+  completo) RULES="$HERE/rules.txt" ;;
+  label)    RULES="$HERE/rules-label.txt" ;;
+  *) echo "rebrand: PSJ_PROFILE inválido: $PROFILE (use completo ou label)" >&2; exit 2 ;;
+esac
 
 # Exceções: nunca reescritas nem varridas.
 is_excluded() {
@@ -79,7 +86,7 @@ fi
 
 # 2. Renomear arquivos/diretórios com "luxis" no nome (mais profundos primeiro).
 RENAMED=0
-while IFS= read -r -d '' p; do
+[ "$PROFILE" = "label" ] || while IFS= read -r -d '' p; do
   p="${p#./}"
   is_excluded "$p" && continue
   dir="$(dirname "$p")"; base="$(basename "$p")"
@@ -92,6 +99,15 @@ done < <(find . -depth -iname '*luxis*' -not -path './.git/*' -not -path '*/node
 # 3. Overlay.
 if [ -d "$HERE/overlay" ]; then
   cp -R "$HERE/overlay/." "$TARGET/"
+  # Perfil label não renomeia arquivos: o overlay "preciosas-*" tem de cobrir o "luxis-*" que o
+  # código ainda referencia.
+  if [ "$PROFILE" = "label" ]; then
+    while IFS= read -r -d '' o; do
+      rel="${o#"$HERE/overlay/"}"
+      old="$(dirname "$rel")/$(basename "$rel" | sed -e 's/preciosas/luxis/g')"
+      if [ "$old" != "$rel" ] && [ -f "$TARGET/$old" ]; then cp "$o" "$TARGET/$old"; fi
+    done < <(find "$HERE/overlay" -type f -iname '*preciosas*' -print0)
+  fi
 fi
 
 # 3b. Tema: import no fim do globals.css (uma vez só) e themeColor do layout.
@@ -116,6 +132,10 @@ grep -q "color: '#faf6f0'" "$LAYOUT" && grep -q "color: '#0f1f1f'" "$LAYOUT" \
   || { echo "ERRO: themeColor não ajustado em $LAYOUT" >&2; exit 1; }
 
 # 4. Varredura final: sobrou "luxis" fora das exceções e das ocorrências permitidas?
+if [ "$PROFILE" = "label" ]; then
+  echo "rebrand (label): $CHANGED arquivos reescritos" >&2
+  exit 0
+fi
 collect
 LEFT=0
 if [ "${#TEXT_FILES[@]}" -gt 0 ]; then

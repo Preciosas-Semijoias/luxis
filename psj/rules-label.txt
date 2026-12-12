@@ -1,0 +1,21 @@
+# Perfil "label" do rebrand (usado pelo preview/hml): troca SÓ o texto que aparece na tela.
+# Identificadores (banco, cookies, bucket, cabeçalhos, e-mails, nomes de arquivo) ficam como no
+# Luxis, para a cópia rodar contra o mesmo banco e a mesma infraestrutura de desenvolvimento.
+# Mesmo formato de rules.txt (perl s///, em ordem, específicas antes das genéricas).
+
+# Imagem placeholder e saudações.
+s{text=Luxis\b}{text=Preciosas+Semijoias}g
+s{Bem-vinda ao Luxis}{Bem-vinda à Preciosas Semijoias}g
+s{Bem-vindo ao Luxis}{Bem-vindo à Preciosas Semijoias}g
+
+# "Luxis" como nome genérico do sistema em frase.
+s{\bIn Luxis you see\b}{In the system you see}g
+s{\b([Ii]n) Luxis\b}{$1 the system}g
+s{\b((?:[NnDdAa]|[Pp]el)?[Oo]) Luxis\b(?!\@)}{$1 sistema}g
+
+# Ícone da aba (o arquivo vem do overlay).
+s{'/sparkle\.svg'}{'/favicon-preciosas.png'}g
+
+# Palavra "Luxis" solta (texto de tela). Fora: identificadores compostos, caminhos, senha
+# de desenvolvimento (Luxis@2026dev) e URLs.
+s{(?<![A-Za-z0-9_\-/\@.])Luxis(?![A-Za-z0-9_\-\@])}{Preciosas Semijoias}g
