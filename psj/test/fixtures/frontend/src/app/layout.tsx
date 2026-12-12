@@ -1,3 +1,10 @@
+export const metadata = {
+  title: 'Luxis',
+  icons: {
+    icon: '/sparkle.svg'
+  }
+}
+
 export const viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },

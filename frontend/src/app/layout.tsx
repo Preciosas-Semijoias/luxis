@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'Preciosas Semijoias',
   icons: {
-    icon: '/sparkle.svg'
+    icon: '/favicon-preciosas.png'
   }
 }
 

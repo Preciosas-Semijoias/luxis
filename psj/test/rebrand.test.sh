@@ -11,7 +11,8 @@ bad() { echo "FAIL - $1"; FAIL=1; }
 has() { grep -qF -- "$2" "$T/$1" && ok "$1 contém: $2" || bad "$1 deveria conter: $2"; }
 hasnt() { grep -qF -- "$2" "$T/$1" && bad "$1 não deveria conter: $2" || ok "$1 não contém: $2"; }
 
-PNG_SUM="$(shasum "$T/frontend/public/luxis-light.png" | cut -d' ' -f1)"
+PNG_SUM="$(shasum "$T/frontend/public/controle.png" | cut -d' ' -f1)"
+OLD_SUM="$(shasum "$T/frontend/public/luxis-light.png" | cut -d' ' -f1)"
 snap() { (cd "$T" && find . -type f -print0 | sort -z | xargs -0 shasum); }
 
 bash "$RB" "$T" 2>"$E1"; RC=$?
@@ -23,6 +24,9 @@ has $M 'o sistema recalcula'
 has $M 'Preciosas Semijoias: crie sua nova senha'
 has $M 'In the system you see'
 has $M 'Bem-vindo à Preciosas Semijoias!'
+has frontend/src/app/layout.tsx "icon: '/favicon-preciosas.png'"
+hasnt frontend/src/app/layout.tsx 'sparkle.svg'
+has frontend/src/app/layout.tsx "title: 'Preciosas Semijoias'"
 has $M 'ação não é ç'
 S=frontend/src/session.ts
 has $S 'preciosas_auth_token'
@@ -57,7 +61,8 @@ diff -u "$HERE/expected/largura.tsx" "$T/frontend/src/fmt/largura.tsx" >"$E/fmt.
 # binário intacto e renomeado
 [ -f "$T/frontend/public/preciosas-light.png" ] && ok "luxis-light.png renomeado" || bad "luxis-light.png não renomeado"
 [ ! -e "$T/frontend/public/luxis-light.png" ] && ok "nome antigo removido" || bad "nome antigo ainda existe"
-[ "$(shasum "$T/frontend/public/preciosas-light.png" | cut -d' ' -f1)" = "$PNG_SUM" ] && ok "png idêntico" || bad "png alterado"
+[ "$(shasum "$T/frontend/public/controle.png" | cut -d' ' -f1)" = "$PNG_SUM" ] && ok "png binário intocado pelas regras" || bad "png binário alterado"
+[ "$(shasum "$T/frontend/public/preciosas-light.png" | cut -d' ' -f1)" != "$OLD_SUM" ] && ok "overlay substituiu o painel do login" || bad "overlay não substituiu preciosas-light.png"
 
 # exceções intactas
 has docs/superpowers/plan.md 'Luxis fica aqui'
