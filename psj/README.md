@@ -195,23 +195,26 @@ Em produção, defina também `EMAIL_FROM`.
   `check` falhar e o sync vira PR de falha: acrescente a forma na seção 8, com caso na fixture,
   e rode o workflow de novo.
 
-## Ver a marca da Preciosas no checkout do Luxis
+## Ver a marca da Preciosas no checkout do Luxis (`npm run hml`)
 
-Para testar como o sistema fica com a marca da Preciosas sem mexer no seu Luxis (útil para ver o
-resultado final enquanto desenvolve), rode de dentro do checkout do Luxis:
+Para ver o resultado final com a marca da Preciosas enquanto desenvolve no Luxis, sem alterá-lo.
+No checkout do Luxis (o script `dev/hml.sh` e o `npm run hml` ficam no Luxis):
 
 ```bash
-bash /caminho/do/psj/preview.sh            # painel em http://localhost:3101, API simulada
-bash /caminho/do/psj/preview.sh --port 3200
-bash /caminho/do/psj/preview.sh --no-run   # só prepara a cópia e imprime o caminho
-bash /caminho/do/psj/preview.sh -- sh -c 'cd site && npm run dev'   # a loja, por exemplo
+npm run hml                 # painel http://localhost:3101 e loja http://localhost:3102
+npm run hml -- --port 3200  # painel 3200, loja 3201
 ```
 
-O script copia a árvore versionada (com o que estiver sem commit) e o `node_modules` para
-`~/.cache/psj-preview/<nome-da-pasta>`, aplica o rebrand só na cópia e sobe o painel. A primeira
-cópia leva cerca de 1 minuto; as seguintes são incrementais. Seu checkout não é alterado.
-Se o rebrand acusar "luxis" onde não deveria, é uma regra nova faltando em `psj/rules.txt`: melhor
-descobrir aqui do que no sync.
+Roda contra o **mesmo backend e banco de desenvolvimento** do Luxis (`http://localhost:3000`;
+se estiver fora do ar, o script roda `npm run dev:up`). A cópia rebrandada fica em
+`~/.cache/psj-preview/<pasta>`; o checkout do Luxis não é alterado. Para isso usa o perfil
+`label` do rebrand (`psj/rules-label.txt`): só texto visível, logo e tema mudam; banco, cookies,
+bucket, cabeçalhos e e-mails continuam como no Luxis (senão o banco de dev não bateria).
+
+O `hml.sh` busca as ferramentas em `semijoias/main`. Antes de mergear uma PR, use uma cópia
+local: `PSJ_DIR=/caminho/do/psj npm run hml`. Variante sem Docker, com API simulada e rebrand
+completo (o mesmo do sync, útil para conferir identificadores): `bash psj/preview.sh --mock`.
+O primeiro uso copia ~1,5 GB (cerca de 1 minuto); os seguintes são incrementais.
 
 ## Pendências
 

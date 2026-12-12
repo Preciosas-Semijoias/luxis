@@ -128,4 +128,17 @@ bash "$RB" "$V" >/dev/null 2>"$E/e6" && bad "alvo vazio deveria falhar" \
   || { grep -q 'nenhum arquivo listado' "$E/e6" && ok "alvo vazio falha alto" || bad "alvo vazio falhou por outro motivo: $(cat "$E/e6")"; }
 rm -rf "$V"
 
+# Perfil label (preview/hml): troca só o texto visível; identificadores e nomes de arquivo ficam.
+LB="$(mktemp -d)"; cp -R "$HERE/fixtures/." "$LB/"
+printf '%s\n' "<h1>Bem-vinda ao Luxis</h1>" "const c = 'luxis_auth_token'; // Luxis@2026dev" "const n = 'Luxis';" > "$LB/frontend/label.tsx"
+PSJ_PROFILE=label bash "$RB" "$LB" >/dev/null 2>"$E/lb" || bad "perfil label falhou: $(cat "$E/lb")"
+grep -q 'Bem-vinda à Preciosas Semijoias' "$LB/frontend/label.tsx" && grep -q "n = 'Preciosas Semijoias'" "$LB/frontend/label.tsx" \
+  && ok "label: troca o texto visível" || bad "label: texto visível não trocado"
+grep -q "luxis_auth_token" "$LB/frontend/label.tsx" && grep -q 'Luxis@2026dev' "$LB/frontend/label.tsx" \
+  && ok "label: identificador e senha de dev intactos" || bad "label: mexeu em identificador"
+[ -f "$LB/frontend/public/luxis-light.png" ] && [ ! -e "$LB/frontend/public/preciosas-light.png.orig" ] \
+  && cmp -s "$LB/frontend/public/luxis-light.png" "$HERE/../overlay/frontend/public/preciosas-light.png" \
+  && ok "label: painel da Preciosas cobre o luxis-light.png" || bad "label: painel não cobriu luxis-light.png"
+rm -rf "$LB"
+
 [ "$FAIL" -eq 0 ] && echo "TODOS OS TESTES PASSARAM" || { echo "HÁ FALHAS"; exit 1; }
