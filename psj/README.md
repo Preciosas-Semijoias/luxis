@@ -195,6 +195,24 @@ Em produção, defina também `EMAIL_FROM`.
   `check` falhar e o sync vira PR de falha: acrescente a forma na seção 8, com caso na fixture,
   e rode o workflow de novo.
 
+## Ver a marca da Preciosas no checkout do Luxis
+
+Para testar como o sistema fica com a marca da Preciosas sem mexer no seu Luxis (útil para ver o
+resultado final enquanto desenvolve), rode de dentro do checkout do Luxis:
+
+```bash
+bash /caminho/do/psj/preview.sh            # painel em http://localhost:3101, API simulada
+bash /caminho/do/psj/preview.sh --port 3200
+bash /caminho/do/psj/preview.sh --no-run   # só prepara a cópia e imprime o caminho
+bash /caminho/do/psj/preview.sh -- sh -c 'cd site && npm run dev'   # a loja, por exemplo
+```
+
+O script copia a árvore versionada (com o que estiver sem commit) e o `node_modules` para
+`~/.cache/psj-preview/<nome-da-pasta>`, aplica o rebrand só na cópia e sobe o painel. A primeira
+cópia leva cerca de 1 minuto; as seguintes são incrementais. Seu checkout não é alterado.
+Se o rebrand acusar "luxis" onde não deveria, é uma regra nova faltando em `psj/rules.txt`: melhor
+descobrir aqui do que no sync.
+
 ## Pendências
 
 - **Logo (resolvido):** a logo da marca (PDF do Canva) está arquivada em `psj/brand/` (PDFs
