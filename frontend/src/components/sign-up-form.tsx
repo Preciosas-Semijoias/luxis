@@ -1,4 +1,5 @@
 'use client'
+import { isPersonName, personNameMessage, toPersonName } from '@/lib/name-rules'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -28,22 +29,12 @@ export function SignUpForm({
     .object({
       name: z
         .string()
-        .regex(
-          /^([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+|de|da|do|dos|das|e)([- ]([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+|de|da|do|dos|das|e))*$/,
-          {
-            message:
-              'O nome deve ter pelo menos 2 caracteres. O nome pode conter letras acentuadas, hífen, cedilha e palavras minúsculas comuns.'
-          }
-        ),
+        .transform(toPersonName)
+        .refine(isPersonName, personNameMessage),
       surname: z
         .string()
-        .regex(
-          /^([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+|de|da|do|dos|das|e)([- ]([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+|de|da|do|dos|das|e))*$/,
-          {
-            message:
-              'O sobrenome deve ter pelo menos 2 caracteres. O sobrenome pode conter letras acentuadas, hífen, cedilha e palavras minúsculas comuns.'
-          }
-        ),
+        .transform(toPersonName)
+        .refine(isPersonName, personNameMessage),
       email: z.string().email({
         message: 'Email inválido.'
       }),

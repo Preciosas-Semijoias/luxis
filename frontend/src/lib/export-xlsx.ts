@@ -1,3 +1,4 @@
+import { BRAND, BRAND_NAME } from '@/lib/brand'
 export type XlsxCellFormat =
   | 'text'
   | 'number'
@@ -59,7 +60,7 @@ export async function exportToXlsx({
 }: ExportXlsxOptions) {
   const { default: ExcelJS } = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Preciosas Semijoias'
+  workbook.creator = BRAND_NAME
   workbook.created = new Date()
 
   const sheet = workbook.addWorksheet(sanitizeSheetName(sheetName), {
@@ -84,7 +85,7 @@ export async function exportToXlsx({
     cell.fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FF8E1F86' }
+      fgColor: { argb: `FF${BRAND.accent.slice(1).toUpperCase()}` }
     }
     cell.alignment = { vertical: 'middle' }
   })

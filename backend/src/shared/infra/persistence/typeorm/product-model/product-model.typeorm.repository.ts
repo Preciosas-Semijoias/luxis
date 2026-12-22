@@ -1,6 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { EntityManager, In, QueryFailedError, Repository } from 'typeorm'
+import { EntityManager, In, Repository } from 'typeorm'
+import { isUniqueViolation } from '@/shared/infra/persistence/typeorm/unique-violation'
+import { MODEL_CODE_SIZE, modelCodeFor, pickCode } from '@/shared/domain/codes'
 import { ProductModel } from '@/modules/product-model/domain/entities/product-model.entity'
 import { ProductModelRepository } from '@/modules/product-model/domain/repositories/product-model.repository'
 import { ProductModelTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product-model/product-model.typeorm.entity'
@@ -16,14 +18,9 @@ import { ProductModelSlugHistoryTypeOrmEntity } from '@/shared/infra/persistence
 import { UUID } from 'crypto'
 
 const IDENTITY_INDEX = 'UQ_product_models_identity_category'
+const CODE_CONSTRAINT = 'UQ_product_models_category_code'
 const DUPLICATE_NAME_MESSAGE =
   'Já existe um modelo com este nome nesta categoria.'
-
-function isIdentityConflict(error: unknown): boolean {
-  if (!(error instanceof QueryFailedError)) return false
-  const driver = error.driverError as { code?: string; constraint?: string }
-  return driver?.code === '23505' && driver?.constraint === IDENTITY_INDEX
-}
 
 // Galeria sempre vem junto, na ordem de exibição.
 const WITH_IMAGES = {
@@ -112,6 +109,7 @@ export class ProductModelTypeOrmRepository implements ProductModelRepository {
       if (existing) return existing
       model.slug = await generateUniqueSlug(name, this)
       const entity = ProductModelMapper.toTypeOrm(model)
+      entity.code = await this.codeFor(model)
       await this.repository
         .createQueryBuilder()
         .insert()
@@ -140,14 +138,60 @@ export class ProductModelTypeOrmRepository implements ProductModelRepository {
     return this.persist(model)
   }
 
+  async suggestCode(input: {
+    name: string
+    categoryId?: UUID
+    categoryName?: string
+    taken?: string[]
+  }): Promise<string> {
+    const { categoryName, others } = await this.codeContext(input.categoryId)
+    return modelCodeFor(
+      input.name,
+      input.categoryName ?? categoryName,
+      new Set([
+        ...others.flatMap((o) => (o.code ? [o.code] : [])),
+        ...(input.taken ?? [])
+      ])
+    )
+  }
+
+  /** Sigla do modelo (livre na categoria) ou, sem ela, uma sugerida pelo nome. */
+  private async codeFor(model: ProductModel): Promise<string> {
+    const { categoryName, others } = await this.codeContext(model.categoryId)
+    return pickCode(
+      others.filter((o) => o.id !== model.id),
+      MODEL_CODE_SIZE,
+      (taken) => modelCodeFor(model.name.getValue(), categoryName, taken),
+      model.code
+    )
+  }
+
+  private async codeContext(categoryId?: UUID) {
+    if (!categoryId) return { categoryName: '', others: [] }
+    const [category]: { name: string }[] = await this.repository.query(
+      `SELECT name FROM categories WHERE id = $1`,
+      [categoryId]
+    )
+    const others = await this.repository.find({
+      where: { categoryId },
+      select: { id: true, name: true, code: true }
+    })
+    return { categoryName: category?.name ?? '', others }
+  }
+
   /** Grava o modelo e substitui a galeria na mesma transação. */
   private async persist(model: ProductModel): Promise<ProductModel> {
     const entity = ProductModelMapper.toTypeOrm(model)
+    entity.code = await this.codeFor(model)
     try {
       await this.saveWithGallery(model, entity)
     } catch (error) {
-      if (isIdentityConflict(error))
+      if (isUniqueViolation(error, IDENTITY_INDEX))
         throw new ConflictException(DUPLICATE_NAME_MESSAGE)
+      if (isUniqueViolation(error, CODE_CONSTRAINT))
+        throw new ConflictException(
+          `A sigla ${entity.code} acabou de ser usada por outro modelo desta categoria. Escolha outra.`
+        )
       throw error
     }
     return (await this.findById(model.id)) as ProductModel

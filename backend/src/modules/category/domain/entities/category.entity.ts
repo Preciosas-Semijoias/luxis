@@ -35,15 +35,25 @@ export class Category {
   })
   public status: CategoryStatus
 
+  @ApiProperty({
+    description: 'Code used in tags and serial numbers (2 to 4 characters)',
+    example: 'BRAC',
+    type: String,
+    required: false
+  })
+  public code?: string
+
   constructor(
     id: UUID,
     name: CategoryName,
     description?: Description,
-    status: CategoryStatus = CategoryStatus.ACTIVE
+    status: CategoryStatus = CategoryStatus.ACTIVE,
+    code?: string
   ) {
     this.id = id
     this.name = name
     this.description = description
     this.status = status
+    this.code = code
   }
 }

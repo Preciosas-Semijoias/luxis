@@ -61,6 +61,8 @@ const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues })
 - `FormShell` — casca (ver tabela). Props extras: `wizard` (`auto` | `always` |
   `never`), `isSubmitting` (padrão: `formState.isSubmitting`), `isDirty`
   (padrão: valores atuais ≠ `defaultValues`), `confirmDiscard`, `cancelLabel`,
+  `secondaryAction` (segundo botão de envio, ex.: "Adicionar e criar outro"; mesma
+  validação do principal),
   `size`, `sidePanel` (conteúdo fixo à esquerda do formulário, só em `sheet` a
   partir de 1024px — ex.: preview ao vivo; abaixo disso não renderiza, então
   mostre o mesmo conteúdo numa seção).
@@ -75,7 +77,7 @@ const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues })
 - `FormFieldLayout` — mesma aparência para estado fora do react-hook-form.
 - `FormInput` — input com `icon`, `prefix` ("R$", "+55") e `suffix` ("un").
 - `FormCombobox` — seleção única com busca sem acento, `description` por opção,
-  `createAction` ("Criar novo cliente"), `loading`, `fallbackLabel`.
+  `createAction` ("Criar novo cliente"; recebe o texto buscado), `loading`, `fallbackLabel`.
 - `FormDatePicker` — data em ISO; `captionLayout="dropdown"` para datas longe.
 - `FormChoiceGroup` — poucas opções em "chips" (forma de pagamento).
 - `FormCheckboxCard` — checkbox numa linha inteira clicável.

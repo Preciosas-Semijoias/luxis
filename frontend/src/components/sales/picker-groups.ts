@@ -1,3 +1,4 @@
+import { tagOf } from '@/lib/serial'
 import type { GetAvailableCategoriesDto } from '@/lib/api-types'
 import type { GetSaleProductDto } from '@/api/model'
 import { isSellableStatus } from '@/lib/quality'
@@ -21,7 +22,7 @@ export function withSaleProducts(
     if (!group) {
       group = {
         id: groupId,
-        title: product.modelName || readValue(product.serialNumber),
+        title: product.modelName || tagOf(readValue(product.serialNumber)),
         subtitle: product.categoryName || undefined,
         items: []
       }
@@ -29,7 +30,7 @@ export function withSaleProducts(
     }
     group.items.unshift({
       id: product.id,
-      label: readValue(product.serialNumber),
+      label: tagOf(readValue(product.serialNumber)),
       price: readPrice(product.salePrice)
     })
   }
@@ -54,7 +55,7 @@ export function categoriesToPickerGroups(
           )
           .map((product) => ({
             id: String(product.id),
-            label: readValue(product.serialNumber),
+            label: tagOf(readValue(product.serialNumber)),
             price: readPrice(product.salePrice)
           }))
       }

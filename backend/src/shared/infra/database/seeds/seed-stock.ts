@@ -35,9 +35,15 @@ export async function provisionStock(
       `SELECT id FROM categories ORDER BY name LIMIT 1`
     )
     await ds.query(
-      `INSERT INTO product_models (id, name, identity_key, category_id, suggested_price, photo_url, slug)
-       VALUES ($1, $2, $3, $4, 30, 'https://placehold.co/400', $3)`,
-      [modelId, name, name.toLowerCase(), category?.id ?? randomUUID()]
+      `INSERT INTO product_models (id, name, identity_key, category_id, suggested_price, photo_url, slug, code)
+       VALUES ($1, $2, $3, $4, 30, 'https://placehold.co/400', $3, $5)`,
+      [
+        modelId,
+        name,
+        name.toLowerCase(),
+        category?.id ?? randomUUID(),
+        `S${modelId.slice(0, 4).toUpperCase()}`
+      ]
     )
   }
   await ds.query(`INSERT INTO batches (id, supplier_id) VALUES ($1, $2)`, [
@@ -45,7 +51,7 @@ export async function provisionStock(
     supplierId
   ])
   const [{ n }] = await ds.query(
-    `SELECT count(*)::int AS n FROM products WHERE serial_number LIKE '0126S-SD-%'`
+    `SELECT count(*)::int AS n FROM products WHERE serial_number LIKE '0126S-SEED-%'`
   )
   for (let i = 0; i < pieces; i++) {
     await ds.query(
@@ -53,7 +59,7 @@ export async function provisionStock(
        VALUES ($1, $2, $3, $4, 10, 30, 'IN_STOCK')`,
       [
         randomUUID(),
-        `0126S-SD-AAA-${String(Number(n) + i + 1).padStart(3, '0')}`,
+        `0126S-SEED-PECA-${String(Number(n) + i + 1).padStart(3, '0')}`,
         modelId,
         batchId
       ]

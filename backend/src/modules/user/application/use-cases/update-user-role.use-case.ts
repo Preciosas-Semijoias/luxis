@@ -37,7 +37,7 @@ export class UpdateUserRoleUseCase {
     }
 
     if (dto.role === Role.UNASSIGNED) {
-      throw new BadRequestException('Unassigned role is not allowed')
+      throw new BadRequestException('Escolha um perfil de acesso.')
     }
 
     const updated =

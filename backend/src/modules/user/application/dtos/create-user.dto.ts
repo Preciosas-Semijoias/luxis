@@ -23,7 +23,7 @@ export class CreateUserDto {
   })
   @IsString({ message: 'Nome deve ser texto.' })
   @Length(2, 50, { message: 'Nome deve ter entre 2 e 50 caracteres.' })
-  @IsNotEmpty({ message: 'Nome e obrigatorio.' })
+  @IsNotEmpty({ message: 'Nome é obrigatório.' })
   name: string
 
   @ApiProperty({
@@ -36,7 +36,7 @@ export class CreateUserDto {
   })
   @IsString({ message: 'Sobrenome deve ser texto.' })
   @Length(2, 50, { message: 'Sobrenome deve ter entre 2 e 50 caracteres.' })
-  @IsNotEmpty({ message: 'Sobrenome e obrigatorio.' })
+  @IsNotEmpty({ message: 'Sobrenome é obrigatório.' })
   surname: string
 
   @ApiProperty({
@@ -47,7 +47,7 @@ export class CreateUserDto {
   })
   @IsString({ message: 'Telefone deve ser texto.' })
   @IsBrazilianPhone()
-  @IsNotEmpty({ message: 'Telefone e obrigatorio.' })
+  @IsNotEmpty({ message: 'Telefone é obrigatório.' })
   phone: string
 
   @ApiProperty({
@@ -56,8 +56,8 @@ export class CreateUserDto {
     type: String,
     required: true
   })
-  @IsEmail({}, { message: 'Informe um email valido.' })
-  @IsNotEmpty({ message: 'Email e obrigatorio.' })
+  @IsEmail({}, { message: 'Informe um email válido.' })
+  @IsNotEmpty({ message: 'Email é obrigatório.' })
   email: string
 
   @ApiProperty({

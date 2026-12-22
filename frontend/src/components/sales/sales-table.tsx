@@ -1,5 +1,7 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
+import { chargedPrice } from '@/lib/group-by-model'
 import { useCallback, useMemo, useState } from 'react'
 import {
   CheckLine,
@@ -37,8 +39,6 @@ import {
   DetailDivider,
   DetailFooter,
   DetailHeader,
-  DetailList,
-  DetailListItem,
   DetailPanel,
   DetailRow,
   DetailSection,
@@ -47,6 +47,7 @@ import {
   DetailTotal,
   IconAction
 } from '@/components/data-table/detail-panel'
+import { ModelPiecesList } from '@/components/data-table/model-pieces-list'
 import { useRegisterCommandRecords } from '@/components/layout/command-menu'
 import { generateSaleReceiptPdf } from '@/components/sales/generate-sale-receipt-pdf'
 
@@ -181,7 +182,7 @@ export function SalesTable({
       const now = new Date()
       const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
       const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '')
-      const fileName = `comprovante-${dateStr}-${timeStr}-preciosas.pdf`
+      const fileName = `comprovante-${dateStr}-${timeStr}.pdf`
 
       // google-libphonenumber só é carregada quando o PDF é gerado
       const { PhoneNumberUtil } = await import('google-libphonenumber')
@@ -693,21 +694,15 @@ export function SalesTable({
                     {t('noProducts')}
                   </p>
                 ) : (
-                  <DetailList>
-                    {row.products.map((product) => (
-                      <DetailListItem
-                        key={product.id}
-                        title={product.modelName}
-                        subtitle={
-                          <span className="font-mono">
-                            {product.serialNumber}
-                          </span>
-                        }
-                        quantity={1}
-                        value={f.currency(product.salePrice)}
-                      />
-                    ))}
-                  </DetailList>
+                  <ModelPiecesList
+                    pieces={row.products.map((product) => ({
+                      id: product.id,
+                      modelId: product.modelId,
+                      modelName: product.modelName,
+                      serial: tagOf(product.serialNumber),
+                      price: chargedPrice(product)
+                    }))}
+                  />
                 )}
               </DetailSection>
             </DetailBody>

@@ -43,8 +43,8 @@ export class CreateSaleDto {
     required: true
   })
   @Type(() => Date)
-  @IsDate({ message: 'Data da venda deve ser uma data valida.' })
-  @IsNotEmpty({ message: 'Data da venda e obrigatoria.' })
+  @IsDate({ message: 'Data da venda deve ser uma data válida.' })
+  @IsNotEmpty({ message: 'Data da venda é obrigatória.' })
   saleDate: Date
 
   @ApiProperty({
@@ -54,8 +54,8 @@ export class CreateSaleDto {
     enumName: 'PaymentMethod',
     required: true
   })
-  @IsEnum(PaymentMethod, { message: 'Forma de pagamento invalida.' })
-  @IsNotEmpty({ message: 'Forma de pagamento e obrigatoria.' })
+  @IsEnum(PaymentMethod, { message: 'Forma de pagamento inválida.' })
+  @IsNotEmpty({ message: 'Forma de pagamento é obrigatória.' })
   paymentMethod: PaymentMethod
 
   @ApiProperty({
@@ -65,11 +65,11 @@ export class CreateSaleDto {
     required: true
   })
   @Type(() => Number)
-  @IsNumber({}, { message: 'Numero de parcelas deve ser numerico.' })
-  @IsPositive({ message: 'Numero de parcelas deve ser maior que zero.' })
-  @IsInt({ message: 'Numero de parcelas deve ser inteiro.' })
-  @Min(1, { message: 'Numero de parcelas deve ser no minimo 1.' })
-  @Max(24, { message: 'Numero de parcelas deve ser no maximo 24.' })
+  @IsNumber({}, { message: 'Número de parcelas deve ser numérico.' })
+  @IsPositive({ message: 'Número de parcelas deve ser maior que zero.' })
+  @IsInt({ message: 'Número de parcelas deve ser inteiro.' })
+  @Min(1, { message: 'Número de parcelas deve ser no mínimo 1.' })
+  @Max(24, { message: 'Número de parcelas deve ser no máximo 24.' })
   numberInstallments: number = 1
 
   @ApiProperty({
@@ -79,9 +79,9 @@ export class CreateSaleDto {
     required: true
   })
   @Type(() => Number)
-  @IsNumber({}, { message: 'Intervalo de parcelas deve ser numerico.' })
+  @IsNumber({}, { message: 'Intervalo de parcelas deve ser numérico.' })
   @IsInt({ message: 'Intervalo de parcelas deve ser inteiro.' })
-  @Min(0, { message: 'Intervalo de parcelas deve ser no minimo 0 dias.' })
+  @Min(0, { message: 'Intervalo de parcelas deve ser no mínimo 0 dias.' })
   installmentsInterval: number = 0
 
   @ApiProperty({

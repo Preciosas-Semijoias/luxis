@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
 import { Shipment } from '@/modules/shipment/domain/entities/shipment.entity'
 import { ShipmentStatus } from '@/modules/shipment/domain/enums/shipment-status.enum'
@@ -72,7 +73,7 @@ export class UpdateStatusShipmentUseCase {
         products,
         ProductStatus.IN_STOCK,
         (serial) =>
-          `A peça ${serial} não está mais no estoque central e não pode ser entregue. Edite o romaneio e retire essa peça.`
+          `A peça ${tagOf(serial)} não está mais no estoque central e não pode ser entregue. Edite o romaneio e retire essa peça.`
       )
 
       await manager.update(

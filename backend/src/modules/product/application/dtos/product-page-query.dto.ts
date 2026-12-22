@@ -19,6 +19,7 @@ import { UUID } from 'crypto'
 
 export const PRODUCT_SORT_FIELDS = [
   'serialNumber',
+  'tag',
   'status',
   'unitCost',
   'salePrice',

@@ -19,6 +19,8 @@ export interface CategoryListItemDto {
   description?: Description;
   /** The status of the category */
   status: CategoryListItemDtoStatus;
+  /** Code used in tags and serial numbers (2 to 4 characters) */
+  code?: string;
   /** Só para administradores; ausente para os demais perfis */
   favorites?: FavoritesSummaryDto;
 }

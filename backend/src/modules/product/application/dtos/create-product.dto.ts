@@ -9,8 +9,8 @@ export class CreateProductDto {
     type: String,
     required: true
   })
-  @IsString({ message: 'Numero de serie deve ser texto.' })
-  @IsNotEmpty({ message: 'Numero de serie e obrigatorio.' })
+  @IsString({ message: 'Número de série deve ser texto.' })
+  @IsNotEmpty({ message: 'Número de série é obrigatório.' })
   serialNumber: string
 
   @ApiProperty({
@@ -39,11 +39,11 @@ export class CreateProductDto {
     type: String,
     required: true
   })
-  @IsString({ message: 'Custo unitario deve ser texto.' })
-  @IsNotEmpty({ message: 'Custo unitario e obrigatorio.' })
+  @IsString({ message: 'Custo unitário deve ser texto.' })
+  @IsNotEmpty({ message: 'Custo unitário é obrigatório.' })
   @IsCurrency(
     { allow_negatives: false, require_decimal: true },
-    { message: 'Custo unitario deve usar decimal com ponto, como 99.90.' }
+    { message: 'Custo unitário deve usar decimal com ponto, como 99.90.' }
   )
   unitCost: string
 
@@ -53,11 +53,11 @@ export class CreateProductDto {
     type: String,
     required: true
   })
-  @IsString({ message: 'Preco de venda deve ser texto.' })
-  @IsNotEmpty({ message: 'Preco de venda e obrigatorio.' })
+  @IsString({ message: 'Preço de venda deve ser texto.' })
+  @IsNotEmpty({ message: 'Preço de venda é obrigatório.' })
   @IsCurrency(
     { allow_negatives: false, require_decimal: true },
-    { message: 'Preco de venda deve usar decimal com ponto, como 149.90.' }
+    { message: 'Preço de venda deve usar decimal com ponto, como 149.90.' }
   )
   salePrice: string
 }

@@ -38,12 +38,17 @@ export function getNetworkMessages(): NetworkMessages {
 const TECHNICAL =
   /^(forbidden|unauthorized|bad request|not found|internal server error|conflict|unprocessable entity|too many requests|service unavailable|bad gateway|gateway timeout)/i
 
+// Texto que o servidor não traduziu (ex.: regras padrão do class-validator).
+const ENGLISH =
+  /\b(must|should|cannot|not|invalid|only|is|required|failed|denied|defined)\b/i
+
+/** Primeiro texto do servidor que serve para o usuário; a validação vem em lista. */
 function backendText(data: unknown): string | undefined {
   const message = (data as { message?: unknown } | undefined)?.message
-  if (typeof message !== 'string') return undefined
-  const trimmed = message.trim()
-  if (!trimmed || TECHNICAL.test(trimmed)) return undefined
-  return trimmed
+  return (Array.isArray(message) ? message : [message])
+    .filter((text): text is string => typeof text === 'string')
+    .map((text) => text.trim())
+    .find((text) => text && !TECHNICAL.test(text) && !ENGLISH.test(text))
 }
 
 /** Texto amigável para um status HTTP. `preferBackend401` serve ao login. */
@@ -58,8 +63,8 @@ export function friendlyErrorMessage(
   if (status === 401) {
     return options.preferBackend401 && text ? text : m.sessionExpired
   }
-  if (status === 403) return m.forbidden
-  if (status === 404) return m.notFound
+  if (status === 403) return text ?? m.forbidden
+  if (status === 404) return text ?? m.notFound
   if (status === 429) return m.tooManyRequests
   if (status === 409) return text ?? m.conflict
   if (status === 400 || status === 422) return text ?? m.validation

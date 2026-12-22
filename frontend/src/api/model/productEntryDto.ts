@@ -21,4 +21,6 @@ export interface ProductEntryDto {
   salePrice: string;
   /** The URL of the product image */
   photoUrl?: string;
+  /** Code used in tags and serial numbers (letters and digits); suggested from the name when omitted */
+  modelCode?: string;
 }

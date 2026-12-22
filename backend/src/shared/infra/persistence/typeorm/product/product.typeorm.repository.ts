@@ -25,6 +25,8 @@ import { UUID } from 'crypto'
 /** Colunas permitidas na ordenação (lista branca; nunca texto livre). */
 const SORT_COLUMNS: Record<ProductSortField, string> = {
   serialNumber: 'p.serialNumber',
+  // A tag é o que vem depois do lote.
+  tag: `substr(p.serialNumber, strpos(p.serialNumber, '-') + 1)`,
   status: 'p.status',
   unitCost: 'p.unitCost',
   salePrice: 'p.salePrice',
@@ -325,7 +327,9 @@ export class ProductTypeOrmRepository implements ProductRepository {
     await this.repository.update({ id: In(ids) }, { status })
     const updatedEntities = await this.repository.findBy({ id: In(ids) })
     if (updatedEntities.length !== ids.length) {
-      throw new NotFoundException('Some products not found')
+      throw new NotFoundException(
+        'Algumas peças não foram encontradas. Atualize a página e escolha de novo.'
+      )
     }
   }
 

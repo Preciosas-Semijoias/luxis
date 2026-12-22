@@ -11,7 +11,7 @@ export class CreateSupplierDto {
   })
   @IsString({ message: 'Nome deve ser texto.' })
   @Length(2, 80, { message: 'Nome deve ter entre 2 e 80 caracteres.' })
-  @IsNotEmpty({ message: 'Nome e obrigatorio.' })
+  @IsNotEmpty({ message: 'Nome é obrigatório.' })
   name: string
 
   @ApiProperty({
@@ -22,6 +22,6 @@ export class CreateSupplierDto {
   })
   @IsString({ message: 'Telefone deve ser texto.' })
   @IsBrazilianPhone()
-  @IsNotEmpty({ message: 'Telefone e obrigatorio.' })
+  @IsNotEmpty({ message: 'Telefone é obrigatório.' })
   phone: string
 }

@@ -1,9 +1,10 @@
+import { tagOf } from '@/lib/serial'
 /** Nome da peça numa transferência: modelo, senão nº de série, senão aviso. */
 export function transferProductLabel(
   row: { modelName: string | null; serialNumber: string },
   removedLabel: string
 ): string {
-  return row.modelName || row.serialNumber || removedLabel
+  return row.modelName || tagOf(row.serialNumber) || removedLabel
 }
 
 type Piece = {

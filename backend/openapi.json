@@ -287,6 +287,44 @@
         ]
       }
     },
+    "/categories/code-suggestion": {
+      "get": {
+        "operationId": "suggestCategoryCode",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "query",
+            "description": "Category name",
+            "schema": {
+              "example": "Braceletes",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSuggestionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest a free code for a category name",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
     "/categories": {
       "get": {
         "operationId": "getAllCategories",
@@ -1045,7 +1083,7 @@
             "name": "sort",
             "required": false,
             "in": "query",
-            "description": "Ordenação \"campo:asc|desc\". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate.",
+            "description": "Ordenação \"campo:asc|desc\". Campos: serialNumber, tag, status, unitCost, salePrice, modelName, arrivalDate.",
             "schema": {
               "example": "serialNumber:asc",
               "type": "string"
@@ -1466,6 +1504,73 @@
         "summary": "Delete a product",
         "tags": [
           "Products"
+        ]
+      }
+    },
+    "/product-models/code-suggestion": {
+      "get": {
+        "operationId": "suggestProductModelCode",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "query",
+            "description": "Model name",
+            "schema": {
+              "example": "Bracelete Torcido",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Category of the model (its codes are avoided)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryName",
+            "required": false,
+            "in": "query",
+            "description": "Name of a category that does not exist yet",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taken",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated codes to avoid (models not saved yet)",
+            "schema": {
+              "example": "TORCI,DOURA",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSuggestionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest a free code for a model name",
+        "tags": [
+          "Product Models"
         ]
       }
     },
@@ -12290,8 +12395,8 @@
         "properties": {
           "value": {
             "type": "string",
-            "description": "Serial number (MMYYL-CC-MOD-NNN)",
-            "example": "1226A-AN-SOL-001"
+            "description": "Serial number: batch code + tag (MMYYL-CATE-MODEL-NNN). The tag is everything after the batch code.",
+            "example": "1226B-BRAC-TORCI-004"
           }
         },
         "required": [
@@ -12551,6 +12656,11 @@
             "type": "string",
             "description": "The URL of the product image",
             "example": "https://example.com/image.jpg"
+          },
+          "modelCode": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (letters and digits); suggested from the name when omitted",
+            "example": "TORCI"
           }
         },
         "required": [
@@ -12621,6 +12731,19 @@
           "id",
           "arrivalDate",
           "supplierId"
+        ]
+      },
+      "CodeSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Free code similar to the given name",
+            "example": "TORCI"
+          }
+        },
+        "required": [
+          "code"
         ]
       },
       "CategoryName": {
@@ -12707,6 +12830,11 @@
             ],
             "example": "ACTIVE"
           },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (2 to 4 characters)",
+            "example": "BRAC"
+          },
           "favorites": {
             "description": "Só para administradores; ausente para os demais perfis",
             "allOf": [
@@ -12756,6 +12884,11 @@
               "INACTIVE"
             ],
             "example": "ACTIVE"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (2 to 4 characters)",
+            "example": "BRAC"
           }
         },
         "required": [
@@ -12776,6 +12909,11 @@
             "type": "string",
             "description": "The description of the category",
             "example": "Category Description"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (letters and digits); suggested from the name when omitted",
+            "example": "BRAC"
           }
         },
         "required": [
@@ -12794,6 +12932,11 @@
             "type": "string",
             "description": "The description of the category",
             "example": "Category Description"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (letters and digits); suggested from the name when omitted",
+            "example": "BRAC"
           }
         }
       },
@@ -13657,6 +13800,11 @@
               "$ref": "#/components/schemas/ProductModelImage"
             }
           },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (2 to 5 characters)",
+            "example": "TORCI"
+          },
           "favorites": {
             "description": "Só para administradores; ausente para os demais perfis",
             "allOf": [
@@ -13848,6 +13996,11 @@
             "items": {
               "$ref": "#/components/schemas/ProductModelImage"
             }
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (2 to 5 characters)",
+            "example": "TORCI"
           }
         },
         "required": [
@@ -13889,6 +14042,11 @@
             "type": "string",
             "description": "The photo URL of the product model (direct upload)",
             "example": "https://cdn.example.com/product-models/<uuid>.jpg"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (letters and digits); suggested from the name when omitted",
+            "example": "TORCI"
           }
         },
         "required": [
@@ -14036,6 +14194,11 @@
               "ARCHIVED"
             ],
             "example": "ACTIVE"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code used in tags and serial numbers (letters and digits); suggested from the name when omitted",
+            "example": "TORCI"
           }
         }
       },

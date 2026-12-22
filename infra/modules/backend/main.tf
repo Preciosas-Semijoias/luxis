@@ -342,6 +342,7 @@ resource "aws_ecs_task_definition" "migrate" {
 resource "aws_lb" "main" {
   #checkov:skip=CKV_AWS_91:logs de acesso do ALB exigem bucket S3 dedicado (custo/complexidade); logs da aplicacao no CloudWatch
   #checkov:skip=CKV2_AWS_28:sem WAF (custo; regra do projeto)
+  #checkov:skip=CKV2_AWS_20:com domínio a porta 80 só redireciona (http_redirect); sem domínio não há certificado para HTTPS
   name                       = "${var.name_prefix}-alb"
   load_balancer_type         = "application"
   internal                   = false
@@ -352,6 +353,7 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "backend" {
+  #checkov:skip=CKV_AWS_378:o TLS termina no ALB; o trecho até a tarefa é interno à VPC
   name        = "${var.name_prefix}-backend"
   port        = var.app_port
   protocol    = "HTTP"

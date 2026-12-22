@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { QualityOccurrenceDto, ResolveDispatchItemDto } from '@/api/model'
@@ -88,7 +89,7 @@ export function ResolveItemDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {t('title', { serial: occurrence.serialNumber })}
+            {t('title', { serial: tagOf(occurrence.serialNumber) })}
           </DialogTitle>
           <DialogDescription>
             {t('description', {

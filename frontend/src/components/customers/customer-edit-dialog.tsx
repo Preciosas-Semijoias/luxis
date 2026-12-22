@@ -1,5 +1,6 @@
 'use client'
 
+import { isPersonName, personNameMessage, toPersonName } from '@/lib/name-rules'
 import { useEffect } from 'react'
 import { Phone, UserRound } from 'lucide-react'
 import { FormField, FormInput, FormShell } from '@/components/form'
@@ -25,7 +26,10 @@ type CustomerDialogProps = {
 
 // Schema de validação baseado na estrutura real da API
 const customerSchema = z.object({
-  name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
+  name: z
+    .string()
+    .transform(toPersonName)
+    .refine(isPersonName, personNameMessage),
   phone: z.string().regex(phonePattern, 'Telefone inválido. Use DDD + número.')
 })
 
@@ -100,7 +104,7 @@ export function CustomerDialog({
                 control={form.control}
                 name="name"
                 label="Nome"
-                hint={fieldHints.name}
+                hint={fieldHints.personName}
                 required
                 render={({ field }) => (
                   <FormInput

@@ -136,3 +136,12 @@ O timestamp e variavel; o exemplo mostra apenas o formato.
 
 ## Listagens paginadas
 `GET /products/page`, `/sales/page`, `/shipments/page`, `/returns/page` e `/ownership-transfers/page` , `/users/page`, `/batches/summary` (todos os lotes sem pecas, com `totalItems`, `totalCost` e `modelCount` somados no banco), `/batches/page` (busca por fornecedor; ordena por `arrivalDate`, `supplierName`, `totalItems`, `totalCost`) e `/customers/page` (com `purchaseCount`, `totalSpent` e `lastPurchase` por cliente) aceitam `page`, `limit` (≤ 200), `search`, `sort=campo:asc|desc`, `status` e filtros próprios de cada recurso, e devolvem `{ items, total, page, limit, statusCounts }` (produtos e vendas também `totals`). A revendedora só enxerga os próprios registros. As rotas sem `/page` seguem devolvendo o array completo.
+
+## Siglas, tag e número de série
+
+- Número de série: `1226B-BRAC-TORCI-004` (lote, sigla da categoria, sigla do modelo, número). A **tag** é o que vem depois do lote (`BRAC-TORCI-004`); não é um campo à parte. Peças do formato antigo (`1226A-AN-SOL-001`) são mostradas pelo número de série inteiro.
+- O número é contínuo por categoria + modelo, entre lotes: a tag não se repete.
+- `code` em categoria (3 a 4 caracteres, único) e em modelo (2 a 5, único na categoria): opcional ao criar e editar; sem ele o servidor sugere. Repetido responde 409 dizendo de quem é. Mudar vale só para peças novas.
+- `entries[].modelCode` em `POST /batches`: sigla do modelo novo.
+- `GET /categories/code-suggestion?name=` e `GET /product-models/code-suggestion?name=&categoryId=|categoryName=&taken=`: sigla livre para o nome.
+- `GET /products/page?sort=tag:asc` ordena pela tag.

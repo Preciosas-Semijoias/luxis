@@ -284,6 +284,7 @@ resource "aws_ecs_task_definition" "this" {
 }
 
 resource "aws_lb_target_group" "this" {
+  #checkov:skip=CKV_AWS_378:o TLS termina no ALB; o trecho até a tarefa é interno à VPC
   for_each = local.ecs_apps
 
   name        = each.value.name

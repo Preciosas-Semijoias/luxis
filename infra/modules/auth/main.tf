@@ -125,6 +125,7 @@ resource "aws_cognito_user_pool_client" "app" {
 
 # ------------------------------------------------------------------ SSM (Standard, gratuito)
 resource "aws_ssm_parameter" "user_pool_id" {
+  #checkov:skip=CKV2_AWS_34:identificador público, não é segredo
   name  = "/${var.name_prefix}/prod/cognito/user-pool-id"
   type  = "String"
   tier  = "Standard"
@@ -132,6 +133,7 @@ resource "aws_ssm_parameter" "user_pool_id" {
 }
 
 resource "aws_ssm_parameter" "issuer" {
+  #checkov:skip=CKV2_AWS_34:identificador público, não é segredo
   name  = "/${var.name_prefix}/prod/cognito/issuer"
   type  = "String"
   tier  = "Standard"
@@ -139,6 +141,7 @@ resource "aws_ssm_parameter" "issuer" {
 }
 
 resource "aws_ssm_parameter" "backend_client_id" {
+  #checkov:skip=CKV2_AWS_34:identificador público, não é segredo
   name  = "/${var.name_prefix}/prod/cognito/backend-client-id"
   type  = "String"
   tier  = "Standard"
@@ -146,6 +149,7 @@ resource "aws_ssm_parameter" "backend_client_id" {
 }
 
 resource "aws_ssm_parameter" "app_client_id" {
+  #checkov:skip=CKV2_AWS_34:identificador público, não é segredo
   name  = "/${var.name_prefix}/prod/cognito/app-client-id"
   type  = "String"
   tier  = "Standard"

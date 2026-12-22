@@ -21,4 +21,15 @@ export class UpdateCategoryDto {
   @IsString()
   @IsOptional()
   description?: string
+
+  @ApiProperty({
+    description:
+      'Code used in tags and serial numbers (letters and digits); suggested from the name when omitted',
+    example: 'BRAC',
+    type: String,
+    required: false
+  })
+  @IsString({ message: 'A sigla deve ser texto.' })
+  @IsOptional()
+  code?: string
 }

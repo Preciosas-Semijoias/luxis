@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FormShell } from '@/components/form'
@@ -11,33 +12,41 @@ import {
 export function SupplierCreateDialog({
   isOpen,
   onClose,
-  onCreate
+  onCreate,
+  initialName = ''
 }: {
   isOpen: boolean
   onClose: () => void
-  onCreate: (dto: CreateSupplierDto) => void
+  /** Só fecha quando a gravação termina; em erro fica aberto e preenchido. */
+  onCreate: (dto: CreateSupplierDto) => Promise<unknown>
+  initialName?: string
 }) {
   const form = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
-    defaultValues: { name: '', phone: '' }
+    defaultValues: { name: initialName, phone: '' }
   })
+  const { reset } = form
 
-  const handleClose = () => {
-    form.reset()
-    onClose()
-  }
+  useEffect(() => {
+    if (isOpen) reset({ name: initialName, phone: '' })
+  }, [isOpen, initialName, reset])
 
   return (
     <FormShell
       variant="sheet"
       open={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       form={form}
-      onSubmit={(data) => {
-        onCreate(data)
-        handleClose()
+      onSubmit={async (data) => {
+        try {
+          await onCreate(data)
+        } catch {
+          // O aviso de erro já é exibido pelo hook.
+          return
+        }
+        onClose()
       }}
       title="Novo fornecedor"
       description="Preencha os detalhes do novo fornecedor."

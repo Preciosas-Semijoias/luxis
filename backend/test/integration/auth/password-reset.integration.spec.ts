@@ -537,7 +537,7 @@ describe('Password reset flow (integration)', () => {
 
     expect(resetResponse.status).toBe(400)
     expect(resetResponse.body.message).toBe(
-      'Password reset request is not approved yet'
+      'O pedido de nova senha ainda não foi aprovado.'
     )
 
     const storedRequest = await passwordResetRepository.findById(resetRequestId)

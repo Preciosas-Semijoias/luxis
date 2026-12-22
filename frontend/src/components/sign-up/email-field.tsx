@@ -37,7 +37,7 @@ export function EmailField({ form, isLoading, t }: EmailFieldProps) {
               <InputGroupInput
                 {...field}
                 type="email"
-                placeholder="email@preciosas.com"
+                placeholder="email@exemplo.com"
                 autoComplete="email"
                 aria-label="Email"
                 aria-required="true"

@@ -82,6 +82,7 @@ resource "aws_route_table_association" "private" {
 
 # ------------------------------------------------------------ grupos de segurança
 resource "aws_security_group" "alb" {
+  #checkov:skip=CKV2_AWS_5:falso positivo: associado ao ALB em outro módulo
   name        = "${var.name_prefix}-alb"
   description = "ALB publico: 443 e 80 (80 so redireciona)"
   vpc_id      = aws_vpc.main.id
@@ -119,6 +120,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
 }
 
 resource "aws_security_group" "app" {
+  #checkov:skip=CKV2_AWS_5:falso positivo: associado às tarefas ECS em outro módulo
   name        = "${var.name_prefix}-app"
   description = "Tarefas ECS: porta da aplicacao so a partir do ALB"
   vpc_id      = aws_vpc.main.id
@@ -155,6 +157,7 @@ resource "aws_vpc_security_group_egress_rule" "app_to_db" {
 }
 
 resource "aws_security_group" "db" {
+  #checkov:skip=CKV2_AWS_5:falso positivo: associado ao RDS em outro módulo
   name        = "${var.name_prefix}-db"
   description = "RDS Postgres: 5432 so a partir do SG app"
   vpc_id      = aws_vpc.main.id

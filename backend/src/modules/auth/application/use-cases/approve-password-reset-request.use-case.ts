@@ -29,7 +29,7 @@ export class ApprovePasswordResetRequestUseCase {
 
     if (request.status !== PasswordResetRequestStatus.PENDING) {
       throw new BadRequestException(
-        'Only pending password reset requests can be changed'
+        'Só dá para mudar pedidos de nova senha pendentes.'
       )
     }
 

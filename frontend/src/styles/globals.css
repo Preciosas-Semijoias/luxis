@@ -119,13 +119,14 @@
   --chart-3: oklch(0.591 0.293 322.896);
   --chart-4: oklch(0.518 0.253 323.949);
   --chart-5: oklch(0.452 0.211 324.591);
-  --badge-1: oklch(0.92 0.13 340);
+  /* O selo 1 acompanha a cor da marca (--primary). */
+  --badge-1: oklch(from var(--primary) 0.92 min(c, 0.13) h);
   --badge-2: oklch(0.88 0.1 300);
   --badge-3: oklch(0.92 0.09 230);
   --badge-4: oklch(0.92 0.1 160);
   --badge-5: oklch(0.97 0.08 100);
   --badge-6: oklch(0.92 0.18 21);
-  --badge-text-1: oklch(0.5 0.13 340);
+  --badge-text-1: oklch(from var(--primary) 0.45 min(c, 0.13) h);
   --badge-text-2: oklch(0.5 0.1 300);
   --badge-text-3: oklch(0.5 0.09 230);
   --badge-text-4: oklch(0.5 0.1 160);
@@ -184,13 +185,13 @@
   --chart-3: oklch(0.591 0.293 322.896);
   --chart-4: oklch(0.518 0.253 323.949);
   --chart-5: oklch(0.452 0.211 324.591);
-  --badge-1: oklch(0.5 0.13 340);
+  --badge-1: oklch(from var(--primary) 0.45 min(c, 0.13) h);
   --badge-2: oklch(0.5 0.1 300);
   --badge-3: oklch(0.5 0.09 230);
   --badge-4: oklch(0.5 0.1 160);
   --badge-5: oklch(0.6 0.08 100);
   --badge-6: oklch(0.5 0.17 21);
-  --badge-text-1: oklch(0.92 0.13 340);
+  --badge-text-1: oklch(from var(--primary) 0.92 min(c, 0.13) h);
   --badge-text-2: oklch(0.88 0.1 300);
   --badge-text-3: oklch(0.92 0.09 230);
   --badge-text-4: oklch(0.92 0.1 160);

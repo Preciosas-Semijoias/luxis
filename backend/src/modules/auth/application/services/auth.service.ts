@@ -58,7 +58,7 @@ export class AuthService {
         `Invalid credentials - Email: ${email.getValue()}`,
         'AuthService'
       )
-      throw new UnauthorizedException('Invalid credentials')
+      throw new UnauthorizedException('E-mail ou senha incorretos.')
     }
     const password = new Password(dto.password)
     const dtoPassword = PasswordHash.generate(password)
@@ -70,7 +70,7 @@ export class AuthService {
         `Invalid credentials - Email: ${email.getValue()}`,
         'AuthService'
       )
-      throw new UnauthorizedException('Invalid credentials')
+      throw new UnauthorizedException('E-mail ou senha incorretos.')
     }
 
     if (user.status !== UserStatus.ACTIVE) {
@@ -78,7 +78,9 @@ export class AuthService {
         `User is inactive - Email: ${email.getValue()}`,
         'AuthService'
       )
-      throw new UnauthorizedException('User is inactive')
+      throw new UnauthorizedException(
+        'Seu acesso está desativado. Fale com a administração.'
+      )
     }
 
     const payload = {
@@ -129,7 +131,7 @@ export class AuthService {
       const payload = this.jwtService.verify(token)
 
       if (payload.type !== 'password_reset') {
-        throw new BadRequestException('Invalid token')
+        throw new BadRequestException('Link inválido. Peça um novo.')
       }
 
       const user = await this.userRepository.findById(payload.sub)
@@ -155,7 +157,7 @@ export class AuthService {
         `Error resetting password: ${errorMessage}`,
         'AuthService'
       )
-      throw new BadRequestException('Invalid or expired token')
+      throw new BadRequestException('Link inválido ou vencido. Peça um novo.')
     }
   }
 
@@ -168,7 +170,9 @@ export class AuthService {
       }
 
       if (user.status !== UserStatus.ACTIVE) {
-        throw new UnauthorizedException('User is inactive')
+        throw new UnauthorizedException(
+          'Seu acesso está desativado. Fale com a administração.'
+        )
       }
 
       return {
@@ -189,7 +193,7 @@ export class AuthService {
         `Token verification failed: ${errorMessage}`,
         'AuthService'
       )
-      throw new UnauthorizedException('Invalid or expired token')
+      throw new UnauthorizedException('Sessão inválida. Entre novamente.')
     }
   }
 }

@@ -1,3 +1,4 @@
+import { BRAND_NAME, brandAccent } from '@/shared/config/brand'
 import { AppConfigService } from '@/shared/config/app-config.service'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { Inject, Injectable } from '@nestjs/common'
@@ -60,11 +61,11 @@ export class EmailService {
     return this.send({
       to: params.email,
       name: params.name,
-      subject: 'Preciosas Semijoias: crie sua nova senha',
+      subject: `${BRAND_NAME}: crie sua nova senha`,
       html: `
         <p>${escapeHtml(greeting)}!</p>
         <p>Seu pedido de nova senha foi aprovado. Toque no botão abaixo para criar a nova senha:</p>
-        <p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#a21caf;color:#fff;border-radius:8px;text-decoration:none">Criar nova senha</a></p>
+        <p><a href="${link}" style="display:inline-block;padding:12px 20px;background:${brandAccent(BRAND_NAME)};color:#fff;border-radius:8px;text-decoration:none">Criar nova senha</a></p>
         <p>Se o botão não abrir, copie este endereço no navegador:<br>${link}</p>
         <p>O link serve para uma troca de senha. Se você não pediu, ignore este e-mail.</p>
       `,
@@ -81,7 +82,7 @@ export class EmailService {
     return this.send({
       to: params.email,
       name: params.name,
-      subject: 'Preciosas Semijoias: pedido de nova senha não aprovado',
+      subject: `${BRAND_NAME}: pedido de nova senha não aprovado`,
       html: `
         <p>${escapeHtml(greeting)}!</p>
         <p>Seu pedido de nova senha não foi aprovado. Se foi você quem pediu, fale com a administradora ou faça um novo pedido.</p>

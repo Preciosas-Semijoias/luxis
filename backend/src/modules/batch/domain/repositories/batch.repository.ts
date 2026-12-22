@@ -10,7 +10,6 @@ export abstract class BatchRepository {
   ): Promise<{ items: Batch[]; total: number }>
   /** Todos os lotes sem as peças, com totais agregados no banco. */
   abstract findSummaries(): Promise<BatchSummaryDto[]>
-  abstract findAllByMonthAndYear(month: number, year: number): Promise<Batch[]>
   abstract findById(id: UUID): Promise<Batch | null>
   abstract create(batch: Batch): Promise<Batch>
   abstract delete(id: UUID): Promise<void>

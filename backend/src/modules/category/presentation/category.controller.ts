@@ -24,6 +24,8 @@ import {
   Patch,
   Delete,
   HttpCode,
+  Inject,
+  Query,
   ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
@@ -40,6 +42,9 @@ import {
 } from '@nestjs/swagger'
 import { CategoryListItemDto } from '@/modules/category/application/dtos/category-list-item.dto'
 import { Category } from '@/modules/category/domain/entities/category.entity'
+import { CategoryRepository } from '@/modules/category/domain/repositories/category.repository'
+import { CategoryCodeQueryDto } from '@/modules/category/application/dtos/category-code-query.dto'
+import { CodeSuggestionDto } from '@/shared/application/dtos/code-suggestion.dto'
 
 @ApiTags('Categories')
 @ApiBearerAuth()
@@ -53,8 +58,24 @@ export class CategoryController {
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
     private readonly updateStatusCategoryUseCase: UpdateStatusCategoryUseCase,
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
+    @Inject('CategoryRepository')
+    private readonly categoryRepository: CategoryRepository,
     private readonly logger: CustomLogger
   ) {}
+
+  @ApiOperation({
+    summary: 'Suggest a free code for a category name',
+    operationId: 'suggestCategoryCode'
+  })
+  @ApiResponse({ status: 200, type: CodeSuggestionDto })
+  @CheckPolicies(new CreateCategoryPolicy())
+  @HttpCode(200)
+  @Get('code-suggestion')
+  async suggestCode(
+    @Query() query: CategoryCodeQueryDto
+  ): Promise<CodeSuggestionDto> {
+    return { code: await this.categoryRepository.suggestCode(query.name) }
+  }
 
   @ApiOperation({
     summary: 'Get all categories',

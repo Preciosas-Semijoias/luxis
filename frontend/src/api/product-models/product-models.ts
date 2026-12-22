@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CodeSuggestionDto,
   CreateImageUploadUrlDto,
   CreateProductModelDto,
   ImageUploadUrlResponseDto,
@@ -36,6 +37,7 @@ import type {
   SetProductModelPublicationDto,
   SetProductModelSlugDto,
   SetProductModelSortOrderDto,
+  SuggestProductModelCodeParams,
   UpdateProductModelDto
 } from '../model';
 
@@ -81,6 +83,125 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type suggestProductModelCodeResponse200 = {
+  data: CodeSuggestionDto
+  status: 200
+}
+
+export type suggestProductModelCodeResponseSuccess = (suggestProductModelCodeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type suggestProductModelCodeResponse = (suggestProductModelCodeResponseSuccess)
+
+export const getSuggestProductModelCodeUrl = (params: SuggestProductModelCodeParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/product-models/code-suggestion?${stringifiedParams}` : `/product-models/code-suggestion`
+}
+
+/**
+ * @summary Suggest a free code for a model name
+ */
+export const suggestProductModelCode = async (params: SuggestProductModelCodeParams, options?: Parameters<typeof customInstance>[1]): Promise<suggestProductModelCodeResponse> => {
+
+  return customInstance<suggestProductModelCodeResponse>(getSuggestProductModelCodeUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSuggestProductModelCodeQueryKey = (params?: SuggestProductModelCodeParams,) => {
+    return [
+    `/product-models/code-suggestion`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSuggestProductModelCodeQueryOptions = <TData = Awaited<ReturnType<typeof suggestProductModelCode>>, TError = ErrorType<unknown>>(params: SuggestProductModelCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuggestProductModelCodeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestProductModelCode>>> = ({ signal }) => suggestProductModelCode(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuggestProductModelCodeQueryResult = NonNullable<Awaited<ReturnType<typeof suggestProductModelCode>>>
+export type SuggestProductModelCodeQueryError = ErrorType<unknown>
+
+
+/** @summary Suggest a free code for a model name */
+export function useSuggestProductModelCode<TData = Awaited<ReturnType<typeof suggestProductModelCode>>, TError = ErrorType<unknown>>(
+ params: SuggestProductModelCodeParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestProductModelCode>>,
+          TError,
+          Awaited<ReturnType<typeof suggestProductModelCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a model name */
+export function useSuggestProductModelCode<TData = Awaited<ReturnType<typeof suggestProductModelCode>>, TError = ErrorType<unknown>>(
+ params: SuggestProductModelCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestProductModelCode>>,
+          TError,
+          Awaited<ReturnType<typeof suggestProductModelCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a model name */
+export function useSuggestProductModelCode<TData = Awaited<ReturnType<typeof suggestProductModelCode>>, TError = ErrorType<unknown>>(
+ params: SuggestProductModelCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a model name */
+export function useSuggestProductModelCode<TData = Awaited<ReturnType<typeof suggestProductModelCode>>, TError = ErrorType<unknown>>(
+ params: SuggestProductModelCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestProductModelCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuggestProductModelCodeQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export type createProductModelImageUploadUrlResponse200 = {
   data: ImageUploadUrlResponseDto

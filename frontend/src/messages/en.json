@@ -256,7 +256,7 @@
     "item": "item",
     "items": "items",
     "products": "Products",
-    "serialNumber": "S/N",
+    "serialNumber": "Tag",
     "notAvailable": "N/A",
     "productFallback": "Product",
     "saleTotal": "Sale total",
@@ -292,18 +292,18 @@
     "create": "Create customer",
     "sectionTitle": "Customer details",
     "validation": {
-      "name": "Name must have at least 2 characters",
+      "name": "Use letters only, at least 2 in each word",
       "phone": "Invalid phone. Use area code + number."
     }
   },
   "AddProductDialog": {
     "title": "Select products",
     "description": "Choose the products that will be included in the sale. Grouped by model to make selection easier.",
-    "searchPlaceholder": "Search by model or serial...",
+    "searchPlaceholder": "Search by model or tag...",
     "noProductsAvailable": "No products available.",
     "noProductsFound": "No products found.",
     "productCount": "{count} product(s)",
-    "noSerial": "No serial",
+    "noSerial": "No tag",
     "selectAll": "Select all",
     "clearGroup": "Clear group",
     "selectedProducts": "{count} product(s) selected",
@@ -318,7 +318,7 @@
     "selectedProductsTitle": "Selected products",
     "modelFallback": "Model",
     "groupCount": "{modelName} - {count} unit(s)",
-    "noSerial": "No serial",
+    "noSerial": "No tag",
     "estimatedTotal": "Estimated total",
     "cancel": "Cancel",
     "saveChanges": "Save changes",
@@ -326,7 +326,7 @@
     "productPickerDescription": "Choose the products to add to the sale.",
     "searchProduct": "Search product...",
     "noProductsFound": "No products found.",
-    "serialPrefix": "SN",
+    "serialPrefix": "Tag",
     "notAvailable": "N/A",
     "close": "Close"
   },
@@ -347,7 +347,7 @@
     "selectedProductsTitle": "Selected products",
     "modelFallback": "Model",
     "groupCount": "{modelName} - {count} unit(s)",
-    "noSerial": "No serial",
+    "noSerial": "No tag",
     "estimatedTotal": "Estimated total",
     "paymentMethod": "Payment method",
     "cashPayment": "Cash payment",
@@ -411,7 +411,7 @@
       "LOST": "Lost"
     },
     "records": "Products",
-    "search": "Search serial number, model…",
+    "search": "Search tag, model…",
     "exportFileName": "products",
     "exportFileNameReseller": "my-inventory",
     "overline": "Piece",
@@ -438,7 +438,8 @@
     },
     "views": {
       "all": "All"
-    }
+    },
+    "tag": "Tag"
   },
   "ModelsTable": {
     "managementTitle": "Product model management",
@@ -577,26 +578,10 @@
       "USED": "Used",
       "ARCHIVED": "Archived"
     },
-    "priceOutOfRange": "Outside the current range of the pieces ({range}). You can still save."
-  },
-  "NewModelDialog": {
-    "title": "New model",
-    "modelName": "Model name *",
-    "category": "Category *",
-    "selectCategory": "Select category",
-    "searchCategory": "Search category...",
-    "noCategoriesFound": "No categories found.",
-    "createNewCategory": "Create new category",
-    "suggestedPrice": "List price *",
-    "suggestedPricePlaceholder": "123.45",
-    "optionalImage": "Image (optional)",
-    "imagePreviewAlt": "preview",
-    "uploadImageError": "Error uploading image",
-    "requiredFieldsError": "Fill in all required fields",
-    "cancel": "Cancel",
-    "add": "Add",
-    "existingModel": "A model with this name already exists in this category.",
-    "useExisting": "Use the existing one"
+    "priceOutOfRange": "Outside the current range of the pieces ({range}). You can still save.",
+    "nameHint": "Letters, numbers and hyphens, like \"Half-Moon Ring 18k\".",
+    "nameInvalid": "Use only letters, numbers and hyphens (no commas, quotes or parentheses).",
+    "priceRequired": "Enter the list price."
   },
   "ShipmentCreateDialog": {
     "title": "New shipment",
@@ -654,11 +639,11 @@
   "AddShipmentProductDialog": {
     "title": "Select products for shipment",
     "description": "Choose the products from {resellerName}'s inventory that will be included in the shipment.",
-    "searchPlaceholder": "Search model or serial...",
+    "searchPlaceholder": "Search model or tag...",
     "noAvailableProducts": "No products available in inventory.",
     "noProductsFound": "No products found.",
     "unknownModel": "Unknown model",
-    "noSerial": "No serial",
+    "noSerial": "No tag",
     "selectAll": "Select all",
     "clearGroup": "Clear group",
     "selectedProductsCount": "{count} selected product(s)",
@@ -723,7 +708,7 @@
     "code": "Code",
     "date": "Date",
     "models": "Models",
-    "serials": "Serial numbers",
+    "serials": "Tags",
     "items": "Items",
     "value": "Value",
     "qty": "Qty",
@@ -732,7 +717,7 @@
     "total": "Shipment total",
     "itemCount": "{count, plural, =0 {No items} one {# item} other {# items}}",
     "exportFileName": "shipments",
-    "search": "Search reseller, model or serial number…",
+    "search": "Search reseller, model or tag…",
     "views": {
       "all": "All",
       "PENDING": "Pending",
@@ -749,6 +734,17 @@
       "APPROVED": "Approved, awaiting delivery",
       "DELIVERED": "Items delivered to the reseller",
       "CANCELLED": "Shipment cancelled"
+    },
+    "summary": "{count, plural, =0 {{name}} one {{name} and # more model} other {{name} and # more models}}",
+    "piecesInModels": "{pieces, plural, =0 {No items} one {# item} other {# items in {models, plural, one {# model} other {# models}}}}",
+    "searchReseller": "Search model or tag…",
+    "downloadPdf": "Download PDF",
+    "generatingPdf": "Generating PDF…",
+    "resellerStamps": {
+      "PENDING": "Waiting for approval",
+      "APPROVED": "Approved, on its way to you",
+      "DELIVERED": "The items are already in your stock",
+      "CANCELLED": "This shipment was cancelled"
     }
   },
   "ShipmentsPage": {
@@ -796,7 +792,7 @@
     "code": "Code",
     "date": "Date",
     "models": "Models",
-    "serials": "Serial numbers",
+    "serials": "Tags",
     "items": "Items",
     "qty": "Qty",
     "noItems": "No items in this return.",
@@ -804,7 +800,7 @@
     "itemCount": "{count, plural, =0 {No items} one {# item} other {# items}}",
     "modelCount": "{count, plural, =0 {No models} one {# model} other {# models}}",
     "exportFileName": "returns",
-    "search": "Search reseller, model or serial number…",
+    "search": "Search reseller, model or tag…",
     "views": {
       "all": "All",
       "PENDING": "Pending",
@@ -1183,7 +1179,7 @@
         },
         "batches": {
           "title": "Register the batch",
-          "description": "When the pieces arrive, register the batch: each piece gets a serial number and goes into stock."
+          "description": "When the pieces arrive, register the batch: each piece gets a tag (like BRAC-TORCI-004) and goes into stock."
         },
         "shipments": {
           "title": "Send with a shipment",
@@ -1400,7 +1396,7 @@
         },
         {
           "title": "Batch",
-          "what": "When you register the arrival of a batch (supplier, date, models, quantity, cost and price), the system creates each piece with a serial number.",
+          "what": "When you register the arrival of a batch (supplier, date, models, quantity, cost and price), the system creates each piece with a tag (like BRAC-TORCI-004) and a serial number, which is the tag with the batch in front.",
           "piece": "In stock (central stock, with you)"
         },
         {
@@ -1468,7 +1464,7 @@
             "In the menu, open Batches and tap New batch.",
             "Choose the supplier and the arrival date.",
             "Add the models with quantity, cost and sale price.",
-            "Save. The system creates the pieces in stock, each with a serial number."
+            "Save. The system creates the pieces in stock, each with a tag made of the category and model codes and a number."
           ]
         },
         {
@@ -1747,7 +1743,7 @@
         {
           "title": "Find where a piece is",
           "steps": [
-            "In the menu, open Products and search by serial number.",
+            "In the menu, open Products and search by tag.",
             "The status shows whether the piece is In stock, With the reseller or Sold.",
             "To know which reseller it belongs to, open Shipments (sent pieces) or Sales (sold pieces)."
           ]
@@ -2876,13 +2872,13 @@
     "topics": {
       "products": {
         "title": "How products work",
-        "description": "A product is each physical piece, with a serial number. See how it is born and where it goes.",
+        "description": "A product is each physical piece, with its own tag. See how it is born and where it goes.",
         "anchor": "status-piece",
         "flow": ["Batch registered", "In stock", "With the reseller", "Sold"],
         "rules": [
           {
             "label": "Creation",
-            "description": "Products are not created by hand: they are born when you register a batch. Each piece gets a unique serial number."
+            "description": "Products are not created by hand: they are born when you register a batch. Each piece gets a unique tag."
           },
           {
             "label": "Central stock",
@@ -2948,7 +2944,7 @@
           },
           {
             "label": "Result",
-            "description": "On save, the system creates one piece per unit, with a serial number, with the In stock status."
+            "description": "On save, the system creates one piece per unit, with a tag and serial number, with the In stock status."
           },
           {
             "label": "Deletion",
@@ -3356,7 +3352,7 @@
     "pieceSubtitle": "From {from} to {to}",
     "totalItems": "Total items",
     "exportFileName": "transfers",
-    "search": "Search reseller, model or serial number…",
+    "search": "Search reseller, model or tag…",
     "views": {
       "all": "All",
       "PENDING": "Pending",
@@ -4041,7 +4037,7 @@
     "loadError": "Could not load products",
     "empty": "This user has no products in the inventory",
     "product": "Product",
-    "serial": "Serial no.",
+    "serial": "Tag",
     "kind": "Type",
     "status": "Status",
     "price": "Price",
@@ -4196,14 +4192,15 @@
     "cancel": "Cancel",
     "empty": "No categories yet.",
     "modelCount": "{count, plural, =0 {No models} one {# model} other {# models}}",
-    "nameTooShort": "The name needs at least 2 characters.",
     "createError": "Could not create the category.",
     "updateSuccess": "Category renamed.",
     "updateError": "Could not rename the category.",
     "statuses": {
       "ACTIVE": "Active",
       "INACTIVE": "Inactive"
-    }
+    },
+    "nameHint": "Letters only. We fix the capitals for you: \"long necklaces\" becomes \"Long Necklaces\".",
+    "nameInvalid": "Use letters only, no numbers or symbols, with at least 2 in each word."
   },
   "BatchesTable": {
     "records": "Batches",
@@ -4641,9 +4638,9 @@
     "picker": {
       "title": "Select pieces",
       "choose": "Select pieces",
-      "chooseHint": "Search by model, category or serial number",
+      "chooseHint": "Search by model, category or tag",
       "editSelection": "{count, plural, one {# piece selected} other {# pieces selected}} · change",
-      "searchPlaceholder": "Search model, category or serial…",
+      "searchPlaceholder": "Search model, category or tag…",
       "filterAll": "All ({count})",
       "filterSelected": "Selected ({count})",
       "selectGroup": "Select all pieces of {group}",
@@ -4655,13 +4652,13 @@
       "done": "Done",
       "close": "Close",
       "remove": "Remove {label}",
-      "noSerial": "No serial",
+      "noSerial": "No tag",
       "empty": "No pieces available.",
       "noResults": "No pieces match this search.",
       "unknownModel": "Unknown model",
       "addOne": "Add one more {group}",
       "removeOne": "Remove one {group}",
-      "serials": "Serials",
+      "serials": "Tags",
       "serialsDescription": "Pick which pieces of this model: {count} of {total} selected."
     }
   },
@@ -4699,16 +4696,6 @@
     "totalCost": "Total cost",
     "totalSale": "Sale value",
     "footerSummary": "{models, plural, one {# model} other {# models}} · {units, plural, one {# piece} other {# pieces}}",
-    "modelDialog": {
-      "addTitle": "Add model to batch",
-      "editTitle": "Edit batch model",
-      "add": "Add",
-      "save": "Save",
-      "quantity": "Quantity",
-      "unit": "pcs",
-      "unitCost": "Unit cost",
-      "salePrice": "Sale price"
-    },
     "validation": {
       "supplier": "Supplier is required",
       "arrivalDate": "Date is required",
@@ -4717,6 +4704,47 @@
       "salePrice": "Sale price is required",
       "entries": "Add at least one model to the batch"
     }
+  },
+  "BatchModelPanel": {
+    "newTitle": "New model",
+    "addTitle": "Add model to batch",
+    "editTitle": "Edit batch model",
+    "modelSection": "Model",
+    "batchSection": "In this batch",
+    "modelName": "Model name",
+    "category": "Category",
+    "selectCategory": "Select category",
+    "searchCategory": "Search category...",
+    "noCategoriesFound": "No categories found.",
+    "createCategory": "Create new category",
+    "newCategoryName": "New category name",
+    "newCategoryHint": "Letters only; we fix the capitals. Created when you add the model.",
+    "chooseExistingCategory": "Choose an existing one",
+    "photo": "Photo",
+    "photoAlt": "Photo preview",
+    "uploadImageError": "Could not upload the photo.",
+    "existingModel": "A model with this name already exists in this category.",
+    "useExisting": "Use the existing one",
+    "quantity": "Quantity",
+    "unit": "pcs",
+    "unitCost": "Unit cost",
+    "salePrice": "Sale price",
+    "add": "Add",
+    "addAnother": "Add and create another",
+    "save": "Save",
+    "duplicated": "{name} is already in the batch. Edit it in the list.",
+    "saveError": "Could not add the model.",
+    "validation": {
+      "modelName": "Use only letters, numbers and hyphens (no commas, quotes or parentheses).",
+      "category": "Category is required",
+      "newCategory": "Use letters only, at least 2 in each word",
+      "quantity": "Enter a whole number from 1 to 1000",
+      "unitCost": "Unit cost is required",
+      "salePrice": "Sale price is required"
+    },
+    "modelNameHint": "Letters, numbers and hyphens, like \"Half-Moon Ring 18k\".",
+    "modelCode": "Model code",
+    "categoryCode": "Category code"
   },
   "ResellerSidebar": {
     "groupStock": "Stock",
@@ -5812,5 +5840,32 @@
     "sortByFavorites": "Sort by favorites",
     "topTitle": "Most favorited",
     "topHint": "The 5 pieces most customers favorited (logged-in and anonymous devices combined)."
+  },
+  "ModelPieces": {
+    "each": "{price} each"
+  },
+  "CodeField": {
+    "label": "Code",
+    "hint": "Identifies the piece on its tag. Use letters and digits.",
+    "placeholder": "Automatic",
+    "example": "Piece tag: {tag}.",
+    "existing": "Applies to new batches; existing pieces do not change.",
+    "short": "Use {min} to {max} letters or digits.",
+    "taken": "Code {code} already belongs to \"{name}\".",
+    "use": "Use {code}"
+  },
+  "ShipmentPdf": {
+    "title": "SHIPMENT",
+    "number": "No.",
+    "piece": "Item",
+    "tag": "Tag",
+    "price": "Price",
+    "each": "each",
+    "note": "For checking purposes only, no tax value.",
+    "generatedAt": "Document generated on",
+    "at": "at",
+    "filePrefix": "shipment",
+    "success": "Shipment PDF downloaded.",
+    "error": "Could not generate the shipment PDF."
   }
 }

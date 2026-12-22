@@ -148,9 +148,9 @@ terraform -chdir=infra/envs/prod test
 checkov -d infra --quiet --compact
 ```
 
-**Versão do checkov fixada: `3.4.14`** (estável atual em 2026-12-05; 234 checks passam, 0 falham, 31 pulados com justificativa `#checkov:skip`).
-Instale com `pipx install checkov==3.4.14` (ou `pip install checkov==3.4.14`); o `brew install checkov` instala a estável do momento, que pode
-diferir. Ao subir a versão, rode o comando acima e registre a nova no README. Não há workflow de CI nem pre-commit que rode o checkov hoje.
+**Versão do checkov fixada: `3.4.15`**, a mesma do CI (`.github/workflows/ci.yml`): 296 checks passam, 0 falham, 63 pulados com justificativa `#checkov:skip`.
+Instale com `pipx install checkov==3.4.15`. O do `brew` pode ser de outra versão e apontar menos problemas que o CI.
+Ao subir a versão, rode o comando acima, corrija o que aparecer e mude aqui e no `ci.yml`.
 
 Os `.terraform.lock.hcl` de `bootstrap/` e `envs/prod/` são versionados
 (`terraform providers lock -platform=darwin_arm64 -platform=linux_amd64`).

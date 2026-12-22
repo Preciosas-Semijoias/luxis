@@ -1982,6 +1982,7 @@ async function route(pathname: string, request: Request): Promise<MockResult> {
     database.categories.push(category)
     return result(category, 201)
   }
+  if (pathname.endsWith('/code-suggestion')) return result({ code: 'NOVA' })
   if (pathname.startsWith('/categories/')) {
     const category = database.categories.find(
       (item) => item.id === pathname.split('/')[2]

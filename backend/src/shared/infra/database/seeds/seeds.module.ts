@@ -15,7 +15,6 @@ import { PasswordResetRequestTypeOrmRepository } from '@/shared/infra/persistenc
 import { PasswordResetRequestTypeOrmEntity } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.entity'
 import { MediaService } from '@/shared/infra/media/media.service'
 import { CreateBatchUseCase } from '@/modules/batch/application/use-cases/create-batch.use-case'
-import { GetBatchQtyByMonthUseCase } from '@/modules/batch/application/use-cases/get-batch-qty-by-month.use-case'
 import { CategoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/category/category.typeorm.entity'
 import { ProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product/product.typeorm.entity'
 import { ModelSupplierSpecTypeOrmEntity } from '@/shared/infra/persistence/typeorm/specs/model-supplier-spec.typeorm.entity'
@@ -140,7 +139,6 @@ import { SupplierDispatchTypeOrmRepository } from '@/shared/infra/persistence/ty
     CreateSaleUseCase,
     CreateShipmentUseCase,
     CreateSupplierUseCase,
-    GetBatchQtyByMonthUseCase,
     CreateSaleStrategyFactory,
     CreateSaleAdminStrategy,
     CreateSaleResellerStrategy,

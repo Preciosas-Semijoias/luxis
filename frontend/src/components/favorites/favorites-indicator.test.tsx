@@ -37,6 +37,10 @@ const table = vi.hoisted(() => ({
     renderDetail: (row: unknown, ctx: unknown) => React.ReactNode
   }
 }))
+vi.mock('@/hooks/use-code-suggestion', () => ({
+  useCategoryCodeSuggestion: () => undefined,
+  useModelCodeSuggestion: () => undefined
+}))
 vi.mock('@/components/data-table/data-table', () => ({
   DataTable: (props: NonNullable<typeof table.props>) => {
     table.props = props

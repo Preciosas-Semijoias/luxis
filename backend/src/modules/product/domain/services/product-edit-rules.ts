@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import { ConflictException } from '@nestjs/common'
 import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
 
@@ -15,7 +16,7 @@ export function assertProductEditable(
 ): void {
   if (product.status === ProductStatus.SOLD) {
     throw new ConflictException(
-      `A peça ${product.serial} já foi vendida e não pode ser alterada.`
+      `A peça ${tagOf(product.serial)} já foi vendida e não pode ser alterada.`
     )
   }
   if (
@@ -24,7 +25,7 @@ export function assertProductEditable(
     Number(newUnitCost) !== Number(product.unitCost)
   ) {
     throw new ConflictException(
-      `A peça ${product.serial} está perdida (perda, troca ou reembolso do fornecedor): o custo dela não pode mais ser alterado.`
+      `A peça ${tagOf(product.serial)} está perdida (perda, troca ou reembolso do fornecedor): o custo dela não pode mais ser alterado.`
     )
   }
 }

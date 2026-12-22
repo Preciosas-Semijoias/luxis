@@ -43,6 +43,9 @@ export class UpdateProductModelUseCase {
         : model.slug
 
     const previous = model
+    // Em outra categoria a sigla antiga pode ter dono: sem uma pedida, sugere.
+    const movedCategory =
+      !!input.categoryId && input.categoryId !== model.categoryId
     model = new ProductModel(
       id,
       input.name ? new ModelName(input.name) : model.name,
@@ -59,7 +62,8 @@ export class UpdateProductModelUseCase {
       previous.publishedAt,
       previous.isFeatured,
       previous.sortOrder,
-      previous.images
+      previous.images,
+      input.code ?? (movedCategory ? undefined : previous.code)
     )
     // Trocar a foto principal reflete na imagem de posição 0 da galeria.
     if (photoUrl && previous.images.length > 0) {

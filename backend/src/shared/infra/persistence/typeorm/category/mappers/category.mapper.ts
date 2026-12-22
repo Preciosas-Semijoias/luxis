@@ -9,7 +9,8 @@ export class CategoryMapper {
       entity.id,
       new CategoryName(entity.name),
       entity.description ? new Description(entity.description) : undefined,
-      entity.status
+      entity.status,
+      entity.code ?? undefined
     )
   }
 
@@ -19,6 +20,7 @@ export class CategoryMapper {
     entity.name = category.name.getValue()
     entity.description = category.description?.getValue() ?? ''
     entity.status = category.status
+    entity.code = category.code ?? null
     return entity
   }
 
@@ -27,7 +29,8 @@ export class CategoryMapper {
       id: category.id,
       name: category.name.getValue(),
       description: category.description?.getValue(),
-      status: category.status
+      status: category.status,
+      code: category.code
     }
   }
 
@@ -36,7 +39,8 @@ export class CategoryMapper {
       id: category.id,
       name: category.name.getValue(),
       description: category.description?.getValue(),
-      status: category.status
+      status: category.status,
+      code: category.code
     }
   }
 }

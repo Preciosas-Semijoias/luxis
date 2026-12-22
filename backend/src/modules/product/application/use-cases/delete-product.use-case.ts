@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import {
   ConflictException,
   Inject,
@@ -25,7 +26,7 @@ export class DeleteProductUseCase {
     }
     if (product.status !== ProductStatus.IN_STOCK) {
       throw new ConflictException(
-        `A peça ${product.serialNumber.getValue()} não está no estoque central e não pode ser excluída.`
+        `A peça ${tagOf(product.serialNumber.getValue())} não está no estoque central e não pode ser excluída.`
       )
     }
     // Trava a peça e refaz as checagens dentro da transação: uma ocorrência
@@ -42,7 +43,7 @@ export class DeleteProductUseCase {
         }
         if (locked[0].status !== ProductStatus.IN_STOCK) {
           throw new ConflictException(
-            `A peça ${locked[0].serial_number} não está no estoque central e não pode ser excluída.`
+            `A peça ${tagOf(locked[0].serial_number)} não está no estoque central e não pode ser excluída.`
           )
         }
         const history: unknown[] = await manager.query(

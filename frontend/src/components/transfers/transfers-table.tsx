@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { type ReactNode, useMemo } from 'react'
 import { useServerPage } from '@/hooks/use-server-page'
 import { useResellerFilter } from '@/hooks/use-users'
@@ -511,9 +512,10 @@ export function TransfersTable({
                   onDecide={(decision) => onDecide?.(row, decision)}
                   items={row.products.map((product) => ({
                     productId: product.productId,
+                    modelName: product.modelName,
                     title: transferProductLabel(product, t('pieceRemoved')),
                     subtitle: product.modelName
-                      ? `${product.serialNumber}${product.salePrice ? ` · ${f.currency(product.salePrice)}` : ''}`
+                      ? `${tagOf(product.serialNumber)}${product.salePrice ? ` · ${f.currency(product.salePrice)}` : ''}`
                       : undefined,
                     status: product.status,
                     reason: product.reason

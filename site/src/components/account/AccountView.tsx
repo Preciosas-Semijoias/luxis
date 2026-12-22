@@ -17,7 +17,7 @@ import { FormMessage, TextField } from './fields'
 import { useSession } from './SessionProvider'
 
 export const DELETE_WORD = 'EXCLUIR'
-export const EXPORT_FILENAME = 'preciosas-meus-dados.json'
+export const EXPORT_FILENAME = 'meus-dados.json'
 const LOGIN_NEXT = '/conta/entrar?next=%2Fconta'
 const PROFILE_STEP = '/conta/criar?etapa=perfil&next=%2Fconta'
 

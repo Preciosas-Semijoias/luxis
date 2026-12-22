@@ -1,5 +1,8 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
+import { ModelPiecesList } from '@/components/data-table/model-pieces-list'
+import { chargedPrice } from '@/lib/group-by-model'
 import { useQueryClient } from '@tanstack/react-query'
 import { useConfirmSale, GetOneSaleResponse } from '@/hooks/use-sales'
 import {
@@ -20,7 +23,7 @@ import {
   Calendar,
   CreditCard
 } from 'lucide-react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { enUS, ptBR } from 'date-fns/locale'
 import { SaleStatus } from '@/lib/api-types'
 import { HTMLProps } from 'react'
@@ -126,7 +129,7 @@ export function SaleConfirmationCard({
     {
       icon: Calendar,
       label: t('saleDate'),
-      value: format(new Date(saleDate), 'PPP', { locale: currentDateLocale })
+      value: format(parseISO(saleDate), 'PPP', { locale: currentDateLocale })
     },
     {
       icon: CreditCard,
@@ -181,37 +184,17 @@ export function SaleConfirmationCard({
         {products.length > 0 && (
           <section className="space-y-2" aria-label={t('products')}>
             <h3 className="text-sm font-semibold">{t('products')}</h3>
-            <ul className="divide-y rounded-xl border">
-              {products.map((product: any, index: number) => {
-                const serialNumber =
-                  product.serialNumber?.value ||
-                  product.serialNumber ||
-                  t('notAvailable')
-                const modelName =
-                  product.modelName?.value ||
-                  product.modelName ||
-                  t('productFallback')
-                const price = product.salePrice?.value || product.salePrice || 0
-                return (
-                  <li
-                    key={index}
-                    className="flex items-center justify-between gap-3 p-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {modelName}
-                      </p>
-                      <p className="text-muted-foreground truncate font-mono text-xs">
-                        {serialNumber}
-                      </p>
-                    </div>
-                    <p className="tabular shrink-0 text-sm font-semibold">
-                      {currencyFormatter.format(Number(price))}
-                    </p>
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="rounded-xl border px-3">
+              <ModelPiecesList
+                pieces={products.map((product) => ({
+                  id: product.id,
+                  modelId: product.modelId,
+                  modelName: product.modelName || t('productFallback'),
+                  serial: tagOf(product.serialNumber) || t('notAvailable'),
+                  price: chargedPrice(product)
+                }))}
+              />
+            </div>
           </section>
         )}
 

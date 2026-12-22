@@ -14,8 +14,8 @@ export class LoginDto {
     type: String,
     required: true
   })
-  @IsEmail({}, { message: 'Informe um email valido.' })
-  @IsNotEmpty({ message: 'Email e obrigatorio.' })
+  @IsEmail({}, { message: 'Informe um email válido.' })
+  @IsNotEmpty({ message: 'Email é obrigatório.' })
   email!: string
 
   @ApiProperty({
@@ -31,9 +31,9 @@ export class LoginDto {
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s"'`;=\\-]).{10,}$/,
     {
       message:
-        'Senha deve conter ao menos 1 letra maiuscula, 1 minuscula, 1 numero e 1 caractere especial.'
+        'Senha deve conter ao menos 1 letra maiúscula, 1 minúscula, 1 número e 1 caractere especial.'
     }
   )
-  @IsNotEmpty({ message: 'Senha e obrigatoria.' })
+  @IsNotEmpty({ message: 'Senha é obrigatória.' })
   password!: string
 }

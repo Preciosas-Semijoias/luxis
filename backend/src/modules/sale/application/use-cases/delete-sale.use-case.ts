@@ -22,7 +22,7 @@ export class DeleteSaleUseCase {
       throw new NotFoundException('Sale not found')
     }
     if (sale.status !== 'PENDING') {
-      throw new ForbiddenException('Only pending sales can be deleted')
+      throw new ForbiddenException('Só dá para excluir vendas pendentes.')
     }
     if (user.role === Role.ADMIN) {
       return await this.saleRepository.delete(id)

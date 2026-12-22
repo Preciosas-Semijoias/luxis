@@ -26,12 +26,12 @@ export class ResetPasswordUseCase {
     const request = await this.passwordResetRequestRepository.findByToken(token)
 
     if (!request) {
-      throw new NotFoundException('Invalid reset token')
+      throw new NotFoundException('Link inválido. Peça um novo.')
     }
 
     if (request.status !== PasswordResetRequestStatus.APPROVED) {
       throw new BadRequestException(
-        'Password reset request is not approved yet'
+        'O pedido de nova senha ainda não foi aprovado.'
       )
     }
 

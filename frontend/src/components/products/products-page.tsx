@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -176,7 +177,7 @@ export function ProductsPage() {
                 ? (product) =>
                     setProblemTarget({
                       id: product.id,
-                      serial: product.serialNumber.value,
+                      serial: tagOf(product.serialNumber.value),
                       modelName:
                         (models ?? EMPTY).find((m) => m.id === product.modelId)
                           ?.name.value ?? ''

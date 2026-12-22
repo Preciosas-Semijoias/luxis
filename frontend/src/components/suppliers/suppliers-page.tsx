@@ -45,7 +45,7 @@ export function SuppliersPage() {
   const { data: batches } = useBatchesSummary()
   const { mutate: updateSupplier } = useUpdateSupplier(queryClient)
   const { mutate: deleteSupplier } = useDeleteSupplier(queryClient)
-  const { mutate: createSupplier } = useCreateSupplier(queryClient)
+  const { mutateAsync: createSupplier } = useCreateSupplier(queryClient)
 
   useCreateIntent(canManage ? () => setIsCreateDialogOpen(true) : undefined)
 

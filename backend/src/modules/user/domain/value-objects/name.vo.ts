@@ -6,7 +6,9 @@ export class Name {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid name format')
+      throw new BadRequestException(
+        'Nome inválido: use só letras, com inicial maiúscula e ao menos 2 letras em cada palavra, como "Maria de Souza".'
+      )
     this.value = value
   }
 

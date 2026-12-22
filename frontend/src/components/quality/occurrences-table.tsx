@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { type ReactNode, useMemo } from 'react'
 import { ShieldAlert, Trash2, Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -87,7 +88,7 @@ export function OccurrencesTable({
           icon: ShieldAlert,
           records: rows.map((row) => ({
             id: row.id,
-            label: `${row.serialNumber} · ${row.modelName}`,
+            label: `${tagOf(row.serialNumber)} · ${row.modelName}`,
             description: row.supplierName
           }))
         }
@@ -335,13 +336,13 @@ export function OccurrencesTable({
       initialColumnVisibility={{ outcome: false }}
       views={views}
       rowActions={rowActions}
-      detailLabel={(row) => `${t('overline')} ${row.serialNumber}`}
+      detailLabel={(row) => `${t('overline')} ${tagOf(row.serialNumber)}`}
       renderMobileItem={(row) => (
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{row.modelName}</div>
             <div className="text-muted-foreground truncate text-xs">
-              <span className="font-mono">{row.serialNumber}</span> ·{' '}
+              <span className="font-mono">{tagOf(row.serialNumber)}</span> ·{' '}
               {row.supplierName}
             </div>
             <div className="text-muted-foreground mt-0.5 text-xs">
@@ -374,7 +375,7 @@ export function OccurrencesTable({
           <DetailPanel>
             <DetailHeader
               overline={t('overline')}
-              title={row.serialNumber}
+              title={tagOf(row.serialNumber)}
               subtitle={`${row.modelName} · ${row.supplierName}`}
               onClose={ctx.close}
               onNext={ctx.next}

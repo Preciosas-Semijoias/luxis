@@ -81,7 +81,9 @@ export class Address {
       !this.postalCode ||
       !this.country
     ) {
-      throw new BadRequestException('Invalid address')
+      throw new BadRequestException(
+        'Endereço inválido: confira rua, número, bairro, cidade, UF e CEP.'
+      )
     }
   }
 

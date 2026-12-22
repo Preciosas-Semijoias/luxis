@@ -65,7 +65,7 @@ export function ModelsPage() {
   const canSeePrices = role === 'ADMIN' || role === 'ASSISTANT'
   const { data: prices } = useModelPrices(canSeePrices)
 
-  const { mutate: changeProductModel } = useChangeProductModel(queryClient)
+  const { mutateAsync: changeProductModel } = useChangeProductModel(queryClient)
 
   // Publicação no catálogo é só do admin (o backend também nega aos demais)
   const isAdmin = role === 'ADMIN'
@@ -175,9 +175,10 @@ export function ModelsPage() {
         )}
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
-        onSave={(id: string, dto: UpdateModelDto) =>
-          changeProductModel({ id, dto })
-        }
+        models={models}
+        onSave={async (id: string, dto: UpdateModelDto) => {
+          await changeProductModel({ id, dto })
+        }}
       />
 
       {isAdmin && (

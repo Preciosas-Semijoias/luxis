@@ -11,4 +11,6 @@ export interface CreateCategoryDto {
   name: string;
   /** The description of the category */
   description?: string;
+  /** Code used in tags and serial numbers (letters and digits); suggested from the name when omitted */
+  code?: string;
 }

@@ -74,6 +74,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/categories/code-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest a free code for a category name */
+        get: operations["suggestCategoryCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/categories": {
         parameters: {
             query?: never;
@@ -334,6 +351,23 @@ export interface paths {
         head?: never;
         /** Update a product */
         patch: operations["updateProduct"];
+        trace?: never;
+    };
+    "/product-models/code-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest a free code for a model name */
+        get: operations["suggestProductModelCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/product-models/images/upload-url": {
@@ -3488,8 +3522,8 @@ export interface components {
         };
         SerialNumber: {
             /**
-             * @description Serial number (MMYYL-CC-MOD-NNN)
-             * @example 1226A-AN-SOL-001
+             * @description Serial number: batch code + tag (MMYYL-CATE-MODEL-NNN). The tag is everything after the batch code.
+             * @example 1226B-BRAC-TORCI-004
              */
             value: string;
         };
@@ -3625,6 +3659,11 @@ export interface components {
              * @example https://example.com/image.jpg
              */
             photoUrl?: string;
+            /**
+             * @description Code used in tags and serial numbers (letters and digits); suggested from the name when omitted
+             * @example TORCI
+             */
+            modelCode?: string;
         };
         CreateBatchDto: {
             /**
@@ -3671,6 +3710,13 @@ export interface components {
              */
             supplierId: string;
         };
+        CodeSuggestionDto: {
+            /**
+             * @description Free code similar to the given name
+             * @example TORCI
+             */
+            code: string;
+        };
         CategoryName: {
             /**
              * @description The name of the category
@@ -3715,6 +3761,11 @@ export interface components {
              * @enum {string}
              */
             status: "ACTIVE" | "INACTIVE";
+            /**
+             * @description Code used in tags and serial numbers (2 to 4 characters)
+             * @example BRAC
+             */
+            code?: string;
             /** @description Só para administradores; ausente para os demais perfis */
             favorites?: components["schemas"]["FavoritesSummaryDto"];
         };
@@ -3740,6 +3791,11 @@ export interface components {
              * @enum {string}
              */
             status: "ACTIVE" | "INACTIVE";
+            /**
+             * @description Code used in tags and serial numbers (2 to 4 characters)
+             * @example BRAC
+             */
+            code?: string;
         };
         CreateCategoryDto: {
             /**
@@ -3752,6 +3808,11 @@ export interface components {
              * @example Category Description
              */
             description?: string;
+            /**
+             * @description Code used in tags and serial numbers (letters and digits); suggested from the name when omitted
+             * @example BRAC
+             */
+            code?: string;
         };
         UpdateCategoryDto: {
             /**
@@ -3764,6 +3825,11 @@ export interface components {
              * @example Category Description
              */
             description?: string;
+            /**
+             * @description Code used in tags and serial numbers (letters and digits); suggested from the name when omitted
+             * @example BRAC
+             */
+            code?: string;
         };
         OwnershipTransferItemDto: {
             /** @description The ID of the product */
@@ -4158,6 +4224,11 @@ export interface components {
             sortOrder: number;
             /** @description Ordered image gallery (position 0 is the main photo) */
             images: components["schemas"]["ProductModelImage"][];
+            /**
+             * @description Code used in tags and serial numbers (2 to 5 characters)
+             * @example TORCI
+             */
+            code?: string;
             /** @description Só para administradores; ausente para os demais perfis */
             favorites?: components["schemas"]["FavoritesSummaryDto"];
             /** @description Promoção vigente do modelo (mesma resolução e formato do catálogo público: price, endsAt, remaining); null sem promoção. Só para administradores */
@@ -4245,6 +4316,11 @@ export interface components {
             sortOrder: number;
             /** @description Ordered image gallery (position 0 is the main photo) */
             images: components["schemas"]["ProductModelImage"][];
+            /**
+             * @description Code used in tags and serial numbers (2 to 5 characters)
+             * @example TORCI
+             */
+            code?: string;
         };
         CreateProductModelDto: {
             /**
@@ -4272,6 +4348,11 @@ export interface components {
              * @example https://cdn.example.com/product-models/<uuid>.jpg
              */
             photoUrl?: string;
+            /**
+             * @description Code used in tags and serial numbers (letters and digits); suggested from the name when omitted
+             * @example TORCI
+             */
+            code?: string;
         };
         SetProductModelPublicationDto: {
             /**
@@ -4366,6 +4447,11 @@ export interface components {
              * @enum {string}
              */
             status?: "USED" | "ACTIVE" | "ARCHIVED";
+            /**
+             * @description Code used in tags and serial numbers (letters and digits); suggested from the name when omitted
+             * @example TORCI
+             */
+            code?: string;
         };
         SaleDailyRowDto: {
             /**
@@ -8227,6 +8313,28 @@ export interface operations {
             };
         };
     };
+    suggestCategoryCode: {
+        parameters: {
+            query: {
+                /** @description Category name */
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSuggestionDto"];
+                };
+            };
+        };
+    };
     getAllCategories: {
         parameters: {
             query?: never;
@@ -8808,7 +8916,7 @@ export interface operations {
                 limit?: number;
                 /** @description Busca por número de série ou nome do modelo. */
                 search?: string;
-                /** @description Ordenação "campo:asc|desc". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate. */
+                /** @description Ordenação "campo:asc|desc". Campos: serialNumber, tag, status, unitCost, salePrice, modelName, arrivalDate. */
                 sort?: string;
                 /** @description Um ou mais status (separados por vírgula). */
                 status?: ("IN_STOCK" | "ASSIGNED" | "SOLD" | "QUARANTINE" | "AT_SUPPLIER" | "LOST")[];
@@ -9125,6 +9233,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    suggestProductModelCode: {
+        parameters: {
+            query: {
+                /** @description Model name */
+                name: string;
+                /** @description Category of the model (its codes are avoided) */
+                categoryId?: string;
+                /** @description Name of a category that does not exist yet */
+                categoryName?: string;
+                /** @description Comma-separated codes to avoid (models not saved yet) */
+                taken?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSuggestionDto"];
+                };
             };
         };
     };

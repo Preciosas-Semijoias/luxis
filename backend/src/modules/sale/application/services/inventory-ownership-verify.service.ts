@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import {
   BadRequestException,
   ConflictException,
@@ -51,12 +52,12 @@ export class InventoryOwnershipVerifierService
       const serial = product.serialNumber.getValue()
       if (!inventory.hasProduct(id)) {
         throw new ForbiddenException(
-          `A peça ${serial} não está no estoque desta revendedora.`
+          `A peça ${tagOf(serial)} não está no estoque desta revendedora.`
         )
       }
       if (product.status !== ProductStatus.ASSIGNED) {
         throw new ConflictException(
-          `A peça ${serial} não está disponível para venda (situação atual: ${InventoryStock.statusLabel(product.status)}).`
+          `A peça ${tagOf(serial)} não está disponível para venda (situação atual: ${InventoryStock.statusLabel(product.status)}).`
         )
       }
     }

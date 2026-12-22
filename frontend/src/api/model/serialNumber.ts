@@ -7,6 +7,6 @@
  */
 
 export interface SerialNumber {
-  /** Serial number (MMYYL-CC-MOD-NNN) */
+  /** Serial number: batch code + tag (MMYYL-CATE-MODEL-NNN). The tag is everything after the batch code. */
   value: string;
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { type ReactNode, type Ref, useMemo, useState } from 'react'
 import {
   Check,
@@ -108,7 +109,7 @@ export function groupProductsByModel(
     }
     group.items.push({
       id: product.id,
-      label: readValue(product.serialNumber),
+      label: tagOf(readValue(product.serialNumber)),
       price: readPrice(product.salePrice)
     })
   }

@@ -1,3 +1,4 @@
+import type { UseFormReturn } from 'react-hook-form'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -56,6 +57,8 @@ const {
     }
   }
 }))
+
+const createCustomerMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/i18n/navigation', () => ({
   useRouter: () => ({
@@ -129,12 +132,30 @@ vi.mock('@/hooks/use-customers', () => ({
     data: customersMock.find((c) => c.id === id)
   }),
   useCreateCustomer: () => ({
-    mutate: vi.fn()
+    mutateAsync: createCustomerMock
   })
 }))
 
+// Painel do cliente: mostra os valores e envia o formulário recebido.
 vi.mock('@/components/sales/add-customer-dialog', () => ({
-  AddCustomerDialog: () => null
+  AddCustomerDialog: ({
+    showNewCustomerDialog,
+    newCustomerForm,
+    onCreate
+  }: {
+    showNewCustomerDialog: boolean
+    newCustomerForm: UseFormReturn<{ name: string; phone: string }>
+    onCreate: (values: { name: string; phone: string }) => unknown
+  }) =>
+    showNewCustomerDialog ? (
+      <form
+        data-testid="novo-cliente"
+        onSubmit={newCustomerForm.handleSubmit(onCreate)}
+      >
+        <input aria-label="nome-novo" {...newCustomerForm.register('name')} />
+        <input aria-label="fone-novo" {...newCustomerForm.register('phone')} />
+      </form>
+    ) : null
 }))
 
 vi.mock('@/components/ui/popover', () => ({
@@ -217,6 +238,44 @@ describe('sales forms', () => {
     searchParamsState.value = 'customerId=99999999-9999-4999-8999-999999999999'
     renderWithQueryClient(<SaleCreateForm />)
     expect(customerTrigger().textContent).toContain('selectCustomer')
+  })
+
+  const createFromSearch = (search: string) => {
+    renderWithQueryClient(<SaleCreateForm />)
+    fireEvent.change(screen.getByPlaceholderText('searchCustomer'), {
+      target: { value: search }
+    })
+    fireEvent.click(screen.getByText('createNewCustomer'))
+  }
+
+  it('cliente nova a partir do telefone buscado preenche o telefone', () => {
+    createFromSearch('11987654321')
+    expect(screen.getByLabelText('nome-novo')).toHaveValue('')
+    expect(screen.getByLabelText('fone-novo')).toHaveValue('11987654321')
+  })
+
+  it('nome em minúsculas é enviado como o servidor aceita', async () => {
+    createCustomerMock.mockResolvedValue({
+      data: { id: '33333333-3333-4333-8333-333333333333' }
+    })
+    createFromSearch('maria silva')
+    expect(screen.getByLabelText('nome-novo')).toHaveValue('Maria Silva')
+    fireEvent.change(screen.getByLabelText('nome-novo'), {
+      target: { value: 'ana de souza' }
+    })
+    fireEvent.change(screen.getByLabelText('fone-novo'), {
+      target: { value: '11987654321' }
+    })
+    fireEvent.submit(screen.getByTestId('novo-cliente'))
+    await waitFor(() =>
+      expect(createCustomerMock).toHaveBeenCalledWith({
+        name: 'Ana de Souza',
+        phone: '11987654321'
+      })
+    )
+    await waitFor(() =>
+      expect(customerTrigger().textContent).toContain('Cliente Teste')
+    )
   })
 
   it('mostra as três seções no desktop', () => {

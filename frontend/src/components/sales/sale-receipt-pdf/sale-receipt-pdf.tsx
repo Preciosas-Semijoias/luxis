@@ -1,12 +1,14 @@
 'use client'
 
 import { Document, Page, Text, View } from '@react-pdf/renderer'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { enUS, ptBR } from 'date-fns/locale'
 import { GetOneSaleResponse } from '@/hooks/use-sales'
 import { PhoneNumberUtil } from 'google-libphonenumber'
-import styles from '@/components/sales/sale-receipt-pdf/styles'
+import { PdfBand, PdfFooter, PdfPiecesTable } from '@/components/pdf/pdf-parts'
+import styles from '@/components/pdf/styles'
 import { PaymentMethod } from '@/lib/api-types'
+import { chargedPrice } from '@/lib/group-by-model'
 
 type SaleReceiptPDFLabels = {
   title: string
@@ -45,6 +47,7 @@ const EXTRA = {
     installment: 'Parcela',
     product: 'Peça',
     price: 'Valor',
+    each: 'cada',
     thanks: 'Obrigada pela preferência!',
     notFiscal: 'Comprovante de venda sem valor fiscal.'
   },
@@ -55,6 +58,7 @@ const EXTRA = {
     installment: 'Installment',
     product: 'Item',
     price: 'Price',
+    each: 'each',
     thanks: 'Thank you for your purchase!',
     notFiscal: 'Sales receipt with no tax value.'
   }
@@ -109,20 +113,15 @@ export function SaleReceiptPDF({
         author="Preciosas Semijoias"
       >
         <Page size="A4" style={styles.page}>
-          <View style={styles.band} fixed>
-            <Text style={styles.brand}>PRECIOSAS</Text>
-            <View style={styles.bandRight}>
-              <Text style={styles.bandTitle}>{labels.title}</Text>
-              <Text style={styles.bandMeta}>
-                {label.receiptNumber} {sale.id.slice(0, 8).toUpperCase()}
-              </Text>
-              <Text style={styles.bandMeta}>
-                {format(new Date(sale.saleDate), 'PPP', {
-                  locale: currentDateLocale
-                })}
-              </Text>
-            </View>
-          </View>
+          <PdfBand
+            title={labels.title}
+            meta={[
+              `${label.receiptNumber} ${sale.id.slice(0, 8).toUpperCase()}`,
+              format(parseISO(sale.saleDate), 'PPP', {
+                locale: currentDateLocale
+              })
+            ]}
+          />
 
           <View style={styles.body}>
             <View style={styles.infoGrid}>
@@ -158,39 +157,19 @@ export function SaleReceiptPDF({
               {labels.products} ({sale.products.length}{' '}
               {sale.products.length === 1 ? labels.item : labels.items})
             </Text>
-            <View style={styles.table}>
-              <View style={styles.tableHead}>
-                <Text style={[styles.th, styles.colIndex]}>#</Text>
-                <Text style={[styles.th, styles.colName]}>{label.product}</Text>
-                <Text style={[styles.th, styles.colSerial]}>
-                  {labels.serialNumber}
-                </Text>
-                <Text style={[styles.th, styles.colPrice]}>{label.price}</Text>
-              </View>
-              {sale.products.map((product, index) => {
-                const salePrice =
-                  typeof product.salePrice === 'string'
-                    ? parseFloat(product.salePrice)
-                    : product.salePrice
-                const isLast = index === sale.products.length - 1
-                return (
-                  <View
-                    key={index}
-                    wrap={false}
-                    style={isLast ? styles.row : [styles.row, styles.rowBorder]}
-                  >
-                    <Text style={styles.colIndex}>{index + 1}</Text>
-                    <Text style={[styles.productName, styles.colName]}>
-                      {product.modelName}
-                    </Text>
-                    <Text style={styles.colSerial}>{product.serialNumber}</Text>
-                    <Text style={styles.colPrice}>
-                      {currencyFormatter.format(salePrice)}
-                    </Text>
-                  </View>
-                )
-              })}
-            </View>
+            <PdfPiecesTable
+              pieces={sale.products.map((p) => ({
+                ...p,
+                price: chargedPrice(p)
+              }))}
+              labels={{
+                product: label.product,
+                tag: labels.serialNumber,
+                price: label.price,
+                each: t.each
+              }}
+              currency={(value) => currencyFormatter.format(value)}
+            />
 
             {numberInstallments > 1 && (
               <View wrap={false}>
@@ -236,17 +215,12 @@ export function SaleReceiptPDF({
             <Text style={styles.note}>{label.notFiscal}</Text>
           </View>
 
-          <View style={styles.footer} fixed>
-            <Text style={styles.footerText}>
-              {labels.generatedAt}{' '}
-              {format(new Date(), 'P', { locale: currentDateLocale })}{' '}
-              {labels.at}{' '}
-              {format(new Date(), 'HH:mm', { locale: currentDateLocale })}
-            </Text>
-            <Text style={styles.footerText}>
-              Preciosas Semijoias · ID {sale.id}
-            </Text>
-          </View>
+          <PdfFooter
+            id={sale.id}
+            generatedAt={labels.generatedAt}
+            at={labels.at}
+            locale={currentDateLocale}
+          />
         </Page>
       </Document>
     )

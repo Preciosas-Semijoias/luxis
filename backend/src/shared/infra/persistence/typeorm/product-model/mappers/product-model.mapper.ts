@@ -34,7 +34,8 @@ export class ProductModelMapper {
               i.focusX,
               i.focusY
             )
-        )
+        ),
+      entity.code ?? undefined
     )
   }
 
@@ -44,6 +45,7 @@ export class ProductModelMapper {
     entity.name = model.name.getValue()
     entity.identityKey = modelIdentityKey(entity.name)
     entity.categoryId = model.categoryId
+    entity.code = model.code ?? null
     entity.suggestedPrice = model.suggestedPrice.getValue()
     entity.status = model.status
     entity.description = model.description?.getValue() ?? ''
@@ -65,6 +67,7 @@ export class ProductModelMapper {
       description: productModel.description?.getValue(),
       photoUrl: productModel.photoUrl?.getValue(),
       status: productModel.status,
+      code: productModel.code,
       slug: productModel.slug?.getValue(),
       publishedAt: productModel.publishedAt,
       isFeatured: productModel.isFeatured,
@@ -82,6 +85,7 @@ export class ProductModelMapper {
       description: productModel.description?.getValue(),
       photoUrl: productModel.photoUrl?.getValue(),
       status: productModel.status,
+      code: productModel.code,
       slug: productModel.slug?.getValue(),
       publishedAt: productModel.publishedAt,
       isFeatured: productModel.isFeatured,

@@ -55,7 +55,7 @@ export class UpdateUserDto {
     type: String,
     required: false
   })
-  @IsEmail({}, { message: 'Informe um email valido.' })
+  @IsEmail({}, { message: 'Informe um email válido.' })
   @IsOptional()
   email?: string
 

@@ -99,6 +99,14 @@ export class ProductModel {
   })
   public images: ProductModelImage[]
 
+  @ApiProperty({
+    description: 'Code used in tags and serial numbers (2 to 5 characters)',
+    example: 'TORCI',
+    type: String,
+    required: false
+  })
+  public code?: string
+
   static readonly MAX_IMAGES = 10
 
   constructor(
@@ -113,7 +121,8 @@ export class ProductModel {
     publishedAt: Date | null = null,
     isFeatured = false,
     sortOrder = 0,
-    images: ProductModelImage[] = []
+    images: ProductModelImage[] = [],
+    code?: string
   ) {
     this.id = id
     this.name = name
@@ -127,6 +136,7 @@ export class ProductModel {
     this.isFeatured = isFeatured
     this.sortOrder = sortOrder
     this.images = images
+    this.code = code
   }
 
   get isPublished(): boolean {

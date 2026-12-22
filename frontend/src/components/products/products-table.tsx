@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useCallback, useMemo, useState } from 'react'
 import {
   Gem,
@@ -52,6 +53,7 @@ export type ProductHolder = { name: string; since: string }
 
 export type ProductRow = Product & {
   serial: string
+  tag: string
   modelName: string
   categoryName: string
   photoUrl: string | null
@@ -278,6 +280,7 @@ export function ProductsTable({
       return {
         ...product,
         serial: product.serialNumber.value,
+        tag: tagOf(product.serialNumber.value),
         modelName: model?.name.value ?? '—',
         categoryName: model
           ? (categoryNames.get(model.categoryId) ?? '—')
@@ -304,7 +307,7 @@ export function ProductsTable({
           icon: Gem,
           records: rows.map((row) => ({
             id: row.id,
-            label: row.serial,
+            label: row.tag,
             description: `${row.modelName} · ${statusLabel(row.status)}`
           }))
         }
@@ -314,14 +317,28 @@ export function ProductsTable({
   const columns = useMemo(
     () =>
       helper.columns([
-        helper.accessor('serial', {
-          header: t('serialNumber'),
-          size: 190,
-          meta: { label: t('serialNumber') },
+        helper.accessor('tag', {
+          header: t('tag'),
+          size: 170,
+          meta: { label: t('tag') },
           cell: ({ getValue }) => (
             <span className="font-medium tabular">{getValue()}</span>
           )
         }),
+        ...(isAdmin
+          ? [
+              helper.accessor('serial', {
+                header: t('serialNumber'),
+                size: 230,
+                meta: { label: t('serialNumber') },
+                cell: ({ getValue }) => (
+                  <span className="text-muted-foreground tabular">
+                    {getValue()}
+                  </span>
+                )
+              })
+            ]
+          : []),
         helper.accessor('modelName', {
           header: t('model'),
           size: 240,
@@ -543,16 +560,14 @@ export function ProductsTable({
       server={server}
       emptyState={emptyState}
       searchPlaceholder={t('search')}
-      initialSorting={[
-        { id: isAdmin ? 'arrivalDate' : 'serial', desc: isAdmin }
-      ]}
+      initialSorting={[{ id: isAdmin ? 'arrivalDate' : 'tag', desc: isAdmin }]}
       initialColumnVisibility={{
         categoryName: false,
         margin: false,
         ...(isAdmin ? { supplierName: false } : {})
       }}
       rowActions={rowActions}
-      detailLabel={(row) => row.serial}
+      detailLabel={(row) => row.tag}
       views={[
         { id: 'all', label: t('views.all') },
         ...statuses.map((status) => ({
@@ -589,7 +604,7 @@ export function ProductsTable({
               {row.modelName}
             </div>
             <div className="text-muted-foreground truncate text-xs tabular">
-              {row.serial}
+              {row.tag}
             </div>
             <div className="mt-1 text-base font-bold tabular">
               {f.currency(row.price)}
@@ -603,7 +618,7 @@ export function ProductsTable({
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{row.modelName}</div>
             <div className="text-muted-foreground truncate text-xs tabular">
-              {row.serial}
+              {row.tag}
             </div>
           </div>
           <div className="flex flex-col items-end gap-1">
@@ -625,8 +640,12 @@ export function ProductsTable({
         <DetailPanel>
           <DetailHeader
             overline={t('overline')}
-            title={<span className="tabular">{row.serial}</span>}
-            subtitle={row.modelName}
+            title={<span className="tabular">{row.tag}</span>}
+            subtitle={
+              isAdmin
+                ? `${row.modelName} · ${t('serialNumber')} ${row.serial}`
+                : row.modelName
+            }
             onClose={ctx.close}
             onNext={ctx.next}
             onPrevious={ctx.previous}

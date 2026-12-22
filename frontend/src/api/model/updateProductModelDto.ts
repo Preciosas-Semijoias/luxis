@@ -20,4 +20,6 @@ export interface UpdateProductModelDto {
   photoUrl?: string;
   /** The status of the product model */
   status?: UpdateProductModelDtoStatus;
+  /** Code used in tags and serial numbers (letters and digits); suggested from the name when omitted */
+  code?: string;
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useTranslations } from 'next-intl'
 import type { QualityOccurrenceDto } from '@/api/model'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -42,7 +43,9 @@ export function OccurrencePicker({
               onCheckedChange={(checked) => toggle(occ.id, checked === true)}
             />
             <Label htmlFor={`pick-${occ.id}`} className="flex-1 cursor-pointer">
-              <span className="font-medium tabular">{occ.serialNumber}</span>
+              <span className="font-medium tabular">
+                {tagOf(occ.serialNumber)}
+              </span>
               <span className="text-muted-foreground ml-2 text-xs">
                 {occ.modelName} · {t(`reasons.${occ.reason}`)}
                 {occ.daysAtSupplier != null

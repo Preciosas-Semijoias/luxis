@@ -8,7 +8,6 @@ import { GetBatchPageUseCase } from '@/modules/batch/application/use-cases/get-b
 import { GetAllBatchUseCase } from '@/modules/batch/application/use-cases/get-all-batch.use-case'
 import { GetOneBatchUseCase } from '@/modules/batch/application/use-cases/get-one-batch.use-case'
 import { BatchTypeOrmRepository } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.repository'
-import { GetBatchQtyByMonthUseCase } from '@/modules/batch/application/use-cases/get-batch-qty-by-month.use-case'
 import { ProductEntryResolver } from '@/modules/batch/application/services/product-entry-resolver.service'
 import { ProductTypeOrmRepository } from '@/shared/infra/persistence/typeorm/product/product.typeorm.repository'
 import { TypeOrmModule } from '@nestjs/typeorm'
@@ -46,7 +45,6 @@ import { SupplierTypeOrmEntity } from '@/shared/infra/persistence/typeorm/suppli
     GetAllBatchUseCase,
     GetBatchPageUseCase,
     GetBatchSummaryUseCase,
-    GetBatchQtyByMonthUseCase,
     GetOneBatchUseCase,
     DeleteBatchUseCase,
     {

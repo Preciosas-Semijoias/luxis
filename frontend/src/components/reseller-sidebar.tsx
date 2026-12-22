@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { BrandMark } from '@/components/layout/brand-mark'
 import {
   House,
   Package,
@@ -150,9 +151,11 @@ export function ResellerSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href={'/my-space'} onClick={closeMobileMenu}>
-                <div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <Package className="size-4" />
-                </div>
+                <BrandMark>
+                  <div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                    <Package className="size-4" />
+                  </div>
+                </BrandMark>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="font-semibold">Preciosas Semijoias</span>
                   <span className="text-muted-foreground">

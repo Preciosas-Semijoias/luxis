@@ -10,7 +10,7 @@ export class SlugParamPipe implements PipeTransform<string, string> {
       value.length > 80 ||
       !SLUG_PATTERN.test(value)
     ) {
-      throw new BadRequestException('Invalid slug')
+      throw new BadRequestException('Endereço do modelo inválido.')
     }
     return value
   }

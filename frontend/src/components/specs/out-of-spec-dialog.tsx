@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type {
@@ -86,7 +87,7 @@ export function OutOfSpecDialog({
                         className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5"
                       >
                         <span className="font-medium tabular">
-                          {piece.serialNumber}
+                          {tagOf(piece.serialNumber)}
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {tReason(skipReasonKey(piece.reason))}
@@ -108,7 +109,7 @@ export function OutOfSpecDialog({
                         className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5"
                       >
                         <span className="font-medium tabular">
-                          {piece.serialNumber}
+                          {tagOf(piece.serialNumber)}
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {piece.message}

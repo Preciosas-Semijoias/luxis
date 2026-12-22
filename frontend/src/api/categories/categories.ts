@@ -27,7 +27,9 @@ import type {
 import type {
   Category,
   CategoryListItemDto,
+  CodeSuggestionDto,
   CreateCategoryDto,
+  SuggestCategoryCodeParams,
   UpdateCategoryDto
 } from '../model';
 
@@ -73,6 +75,125 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type suggestCategoryCodeResponse200 = {
+  data: CodeSuggestionDto
+  status: 200
+}
+
+export type suggestCategoryCodeResponseSuccess = (suggestCategoryCodeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type suggestCategoryCodeResponse = (suggestCategoryCodeResponseSuccess)
+
+export const getSuggestCategoryCodeUrl = (params: SuggestCategoryCodeParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/categories/code-suggestion?${stringifiedParams}` : `/categories/code-suggestion`
+}
+
+/**
+ * @summary Suggest a free code for a category name
+ */
+export const suggestCategoryCode = async (params: SuggestCategoryCodeParams, options?: Parameters<typeof customInstance>[1]): Promise<suggestCategoryCodeResponse> => {
+
+  return customInstance<suggestCategoryCodeResponse>(getSuggestCategoryCodeUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSuggestCategoryCodeQueryKey = (params?: SuggestCategoryCodeParams,) => {
+    return [
+    `/categories/code-suggestion`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSuggestCategoryCodeQueryOptions = <TData = Awaited<ReturnType<typeof suggestCategoryCode>>, TError = ErrorType<unknown>>(params: SuggestCategoryCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuggestCategoryCodeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestCategoryCode>>> = ({ signal }) => suggestCategoryCode(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuggestCategoryCodeQueryResult = NonNullable<Awaited<ReturnType<typeof suggestCategoryCode>>>
+export type SuggestCategoryCodeQueryError = ErrorType<unknown>
+
+
+/** @summary Suggest a free code for a category name */
+export function useSuggestCategoryCode<TData = Awaited<ReturnType<typeof suggestCategoryCode>>, TError = ErrorType<unknown>>(
+ params: SuggestCategoryCodeParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestCategoryCode>>,
+          TError,
+          Awaited<ReturnType<typeof suggestCategoryCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a category name */
+export function useSuggestCategoryCode<TData = Awaited<ReturnType<typeof suggestCategoryCode>>, TError = ErrorType<unknown>>(
+ params: SuggestCategoryCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestCategoryCode>>,
+          TError,
+          Awaited<ReturnType<typeof suggestCategoryCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a category name */
+export function useSuggestCategoryCode<TData = Awaited<ReturnType<typeof suggestCategoryCode>>, TError = ErrorType<unknown>>(
+ params: SuggestCategoryCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggest a free code for a category name */
+export function useSuggestCategoryCode<TData = Awaited<ReturnType<typeof suggestCategoryCode>>, TError = ErrorType<unknown>>(
+ params: SuggestCategoryCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestCategoryCode>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuggestCategoryCodeQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export type getAllCategoriesResponse200 = {
   data: CategoryListItemDto[]

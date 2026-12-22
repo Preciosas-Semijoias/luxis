@@ -10,7 +10,9 @@ export class ModelName {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid model name format')
+      throw new BadRequestException(
+        'Nome de modelo inválido: use só letras, números e hífen, como "Anel Meia-Lua 18k".'
+      )
     this.value = value
   }
 

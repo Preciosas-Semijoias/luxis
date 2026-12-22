@@ -226,16 +226,6 @@ const STYLES = [
 ]
 const FINISH = ['Dourado', 'Ródio', 'Rosé', 'Prateado', 'Grafite']
 
-/** Sigla do modelo no número de série (mesma regra de `SerialNumber`, nomes de 3 palavras). */
-const serialAbbr = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-
 const pad = (n: number, size = 2) => String(n).padStart(size, '0')
 
 export async function seedBulk(ctx: BulkContext, factor: number) {
@@ -376,15 +366,9 @@ export async function seedBulk(ctx: BulkContext, factor: number) {
       photoUrl: string
     }[] = []
     const picked = new Set<number>()
-    const taken = new Set<string>() // categoria + sigla: o serial não pode repetir no lote
     const lines = int(5, 9)
     for (let guard = 0; picked.size < lines && guard < 200; guard++) {
-      const index = int(0, models.length - 1)
-      const [model, def] = models[index]
-      const key = `${def.cat}-${serialAbbr(model)}`
-      if (taken.has(key)) continue
-      taken.add(key)
-      picked.add(index)
+      picked.add(int(0, models.length - 1))
     }
     for (const index of picked) {
       const [model, def] = models[index]

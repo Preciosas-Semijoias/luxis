@@ -20,7 +20,7 @@ export type GetProductsPageParams = {
    * @maxLength 80
    */
   search?: string;
-  /** Ordenação "campo:asc|desc". Campos: serialNumber, status, unitCost, salePrice, modelName, arrivalDate. */
+  /** Ordenação "campo:asc|desc". Campos: serialNumber, tag, status, unitCost, salePrice, modelName, arrivalDate. */
   sort?: string;
   /** Um ou mais status (separados por vírgula). */
   status?: GetProductsPageStatusItem[];

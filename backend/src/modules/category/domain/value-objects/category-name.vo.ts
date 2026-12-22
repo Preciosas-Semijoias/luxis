@@ -10,7 +10,9 @@ export class CategoryName {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid category name format')
+      throw new BadRequestException(
+        'Nome de categoria inválido: use só letras, com cada palavra começando em maiúscula e ao menos 2 letras em cada uma, como "Colares Longos".'
+      )
     this.value = value
   }
 

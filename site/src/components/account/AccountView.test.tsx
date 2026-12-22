@@ -109,7 +109,7 @@ describe('AccountView', () => {
     expect(api.updateMe).toHaveBeenCalledWith({ marketingConsent: false })
   })
 
-  it('exportar baixa preciosas-meus-dados.json com o JSON de /me/export', async () => {
+  it('exportar baixa meus-dados.json com o JSON de /me/export', async () => {
     const payload = { profile: { email: 'ana@exemplo.com' }, orders: [] }
     api.exportMe.mockResolvedValue(res(200, payload))
     let blobPromise: Promise<string> | null = null
@@ -131,7 +131,7 @@ describe('AccountView', () => {
 
     await screen.findByText('Arquivo baixado.')
     expect(clicked).toEqual([
-      { download: 'preciosas-meus-dados.json', href: 'blob:teste' }
+      { download: 'meus-dados.json', href: 'blob:teste' }
     ])
     expect(JSON.parse((await blobPromise) as unknown as string)).toEqual(
       payload

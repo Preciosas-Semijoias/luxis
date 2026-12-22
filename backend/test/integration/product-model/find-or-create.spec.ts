@@ -57,7 +57,10 @@ d('achar-ou-criar modelo por (nome, categoria) (Postgres real)', () => {
       ds.getRepository(ProductModelTypeOrmEntity)
     )
     const categoryRepo = {
-      findById: async () => ({ name: { getValue: () => 'Anéis' } })
+      findById: async () => ({
+        name: { getValue: () => 'Anéis' },
+        code: 'ANEI'
+      })
     }
     resolver = new ProductEntryResolver(
       repo,

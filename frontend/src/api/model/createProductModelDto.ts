@@ -17,4 +17,6 @@ export interface CreateProductModelDto {
   description?: string;
   /** The photo URL of the product model (direct upload) */
   photoUrl?: string;
+  /** Code used in tags and serial numbers (letters and digits); suggested from the name when omitted */
+  code?: string;
 }

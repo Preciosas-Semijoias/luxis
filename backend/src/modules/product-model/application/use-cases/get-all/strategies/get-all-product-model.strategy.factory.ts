@@ -23,7 +23,7 @@ export class GetAllProductModelStrategyFactory {
       case Role.ASSISTANT:
         return this.assistantStrategy
       default:
-        throw new BadRequestException('Invalid role')
+        throw new BadRequestException('Perfil de acesso inválido.')
     }
   }
 }

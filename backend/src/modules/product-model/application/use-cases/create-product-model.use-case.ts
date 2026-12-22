@@ -32,7 +32,12 @@ export class CreateProductModelUseCase {
       ProductModelStatus.ACTIVE,
       input.description ? new Description(input.description) : undefined,
       photoUrl,
-      await generateUniqueSlug(input.name, this.productModelRepository)
+      await generateUniqueSlug(input.name, this.productModelRepository),
+      null,
+      false,
+      0,
+      [],
+      input.code
     )
     // A foto informada vira a imagem de posição 0 da galeria.
     if (photoUrl) model.setImages([{ url: photoUrl.getValue() }])

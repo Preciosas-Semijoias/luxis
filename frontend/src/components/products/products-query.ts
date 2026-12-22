@@ -9,6 +9,7 @@ const STATUSES: Status[] = [...PRODUCT_STATUSES]
 /** id da coluna na tabela → campo aceito pelo `sort` da API. */
 export const PRODUCT_SORT_MAP: Record<string, string> = {
   serial: 'serialNumber',
+  tag: 'tag',
   status: 'status',
   cost: 'unitCost',
   price: 'salePrice',

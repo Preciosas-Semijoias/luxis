@@ -13,6 +13,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { groupByModel } from '@/lib/group-by-model'
 import { cn } from '@/lib/utils'
 
 /** Situação de uma peça dentro de uma transferência ou devolução. */
@@ -62,6 +63,8 @@ export function ItemStatusBadge({
 
 export type ItemRow = {
   productId: string
+  /** Com ele, peças do mesmo modelo ficam sob um título só. */
+  modelName?: string | null
   title: ReactNode
   subtitle?: ReactNode
   status: ItemStatusValue
@@ -116,79 +119,99 @@ export function ItemDecisionList({
     setReason('')
   }
 
+  const renderItem = (item: ItemRow, grouped = false) => {
+    const actions = allowed(item.status, permissions)
+    return (
+      <li key={item.productId} className="py-2.5">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            {!grouped && (
+              <div className="truncate text-sm font-medium">{item.title}</div>
+            )}
+            {item.subtitle && (
+              <div className="text-muted-foreground mt-0.5 text-xs">
+                {item.subtitle}
+              </div>
+            )}
+            {item.reason && (
+              <div className="text-muted-foreground mt-1 text-xs italic">
+                {t('reason', { reason: item.reason })}
+              </div>
+            )}
+          </div>
+          <ItemStatusBadge status={item.status} doneLabel={doneLabel} />
+        </div>
+        {actions.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {actions.includes('ACCEPTED') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  onDecide({
+                    productId: item.productId,
+                    status: 'ACCEPTED'
+                  })
+                }
+              >
+                <Check />
+                {t('accept')}
+              </Button>
+            )}
+            {actions.includes('REJECTED') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setAsking({ item, status: 'REJECTED' })}
+              >
+                <X />
+                {t('reject')}
+              </Button>
+            )}
+            {actions.includes('CANCELLED') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setAsking({ item, status: 'CANCELLED' })}
+              >
+                <Undo2 />
+                {t('cancel')}
+              </Button>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
+
   return (
     <>
       <ul className="divide-border divide-y">
-        {items.map((item) => {
-          const actions = allowed(item.status, permissions)
-          return (
-            <li key={item.productId} className="py-2.5">
+        {groupByModel(items).map(({ key, name, items: pieces }) =>
+          pieces.length === 1 ? (
+            renderItem(pieces[0])
+          ) : (
+            <li key={key} className="py-2.5">
               <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">
-                    {item.title}
-                  </div>
-                  {item.subtitle && (
-                    <div className="text-muted-foreground mt-0.5 text-xs">
-                      {item.subtitle}
-                    </div>
-                  )}
-                  {item.reason && (
-                    <div className="text-muted-foreground mt-1 text-xs italic">
-                      {t('reason', { reason: item.reason })}
-                    </div>
-                  )}
-                </div>
-                <ItemStatusBadge status={item.status} doneLabel={doneLabel} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                  {name}
+                </span>
+                <span className="text-muted-foreground pt-0.5 text-xs tabular">
+                  ×{pieces.length}
+                </span>
               </div>
-              {actions.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {actions.includes('ACCEPTED') && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() =>
-                        onDecide({
-                          productId: item.productId,
-                          status: 'ACCEPTED'
-                        })
-                      }
-                    >
-                      <Check />
-                      {t('accept')}
-                    </Button>
-                  )}
-                  {actions.includes('REJECTED') && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setAsking({ item, status: 'REJECTED' })}
-                    >
-                      <X />
-                      {t('reject')}
-                    </Button>
-                  )}
-                  {actions.includes('CANCELLED') && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setAsking({ item, status: 'CANCELLED' })}
-                    >
-                      <Undo2 />
-                      {t('cancel')}
-                    </Button>
-                  )}
-                </div>
-              )}
+              <ul className="mt-1 border-l pl-3">
+                {pieces.map((piece) => renderItem(piece, true))}
+              </ul>
             </li>
           )
-        })}
+        )}
       </ul>
 
       <Dialog open={asking !== null} onOpenChange={(open) => !open && close()}>

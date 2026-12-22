@@ -27,7 +27,12 @@ import { useAuthStore } from '@/stores/use-auth-store'
 import { ShipmentsKpis } from '@/components/kpi/screens/logistics-kpis'
 import { KpiStripBody } from '@/components/kpi/kpi-strip'
 
-export function ShipmentsPage() {
+type ShipmentsPageProps = {
+  /** Vem da rota: o login salvo ainda não carregou no primeiro desenho. */
+  isReseller?: boolean
+}
+
+export function ShipmentsPage({ isReseller = false }: ShipmentsPageProps) {
   const t = useTranslations('ShipmentsPage')
   const tEmpty = useTranslations('EmptyStates')
   const tConfirm = useTranslations('Confirm')
@@ -55,7 +60,6 @@ export function ShipmentsPage() {
   const canCreate = can(role, 'create', 'shipment')
   const canEdit = can(role, 'update', 'shipment')
   const canDelete = can(role, 'delete', 'shipment')
-  const isReseller = role === 'RESELLER'
 
   const pendingStatus = pendingStatusChange?.dto.status
   const effectKey =

@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { type ReactNode, useMemo } from 'react'
 import { useServerPage } from '@/hooks/use-server-page'
 import { useResellerFilter } from '@/hooks/use-users'
@@ -470,10 +471,11 @@ export function ReturnsTable({
                     onDecide={(decision) => onDecide?.(row, decision)}
                     items={row.products.map((product) => ({
                       productId: product.productId,
+                      modelName: product.productModelName.value,
                       title: product.productModelName.value,
                       subtitle: (
                         <span className="font-mono">
-                          {product.serialNumber.value}
+                          {tagOf(product.serialNumber.value)}
                         </span>
                       ),
                       status: product.status,

@@ -7,6 +7,13 @@ export abstract class ProductModelRepository {
   abstract create(model: ProductModel): Promise<ProductModel>
   abstract update(model: ProductModel): Promise<ProductModel>
   abstract delete(id: UUID): Promise<void>
+  /** Sigla livre na categoria (e fora de `taken`), parecida com o nome. */
+  abstract suggestCode(input: {
+    name: string
+    categoryId?: UUID
+    categoryName?: string
+    taken?: string[]
+  }): Promise<string>
   /** Há combinado por fornecedor ou conferência de lote para o modelo (FKs RESTRICT impedem apagá-lo). */
   abstract hasSpecs(id: UUID): Promise<boolean>
   /** Slug já usado por outro modelo (`ignoreId` exclui o próprio). */

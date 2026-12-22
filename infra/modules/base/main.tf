@@ -92,6 +92,7 @@ resource "aws_ssm_parameter" "cpf_hash_key" {
 }
 
 resource "aws_ssm_parameter" "deployment_profile" {
+  #checkov:skip=CKV2_AWS_34:nome do perfil de implantação, não é segredo
   name  = "/${var.name_prefix}/prod/deployment-profile"
   type  = "String"
   tier  = "Standard"

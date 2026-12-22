@@ -115,7 +115,7 @@ export function LoginForm({
                     {t('description')}
                   </p>
                   <div className="mt-3">
-                    <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-blue-700/10 ring-inset dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/20">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary ring-1 ring-primary/20 ring-inset dark:bg-foreground/10 dark:text-foreground dark:ring-foreground/20">
                       {t('resellerOnlyBadge')}
                     </span>
                   </div>
@@ -134,7 +134,7 @@ export function LoginForm({
                           <InputGroupInput
                             {...field}
                             type="email"
-                            placeholder="email@preciosas.com"
+                            placeholder="email@exemplo.com"
                             inputMode="email"
                             autoCapitalize="none"
                             autoCorrect="off"

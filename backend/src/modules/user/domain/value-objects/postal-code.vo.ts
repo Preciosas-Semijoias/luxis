@@ -10,7 +10,9 @@ export class PostalCode {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid postal code format')
+      throw new BadRequestException(
+        'CEP inválido: use 8 dígitos, como 01234567.'
+      )
     this.value = value
   }
 

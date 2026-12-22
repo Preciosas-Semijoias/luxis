@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import {
   Inject,
   Injectable,
@@ -87,7 +88,7 @@ export class ConfirmSaleUseCase {
           products,
           ProductStatus.IN_STOCK,
           (serial) =>
-            `A peça ${serial} não está mais no estoque central e não pode ser vendida.`
+            `A peça ${tagOf(serial)} não está mais no estoque central e não pode ser vendida.`
         )
       } else {
         const products = await InventoryStock.assertOwnedAndAssigned(

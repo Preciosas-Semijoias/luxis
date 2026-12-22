@@ -1,33 +1,65 @@
-import { ModelName } from '@/modules/product-model/domain/value-objects/model-name.vo'
 import { BadRequestException } from '@nestjs/common'
 import { ApiProperty } from '@nestjs/swagger'
 
+// As siglas de 2 letras do formato antigo (1226A-AN-SOL-001) seguem válidas.
+const PATTERN =
+  /^([0-9]{4}[A-Z]{1,2})-(([A-Z0-9]{2,4})-([A-Z0-9]{2,5})-([0-9]{3,}))$/
+
+/**
+ * Tag da peça (`BRAC-TORCI-004`): o número de série sem o trecho do lote. No
+ * formato antigo a numeração recomeçava a cada lote, então a peça segue
+ * identificada pela série inteira.
+ */
+export function tagOf(serial: string): string {
+  const match = PATTERN.exec(serial)
+  return match && match[3].length > 2 ? match[2] : serial
+}
+
+/** Trechos do número de série, ou `null` se estiver fora do formato. */
+export function serialParts(serial: string) {
+  const match = PATTERN.exec(serial)
+  return match
+    ? { batchCode: match[1], categoryCode: match[3], modelCode: match[4] }
+    : null
+}
+
+/** Mês, ano e letra do lote: `1226A`, …, `1226Z`, `1226AA`. */
+export function batchCodeOf(date: Date, index: number): string {
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const yy = String(date.getFullYear()).slice(-2)
+  const letter = (n: number) => String.fromCharCode(65 + n)
+  const letters =
+    index < 26
+      ? letter(index)
+      : letter(Math.floor(index / 26) - 1) + letter(index % 26)
+  return `${mm}${yy}${letters}`
+}
+
 export class SerialNumber {
   @ApiProperty({
-    description: 'Serial number (MMYYL-CC-MOD-NNN)',
-    example: '1226A-AN-SOL-001',
+    description:
+      'Serial number: batch code + tag (MMYYL-CATE-MODEL-NNN). The tag is everything after the batch code.',
+    example: '1226B-BRAC-TORCI-004',
     type: String
   })
   private value: string
   constructor(value: string) {
     if (!SerialNumber.isValid(value)) {
-      throw new BadRequestException(`Invalid serial number format: ${value}`)
+      throw new BadRequestException(`Número de série inválido: ${value}.`)
     }
     this.value = value
   }
 
-  static generate(
-    batchDate: Date,
-    batchIndex: number,
+  static compose(
+    batchCode: string,
     categoryCode: string,
-    modelName: ModelName,
-    productIndex: number
+    modelCode: string,
+    sequence: number
   ): SerialNumber {
-    const batchCode = SerialNumber.formatBatchCode(batchDate, batchIndex)
-    const modelAbbr = SerialNumber.abbreviate(modelName.getValue())
-    const seq = String(productIndex).padStart(3, '0')
-    const serial = `${batchCode}-${categoryCode}-${modelAbbr}-${seq}`
-    return new SerialNumber(serial)
+    const number = String(sequence).padStart(3, '0')
+    return new SerialNumber(
+      `${batchCode}-${categoryCode}-${modelCode}-${number}`
+    )
   }
 
   getValue(): string {
@@ -35,45 +67,6 @@ export class SerialNumber {
   }
 
   static isValid(serial: string): boolean {
-    return /^[0-9]{4}[A-Z]-[A-Z]{2}-[A-Z]{2,4}-[0-9]{3}$/.test(serial)
-  }
-
-  private static formatBatchCode(date: Date, index: number): string {
-    const mm = String(date.getMonth() + 1).padStart(2, '0')
-    const yy = String(date.getFullYear()).slice(-2)
-    const letter = String.fromCharCode(65 + index) // A, B, C...
-    return `${mm}${yy}${letter}`
-  }
-
-  private static abbreviate(name: string): string {
-    // Remove accents and replace ç with c
-    const normalize = (str: string) =>
-      str
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .replace(/ç/gi, 'c')
-
-    const cleanName = normalize(name)
-    const words = cleanName.trim().split(/\s+/)
-
-    if (words.length === 1) {
-      return words[0].slice(0, 3).toUpperCase()
-    }
-
-    if (words.length === 2) {
-      const first = words[0][0]
-      const second = words[1].slice(0, 2)
-      return (first + second).toUpperCase()
-    }
-
-    if (words.length === 3) {
-      return (words[0][0] + words[1][0] + words[2][0]).toUpperCase()
-    }
-
-    return (
-      words[0][0] +
-      words[1][0] +
-      words[words.length - 1][0]
-    ).toUpperCase()
+    return PATTERN.test(serial)
   }
 }

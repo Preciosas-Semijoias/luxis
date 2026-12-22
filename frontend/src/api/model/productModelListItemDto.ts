@@ -42,6 +42,8 @@ export interface ProductModelListItemDto {
   sortOrder: number;
   /** Ordered image gallery (position 0 is the main photo) */
   images: ProductModelImage[];
+  /** Code used in tags and serial numbers (2 to 5 characters) */
+  code?: string;
   /** Só para administradores; ausente para os demais perfis */
   favorites?: FavoritesSummaryDto;
   /**

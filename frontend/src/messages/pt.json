@@ -122,7 +122,7 @@
   },
   "Admin-Products": {
     "title": "Produtos",
-    "description": "Cada peça, com número de série e status"
+    "description": "Cada peça, com tag e status"
   },
   "Admin-Shipments": {
     "title": "Romaneios",
@@ -256,7 +256,7 @@
     "item": "item",
     "items": "itens",
     "products": "Produtos",
-    "serialNumber": "S/N",
+    "serialNumber": "Tag",
     "notAvailable": "N/A",
     "productFallback": "Produto",
     "saleTotal": "Total da venda",
@@ -292,18 +292,18 @@
     "create": "Criar cliente",
     "sectionTitle": "Dados do cliente",
     "validation": {
-      "name": "Nome deve ter pelo menos 2 caracteres",
+      "name": "Use só letras, com pelo menos 2 em cada palavra",
       "phone": "Telefone inválido. Use DDD + número."
     }
   },
   "AddProductDialog": {
     "title": "Selecionar produtos",
     "description": "Escolha os produtos que serão incluídos na venda. Agrupados por modelo para facilitar a seleção.",
-    "searchPlaceholder": "Buscar modelo ou serial...",
+    "searchPlaceholder": "Buscar modelo ou tag...",
     "noProductsAvailable": "Nenhum produto disponível.",
     "noProductsFound": "Nenhum produto encontrado.",
     "productCount": "{count} produto(s)",
-    "noSerial": "Sem serial",
+    "noSerial": "Sem tag",
     "selectAll": "Selecionar todos",
     "clearGroup": "Limpar grupo",
     "selectedProducts": "{count} produto(s) selecionado(s)",
@@ -318,7 +318,7 @@
     "selectedProductsTitle": "Produtos selecionados",
     "modelFallback": "Modelo",
     "groupCount": "{modelName} - {count} un",
-    "noSerial": "Sem serial",
+    "noSerial": "Sem tag",
     "estimatedTotal": "Total estimado",
     "cancel": "Cancelar",
     "saveChanges": "Salvar alterações",
@@ -326,7 +326,7 @@
     "productPickerDescription": "Escolha os produtos para adicionar à venda.",
     "searchProduct": "Buscar produto...",
     "noProductsFound": "Nenhum produto encontrado.",
-    "serialPrefix": "SN",
+    "serialPrefix": "Tag",
     "notAvailable": "N/A",
     "close": "Fechar"
   },
@@ -347,7 +347,7 @@
     "selectedProductsTitle": "Produtos selecionados",
     "modelFallback": "Modelo",
     "groupCount": "{modelName} - {count} un",
-    "noSerial": "Sem serial",
+    "noSerial": "Sem tag",
     "estimatedTotal": "Total estimado",
     "paymentMethod": "Método de pagamento",
     "cashPayment": "Pagamento à vista",
@@ -411,7 +411,7 @@
       "LOST": "Perdida"
     },
     "records": "Produtos",
-    "search": "Buscar nº de série, modelo…",
+    "search": "Buscar tag, modelo…",
     "exportFileName": "produtos",
     "exportFileNameReseller": "meu-estoque",
     "overline": "Peça",
@@ -438,7 +438,8 @@
     },
     "views": {
       "all": "Todos"
-    }
+    },
+    "tag": "Tag"
   },
   "ModelsTable": {
     "managementTitle": "Gerenciamento de modelos de produtos",
@@ -577,26 +578,10 @@
       "USED": "Usado",
       "ARCHIVED": "Arquivado"
     },
-    "priceOutOfRange": "Fora da faixa atual das peças ({range}). Você pode salvar mesmo assim."
-  },
-  "NewModelDialog": {
-    "title": "Novo modelo",
-    "modelName": "Nome do modelo *",
-    "category": "Categoria *",
-    "selectCategory": "Selecionar categoria",
-    "searchCategory": "Buscar categoria...",
-    "noCategoriesFound": "Nenhuma categoria encontrada.",
-    "createNewCategory": "Criar nova categoria",
-    "suggestedPrice": "Preço de tabela *",
-    "suggestedPricePlaceholder": "123,45",
-    "optionalImage": "Imagem (opcional)",
-    "imagePreviewAlt": "preview",
-    "uploadImageError": "Erro ao fazer upload da imagem",
-    "requiredFieldsError": "Preencha todos os campos obrigatórios",
-    "cancel": "Cancelar",
-    "add": "Adicionar",
-    "existingModel": "Já existe um modelo com este nome nesta categoria.",
-    "useExisting": "Usar o existente"
+    "priceOutOfRange": "Fora da faixa atual das peças ({range}). Você pode salvar mesmo assim.",
+    "nameHint": "Letras, números e hífen, como \"Anel Meia-Lua 18k\".",
+    "nameInvalid": "Use só letras, números e hífen (sem vírgula, aspas ou parênteses).",
+    "priceRequired": "Informe o preço de tabela."
   },
   "ShipmentCreateDialog": {
     "title": "Novo romaneio",
@@ -654,11 +639,11 @@
   "AddShipmentProductDialog": {
     "title": "Selecionar produtos para envio",
     "description": "Escolha os produtos do estoque de {resellerName} que serão incluídos no romaneio.",
-    "searchPlaceholder": "Buscar modelo ou serial...",
+    "searchPlaceholder": "Buscar modelo ou tag...",
     "noAvailableProducts": "Nenhuma peça disponível no estoque.",
     "noProductsFound": "Nenhum produto encontrado.",
     "unknownModel": "Modelo desconhecido",
-    "noSerial": "Sem serial",
+    "noSerial": "Sem tag",
     "selectAll": "Selecionar todos",
     "clearGroup": "Limpar grupo",
     "selectedProductsCount": "{count} produto(s) selecionado(s)",
@@ -723,7 +708,7 @@
     "code": "Código",
     "date": "Data",
     "models": "Modelos",
-    "serials": "Números de série",
+    "serials": "Tags",
     "items": "Peças",
     "value": "Valor",
     "qty": "Qtd",
@@ -732,7 +717,7 @@
     "total": "Total do romaneio",
     "itemCount": "{count, plural, =0 {Nenhuma peça} one {# peça} other {# peças}}",
     "exportFileName": "romaneios",
-    "search": "Buscar revendedora, modelo ou nº de série…",
+    "search": "Buscar revendedora, modelo ou tag…",
     "views": {
       "all": "Todos",
       "PENDING": "Pendentes",
@@ -749,6 +734,17 @@
       "APPROVED": "Aprovado, aguardando entrega",
       "DELIVERED": "Peças entregues à revendedora",
       "CANCELLED": "Romaneio cancelado"
+    },
+    "summary": "{count, plural, =0 {{name}} one {{name} e mais # modelo} other {{name} e mais # modelos}}",
+    "piecesInModels": "{pieces, plural, =0 {Nenhuma peça} one {# peça} other {# peças em {models, plural, one {# modelo} other {# modelos}}}}",
+    "searchReseller": "Buscar modelo ou tag…",
+    "downloadPdf": "Baixar PDF",
+    "generatingPdf": "Gerando PDF…",
+    "resellerStamps": {
+      "PENDING": "Aguardando aprovação do envio",
+      "APPROVED": "Aprovado, a caminho de você",
+      "DELIVERED": "As peças já estão no seu estoque",
+      "CANCELLED": "Este envio foi cancelado"
     }
   },
   "ShipmentsPage": {
@@ -796,7 +792,7 @@
     "code": "Código",
     "date": "Data",
     "models": "Modelos",
-    "serials": "Números de série",
+    "serials": "Tags",
     "items": "Peças",
     "qty": "Qtd",
     "noItems": "Nenhuma peça nesta devolução.",
@@ -804,7 +800,7 @@
     "itemCount": "{count, plural, =0 {Nenhuma peça} one {# peça} other {# peças}}",
     "modelCount": "{count, plural, =0 {Nenhum modelo} one {# modelo} other {# modelos}}",
     "exportFileName": "devolucoes",
-    "search": "Buscar revendedora, modelo ou nº de série…",
+    "search": "Buscar revendedora, modelo ou tag…",
     "views": {
       "all": "Todas",
       "PENDING": "Pendentes",
@@ -1183,7 +1179,7 @@
         },
         "batches": {
           "title": "Registre o lote",
-          "description": "Quando as peças chegarem, registre o lote: cada peça ganha número de série e entra no estoque."
+          "description": "Quando as peças chegarem, registre o lote: cada peça ganha uma tag (como BRAC-TORCI-004) e entra no estoque."
         },
         "shipments": {
           "title": "Envie com um romaneio",
@@ -1400,7 +1396,7 @@
         },
         {
           "title": "Lote",
-          "what": "Ao registrar a chegada de um lote (fornecedor, data, modelos, quantidade, custo e preço), o sistema cria cada peça com um número de série.",
+          "what": "Ao registrar a chegada de um lote (fornecedor, data, modelos, quantidade, custo e preço), o sistema cria cada peça com uma tag (como BRAC-TORCI-004) e um número de série, que é a tag com o lote na frente.",
           "piece": "Em estoque (estoque central, com você)"
         },
         {
@@ -1468,7 +1464,7 @@
             "No menu, abra Lotes e toque em Novo lote.",
             "Escolha o fornecedor e a data de chegada.",
             "Adicione os modelos com quantidade, custo e preço de venda.",
-            "Salve. O sistema cria as peças em estoque, cada uma com número de série."
+            "Salve. O sistema cria as peças em estoque, cada uma com a tag formada pelas siglas da categoria e do modelo e um número."
           ]
         },
         {
@@ -1747,7 +1743,7 @@
         {
           "title": "Descobrir onde está uma peça",
           "steps": [
-            "No menu, abra Produtos e busque pelo número de série.",
+            "No menu, abra Produtos e busque pela tag.",
             "O status mostra se a peça está Em estoque, Com a revendedora ou Vendido.",
             "Para saber de qual revendedora é, abra Romaneios (envios) ou Vendas (peças vendidas)."
           ]
@@ -2876,7 +2872,7 @@
     "topics": {
       "products": {
         "title": "Como funcionam os produtos",
-        "description": "Produto é cada peça física, com número de série. Veja como ela nasce e para onde vai.",
+        "description": "Produto é cada peça física, com a sua tag. Veja como ela nasce e para onde vai.",
         "anchor": "status-piece",
         "flow": [
           "Lote registrado",
@@ -2887,7 +2883,7 @@
         "rules": [
           {
             "label": "Criação",
-            "description": "Produtos não são criados à mão: nascem quando você registra um lote. Cada peça ganha um número de série único."
+            "description": "Produtos não são criados à mão: nascem quando você registra um lote. Cada peça ganha uma tag única."
           },
           {
             "label": "Estoque central",
@@ -2953,7 +2949,7 @@
           },
           {
             "label": "Resultado",
-            "description": "Ao salvar, o sistema cria uma peça para cada unidade, com número de série, no status Em estoque."
+            "description": "Ao salvar, o sistema cria uma peça para cada unidade, com tag e número de série, no status Em estoque."
           },
           {
             "label": "Exclusão",
@@ -3361,7 +3357,7 @@
     "pieceSubtitle": "De {from} para {to}",
     "totalItems": "Total de peças",
     "exportFileName": "transferencias",
-    "search": "Buscar revendedora, modelo ou nº de série…",
+    "search": "Buscar revendedora, modelo ou tag…",
     "views": {
       "all": "Todas",
       "PENDING": "Pendentes",
@@ -4046,7 +4042,7 @@
     "loadError": "Erro ao carregar produtos",
     "empty": "Esta usuária não possui produtos no inventário",
     "product": "Produto",
-    "serial": "N. de série",
+    "serial": "Tag",
     "status": "Situação",
     "price": "Preço",
     "total": "{count, plural, one {Total: # produto} other {Total: # produtos}}"
@@ -4200,14 +4196,15 @@
     "cancel": "Cancelar",
     "empty": "Nenhuma categoria cadastrada.",
     "modelCount": "{count, plural, =0 {Nenhum modelo} one {# modelo} other {# modelos}}",
-    "nameTooShort": "O nome precisa de pelo menos 2 caracteres.",
     "createError": "Não foi possível criar a categoria.",
     "updateSuccess": "Categoria renomeada.",
     "updateError": "Não foi possível renomear a categoria.",
     "statuses": {
       "ACTIVE": "Ativa",
       "INACTIVE": "Inativa"
-    }
+    },
+    "nameHint": "Só letras. Ajustamos as maiúsculas para você: \"colares longos\" vira \"Colares Longos\".",
+    "nameInvalid": "Use só letras, sem números nem símbolos, com pelo menos 2 em cada palavra."
   },
   "BatchesTable": {
     "records": "Lotes",
@@ -4645,9 +4642,9 @@
     "picker": {
       "title": "Selecionar peças",
       "choose": "Selecionar peças",
-      "chooseHint": "Busque por modelo, categoria ou número de série",
+      "chooseHint": "Busque por modelo, categoria ou tag",
       "editSelection": "{count, plural, one {# peça selecionada} other {# peças selecionadas}} · alterar",
-      "searchPlaceholder": "Buscar modelo, categoria ou serial…",
+      "searchPlaceholder": "Buscar modelo, categoria ou tag…",
       "filterAll": "Todas ({count})",
       "filterSelected": "Selecionadas ({count})",
       "selectGroup": "Selecionar todas as peças de {group}",
@@ -4659,13 +4656,13 @@
       "done": "Concluir",
       "close": "Fechar",
       "remove": "Remover {label}",
-      "noSerial": "Sem serial",
+      "noSerial": "Sem tag",
       "empty": "Nenhuma peça disponível.",
       "noResults": "Nenhuma peça encontrada para essa busca.",
       "unknownModel": "Modelo desconhecido",
       "addOne": "Adicionar mais uma de {group}",
       "removeOne": "Remover uma de {group}",
-      "serials": "Seriais",
+      "serials": "Tags",
       "serialsDescription": "Escolha quais peças deste modelo: {count} de {total} selecionadas."
     }
   },
@@ -4703,16 +4700,6 @@
     "totalCost": "Custo total",
     "totalSale": "Valor de venda",
     "footerSummary": "{models, plural, one {# modelo} other {# modelos}} · {units, plural, one {# peça} other {# peças}}",
-    "modelDialog": {
-      "addTitle": "Adicionar modelo ao lote",
-      "editTitle": "Editar modelo do lote",
-      "add": "Adicionar",
-      "save": "Salvar",
-      "quantity": "Quantidade",
-      "unit": "un",
-      "unitCost": "Custo unitário",
-      "salePrice": "Preço de venda"
-    },
     "validation": {
       "supplier": "Fornecedor obrigatório",
       "arrivalDate": "Data obrigatória",
@@ -4721,6 +4708,47 @@
       "salePrice": "Preço de venda obrigatório",
       "entries": "Adicione pelo menos um modelo ao lote"
     }
+  },
+  "BatchModelPanel": {
+    "newTitle": "Novo modelo",
+    "addTitle": "Adicionar modelo ao lote",
+    "editTitle": "Editar modelo do lote",
+    "modelSection": "Modelo",
+    "batchSection": "Neste lote",
+    "modelName": "Nome do modelo",
+    "category": "Categoria",
+    "selectCategory": "Selecionar categoria",
+    "searchCategory": "Buscar categoria...",
+    "noCategoriesFound": "Nenhuma categoria encontrada.",
+    "createCategory": "Criar nova categoria",
+    "newCategoryName": "Nome da nova categoria",
+    "newCategoryHint": "Só letras; ajustamos as maiúsculas. Será criada quando você adicionar o modelo.",
+    "chooseExistingCategory": "Escolher uma existente",
+    "photo": "Foto",
+    "photoAlt": "Prévia da foto",
+    "uploadImageError": "Não foi possível enviar a foto.",
+    "existingModel": "Já existe um modelo com este nome nesta categoria.",
+    "useExisting": "Usar o existente",
+    "quantity": "Quantidade",
+    "unit": "un",
+    "unitCost": "Custo unitário",
+    "salePrice": "Preço de venda",
+    "add": "Adicionar",
+    "addAnother": "Adicionar e criar outro",
+    "save": "Salvar",
+    "duplicated": "{name} já está no lote. Edite o item na lista.",
+    "saveError": "Não foi possível adicionar o modelo.",
+    "validation": {
+      "modelName": "Use só letras, números e hífen (sem vírgula, aspas ou parênteses).",
+      "category": "Categoria obrigatória",
+      "newCategory": "Use só letras, com pelo menos 2 em cada palavra",
+      "quantity": "Informe um número inteiro de 1 a 1000",
+      "unitCost": "Custo unitário obrigatório",
+      "salePrice": "Preço de venda obrigatório"
+    },
+    "modelNameHint": "Letras, números e hífen, como \"Anel Meia-Lua 18k\".",
+    "modelCode": "Sigla do modelo",
+    "categoryCode": "Sigla da categoria"
   },
   "ResellerSidebar": {
     "groupStock": "Estoque",
@@ -5817,5 +5845,32 @@
     "sortByFavorites": "Ordenar por favoritos",
     "topTitle": "Mais favoritadas",
     "topHint": "As 5 peças que mais clientes favoritaram (logadas e aparelhos anônimos somados)."
+  },
+  "ModelPieces": {
+    "each": "{price} cada"
+  },
+  "CodeField": {
+    "label": "Sigla",
+    "hint": "Identifica a peça na tag. Use letras e números.",
+    "placeholder": "Automática",
+    "example": "Tag das peças: {tag}.",
+    "existing": "Vale para os próximos lotes; as peças já criadas não mudam.",
+    "short": "Use de {min} a {max} letras ou números.",
+    "taken": "A sigla {code} já é de \"{name}\".",
+    "use": "Usar {code}"
+  },
+  "ShipmentPdf": {
+    "title": "ROMANEIO",
+    "number": "Nº",
+    "piece": "Peça",
+    "tag": "Tag",
+    "price": "Valor",
+    "each": "cada",
+    "note": "Documento de conferência, sem valor fiscal.",
+    "generatedAt": "Documento gerado em",
+    "at": "às",
+    "filePrefix": "romaneio",
+    "success": "PDF do romaneio baixado.",
+    "error": "Não foi possível gerar o PDF do romaneio."
   }
 }

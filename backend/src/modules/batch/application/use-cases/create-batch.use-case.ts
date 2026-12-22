@@ -3,7 +3,11 @@ import { DataSource } from 'typeorm'
 import { CreateBatchDto } from '@/modules/batch/application/dtos/create-batch.dto'
 import { Batch } from '@/modules/batch/domain/entities/batch.entity'
 import { BatchFactory } from '@/modules/batch/domain/services/batch.factory'
-import { GetBatchQtyByMonthUseCase } from '@/modules/batch/application/use-cases/get-batch-qty-by-month.use-case'
+import { ResolvedProductEntry } from '@/modules/batch/application/models/resolved-product-entry.model'
+import {
+  nextBatchCode,
+  nextTagNumber
+} from '@/shared/infra/persistence/typeorm/product/serial-sequence'
 import * as crypto from 'crypto'
 import { IProductEntryResolver } from '@/modules/batch/domain/services/product-entry-resolver.interface'
 import { BatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.entity'
@@ -17,39 +21,46 @@ export class CreateBatchUseCase {
     @Inject('DataSource')
     private readonly dataSource: DataSource,
 
-    private readonly getBatchQtyByMonthUseCase: GetBatchQtyByMonthUseCase,
-
     @Inject('ProductEntryResolver')
     private readonly productEntryResolver: IProductEntryResolver
   ) {}
 
   async execute(input: CreateBatchDto): Promise<Batch> {
-    const batchId = crypto.randomUUID()
-    const batchIndex = await this.getBatchQtyByMonthUseCase.execute(
-      input.arrivalDate
-    )
-
-    const resolvedEntries = await Promise.all(
-      input.entries.map((entry) => this.productEntryResolver.resolve(entry))
-    )
-
-    const { batch, products } = BatchFactory.create(
-      batchId,
-      input.arrivalDate,
-      input.supplierId,
-      resolvedEntries,
-      batchIndex
-    )
+    // Um por vez: dois modelos novos do lote não podem disputar a mesma sigla.
+    const entries: ResolvedProductEntry[] = []
+    for (const entry of input.entries) {
+      entries.push(await this.productEntryResolver.resolve(entry))
+    }
 
     // Lote e peças são gravados juntos: ou entra tudo ou nada.
-    await this.dataSource.transaction(async (manager) => {
+    return await this.dataSource.transaction(async (manager) => {
+      const batchCode = await nextBatchCode(manager, input.arrivalDate)
+      const nextNumbers = new Map<string, number>()
+      // Ordem fixa das travas: lotes simultâneos não se bloqueiam em círculo.
+      for (const entry of [...entries].sort((a, b) =>
+        a.codes.localeCompare(b.codes)
+      )) {
+        if (nextNumbers.has(entry.codes)) continue
+        nextNumbers.set(
+          entry.codes,
+          await nextTagNumber(manager, entry.categoryCode, entry.modelCode)
+        )
+      }
+
+      const { batch, products } = BatchFactory.create(
+        crypto.randomUUID(),
+        input.arrivalDate,
+        input.supplierId,
+        entries,
+        batchCode,
+        nextNumbers
+      )
       await manager.save(BatchTypeOrmEntity, BatchMapper.toTypeOrm(batch))
       await manager.save(
         ProductTypeOrmEntity,
         products.map((product) => ProductMapper.toTypeOrm(product))
       )
+      return batch
     })
-
-    return batch
   }
 }

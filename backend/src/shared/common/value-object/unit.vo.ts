@@ -4,7 +4,9 @@ export class Unit {
   private readonly value: number
   constructor(value: number) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid unit format')
+      throw new BadRequestException(
+        'Quantidade inválida: informe um número inteiro, sem sinal.'
+      )
     this.value = value
   }
 

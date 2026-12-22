@@ -18,7 +18,8 @@ export class CreateCategoryUseCase {
       crypto.randomUUID(),
       new CategoryName(input.name),
       input.description ? new Description(input.description) : undefined,
-      CategoryStatus.ACTIVE
+      CategoryStatus.ACTIVE,
+      input.code
     )
 
     return this.CategoryRepository.create(category)

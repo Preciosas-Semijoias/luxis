@@ -10,6 +10,7 @@ import type {
   UpdateProductModelDto as OrvalUpdateModelDto
 } from '@/api/model'
 import type { WithFavorites } from '@/lib/favorites-indicator'
+import { ApiError } from '@/lib/api-client'
 import { queryKeys } from '@/lib/query-keys'
 import { unwrapResponse } from '@/lib/unwrap-response'
 import { QueryClient, useQueryClient } from '@tanstack/react-query'
@@ -60,8 +61,10 @@ export function useChangeProductModel(qClient: QueryClient) {
           queryKey: queryKeys.productModels.all()
         })
       },
-      onError: () => {
-        toast.error(t('updateError'))
+      onError: (error: unknown) => {
+        toast.error(t('updateError'), {
+          description: error instanceof ApiError ? error.message : undefined
+        })
       }
     }
   })
@@ -88,8 +91,10 @@ export function useDeleteProductModel(qClient?: QueryClient) {
           queryKey: queryKeys.productModels.all()
         })
       },
-      onError: () => {
-        toast.error(t('deleteError'))
+      onError: (error: unknown) => {
+        toast.error(t('deleteError'), {
+          description: error instanceof ApiError ? error.message : undefined
+        })
       }
     }
   })

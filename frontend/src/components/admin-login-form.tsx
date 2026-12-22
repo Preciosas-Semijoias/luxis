@@ -102,7 +102,7 @@ export function AdminLoginForm({
                     {t('description')}
                   </p>
                   <div className="mt-3">
-                    <span className="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700 ring-1 ring-purple-700/10 ring-inset dark:bg-purple-400/10 dark:text-purple-400 dark:ring-purple-400/20">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary ring-1 ring-primary/20 ring-inset dark:bg-foreground/10 dark:text-foreground dark:ring-foreground/20">
                       {t('adminOnlyBadge')}
                     </span>
                   </div>
@@ -121,7 +121,7 @@ export function AdminLoginForm({
                           <InputGroupInput
                             {...field}
                             type="email"
-                            placeholder="admin@preciosas.com"
+                            placeholder="admin@exemplo.com"
                             autoComplete="email"
                             autoFocus
                             aria-label="Email"

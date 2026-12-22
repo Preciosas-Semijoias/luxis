@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useServerPage } from '@/hooks/use-server-page'
 import { useUsersPage } from '@/hooks/use-users'
 import { toUsersPageParams } from '@/lib/page-params'
@@ -579,7 +580,7 @@ function UserDetail({
                     subtitle={
                       <>
                         <span className="font-mono">
-                          {product.serialNumber.value}
+                          {tagOf(product.serialNumber.value)}
                         </span>
                         <span>·</span>
                         <span>{t(`productStatuses.${product.status}`)}</span>

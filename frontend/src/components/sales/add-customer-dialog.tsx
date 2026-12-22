@@ -9,10 +9,11 @@ type AddCustomerDialogProps = {
   showNewCustomerDialog: boolean
   setShowNewCustomerDialog: (show: boolean) => void
   newCustomerForm: UseFormReturn<CustomerFormValues>
-  onCreate: (values: CustomerFormValues) => void
+  /** Só fecha quando a gravação termina; em erro fica aberto e preenchido. */
+  onCreate: (values: CustomerFormValues) => Promise<unknown>
 }
 
-/** "Novo cliente" sem sair da venda: formulário curto (janela). */
+/** "Novo cliente" sem sair da venda: painel lateral. */
 export function AddCustomerDialog({
   showNewCustomerDialog,
   setShowNewCustomerDialog,
@@ -23,14 +24,22 @@ export function AddCustomerDialog({
 
   return (
     <FormShell
-      variant="dialog"
+      variant="sheet"
       open={showNewCustomerDialog}
       onClose={() => {
         setShowNewCustomerDialog(false)
         newCustomerForm.reset()
       }}
       form={newCustomerForm}
-      onSubmit={onCreate}
+      onSubmit={async (values) => {
+        try {
+          await onCreate(values)
+        } catch {
+          // O aviso de erro já é exibido pelo hook.
+          return
+        }
+        setShowNewCustomerDialog(false)
+      }}
       title={t('title')}
       description={t('description')}
       submitLabel={t('create')}
@@ -46,7 +55,7 @@ export function AddCustomerDialog({
                 control={newCustomerForm.control}
                 name="name"
                 label={t('name')}
-                hint={fieldHints.name}
+                hint={fieldHints.personName}
                 required
                 render={({ field }) => (
                   <FormInput

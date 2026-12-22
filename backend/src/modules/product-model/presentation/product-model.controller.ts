@@ -33,6 +33,8 @@ import {
   Delete,
   Get,
   HttpCode,
+  Inject,
+  Query,
   ParseUUIDPipe
 } from '@nestjs/common'
 import { UUID } from 'crypto'
@@ -57,6 +59,9 @@ import { ProductModel } from '@/modules/product-model/domain/entities/product-mo
 import { GetModelPricesUseCase } from '@/modules/product-model/application/use-cases/get-model-prices.use-case'
 import { ModelPricesDto } from '@/modules/product-model/application/dtos/model-prices.dto'
 import { ReadProductModelPricesPolicy } from '@/shared/infra/auth/policies/product-model/read-product-model-prices.policy'
+import { ProductModelRepository } from '@/modules/product-model/domain/repositories/product-model.repository'
+import { ModelCodeQueryDto } from '@/modules/product-model/application/dtos/model-code-query.dto'
+import { CodeSuggestionDto } from '@/shared/application/dtos/code-suggestion.dto'
 import { GetAllProductModelUseCase } from '@/modules/product-model/application/use-cases/get-all/get-all-product-model.use-case'
 
 @ApiTags('Product Models')
@@ -77,8 +82,30 @@ export class ProductModelController {
     private readonly replaceImagesUseCase: ReplaceProductModelImagesUseCase,
     private readonly setSlugUseCase: SetProductModelSlugUseCase,
     private readonly mediaService: MediaService,
+    @Inject('ProductModelRepository')
+    private readonly productModelRepository: ProductModelRepository,
     private readonly logger: CustomLogger
   ) {}
+
+  @ApiOperation({
+    summary: 'Suggest a free code for a model name',
+    operationId: 'suggestProductModelCode'
+  })
+  @ApiResponse({ status: 200, type: CodeSuggestionDto })
+  @CheckPolicies(new CreateProductModelPolicy())
+  @HttpCode(200)
+  @Get('code-suggestion')
+  async suggestCode(
+    @Query() query: ModelCodeQueryDto
+  ): Promise<CodeSuggestionDto> {
+    const { taken, ...input } = query
+    return {
+      code: await this.productModelRepository.suggestCode({
+        ...input,
+        taken: taken?.split(',').map((code) => code.trim().toUpperCase())
+      })
+    }
+  }
 
   @ApiOperation({
     summary: 'Create a pre-signed S3 upload (POST policy) for a model image',

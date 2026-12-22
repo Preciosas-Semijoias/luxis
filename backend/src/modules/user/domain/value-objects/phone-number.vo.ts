@@ -29,7 +29,7 @@ export class PhoneNumber {
 
     if (!isValidPhoneLength(cleaned)) {
       throw new BadRequestException(
-        'Invalid phone number: must have 10-13 digits (with or without country code)'
+        'Telefone inválido: use DDD + número, como (11) 98765-4321.'
       )
     }
 

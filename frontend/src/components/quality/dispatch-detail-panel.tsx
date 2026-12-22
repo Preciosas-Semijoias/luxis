@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ListPlus, PackageCheck, Send, XCircle } from 'lucide-react'
@@ -198,7 +199,7 @@ export function DispatchDetailPanel({
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium">
                         <span className="font-mono text-xs">
-                          {occ.serialNumber}
+                          {tagOf(occ.serialNumber)}
                         </span>
                         <span className="text-muted-foreground block truncate text-xs font-normal">
                           {occ.modelName}

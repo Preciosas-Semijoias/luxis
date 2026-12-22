@@ -5,10 +5,9 @@ export const fieldHints = {
   email: 'Use um email completo, como nome@dominio.com.',
   password:
     'Mínimo 10 caracteres, com maiúscula, minúscula, número e caractere especial.',
-  phone: 'Use DDD + numero: (11) 98765-4321 ou 11987654321.',
+  phone: 'Use DDD + número: (11) 98765-4321 ou 11987654321.',
   name: 'Use entre 2 e 80 caracteres.',
-  personName:
-    'Comece com letra maiúscula; acentos, cedilha, hífen e espaços são aceitos.',
+  personName: 'Só letras, sem abreviar. Ajustamos as maiúsculas para você.',
   currency: 'Use vírgula ou ponto para centavos, como 99,90.',
   quantity: 'Informe pelo menos 1 unidade.',
   installments: 'Informe um número inteiro a partir de 1.',

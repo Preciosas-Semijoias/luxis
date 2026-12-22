@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import { BadRequestException, ConflictException } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { EntityManager, In } from 'typeorm'
@@ -43,7 +44,7 @@ export class ShipmentValidations {
       products,
       ProductStatus.IN_STOCK,
       (serial) =>
-        `A peça ${serial} não está no estoque central e não pode ser enviada.`
+        `A peça ${tagOf(serial)} não está no estoque central e não pode ser enviada.`
     )
 
     const openShipments = await manager.find(ShipmentTypeOrmEntity, {

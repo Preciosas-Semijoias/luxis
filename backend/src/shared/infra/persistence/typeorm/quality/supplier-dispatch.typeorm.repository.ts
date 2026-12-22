@@ -9,7 +9,11 @@ import { randomUUID, UUID } from 'crypto'
 import { EntityManager, Repository } from 'typeorm'
 import { ProductStatus } from '@/modules/product/domain/enums/product-status.enum'
 import { productStatusLabel } from '@/modules/product/domain/services/product-status-label'
-import { SerialNumber } from '@/modules/product/domain/value-objects/serial-number.vo'
+import {
+  SerialNumber,
+  serialParts
+} from '@/modules/product/domain/value-objects/serial-number.vo'
+import { nextTagNumber } from '@/shared/infra/persistence/typeorm/product/serial-sequence'
 import { DispatchStatus } from '@/modules/quality/domain/enums/dispatch-status.enum'
 import { OccurrenceStatus } from '@/modules/quality/domain/enums/occurrence-status.enum'
 import { UTC_NOW } from '@/shared/infra/persistence/typeorm/quality/utc-now'
@@ -26,8 +30,6 @@ import {
   normalizeResolution
 } from '@/modules/quality/domain/services/resolution-rules'
 import { SupplierDispatchTypeOrmEntity } from '@/shared/infra/persistence/typeorm/quality/supplier-dispatch.typeorm.entity'
-
-const SERIAL_PATTERN = /^([0-9]{4}[A-Z]-[A-Z]{2}-[A-Z]{2,4})-([0-9]{3})$/
 
 interface PieceRow {
   id: UUID
@@ -494,47 +496,28 @@ export class SupplierDispatchTypeOrmRepository
   }
 
   /**
-   * Número de série da peça de troca: mesmo prefixo da original
-   * (mês/ano+lote-categoria-modelo) com o próximo sequencial livre. Serializado
-   * por prefixo com trava consultiva da transação. Série original fora do
-   * padrão do `SerialNumber` (o VO valida ao ler) recusa a troca com 422: nunca
-   * se grava série que o VO recusa.
+   * Número de série da peça de troca: o mesmo lote e as mesmas siglas da
+   * original, com o próximo número da tag. Série original fora do padrão recusa
+   * a troca com 422: nunca se grava série que o `SerialNumber` recusa.
    */
   private async nextExchangeSerial(
     manager: EntityManager,
     original: string
   ): Promise<string> {
-    const match = SERIAL_PATTERN.exec(original)
-    if (!match || !SerialNumber.isValid(original)) {
+    const parts = serialParts(original)
+    if (!parts) {
       throw new UnprocessableEntityException(
-        `A série da peça original (${original}) não segue o padrão MMYYL-CC-MOD-NNN; não dá para gerar a série da peça de troca. Resolva esta peça com outro desfecho.`
+        `O número de série da peça original (${original}) está fora do padrão; não dá para gerar o da peça de troca. Resolva esta peça com outro desfecho.`
       )
     }
-    const prefix = match[1]
-    await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [
-      `serial:${prefix}`
-    ])
-    const rows: { serial_number: string }[] = await manager.query(
-      `SELECT serial_number FROM products WHERE starts_with(serial_number, $1)`,
-      [`${prefix}-`]
-    )
-    let max = 0
-    for (const r of rows) {
-      const m = SERIAL_PATTERN.exec(r.serial_number)
-      if (m && m[1] === prefix) max = Math.max(max, Number(m[2]))
-    }
-    if (max >= 999) {
-      throw new ConflictException(
-        'Acabaram os números de série livres deste lote/modelo'
-      )
-    }
-    const next = `${prefix}-${String(max + 1).padStart(3, '0')}`
-    if (!SerialNumber.isValid(next)) {
-      throw new UnprocessableEntityException(
-        `Série gerada inválida para a peça de troca: ${next}`
-      )
-    }
-    return next
+    const { batchCode, categoryCode, modelCode } = parts
+    const number = await nextTagNumber(manager, categoryCode, modelCode)
+    return SerialNumber.compose(
+      batchCode,
+      categoryCode,
+      modelCode,
+      number
+    ).getValue()
   }
 }
 

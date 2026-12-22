@@ -10,7 +10,9 @@ export class Currency {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid currency format')
+      throw new BadRequestException(
+        'Valor inválido: use ponto para os centavos, como 99.90.'
+      )
     this.value = value
   }
 

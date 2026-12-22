@@ -79,11 +79,13 @@ export class Sale {
 
   private validateProductIds(productIds: UUID[]): void {
     if (productIds.length === 0) {
-      throw new BadRequestException('Sale must have at least one product')
+      throw new BadRequestException('A venda precisa ter ao menos uma peça.')
     }
 
     if (new Set(productIds).size !== productIds.length) {
-      throw new BadRequestException('Sale cannot contain duplicated products')
+      throw new BadRequestException(
+        'A mesma peça foi incluída mais de uma vez na venda.'
+      )
     }
   }
 
@@ -97,24 +99,24 @@ export class Sale {
     const paidInstallments = installmentsPaid.getValue()
 
     if (totalInstallments < 1) {
-      throw new BadRequestException('Sale must have at least one installment')
+      throw new BadRequestException('A venda precisa ter ao menos uma parcela.')
     }
 
     if (totalInstallments > 1 && installmentsInterval.getValue() < 1) {
       throw new BadRequestException(
-        'Installment interval is required for installment sales'
+        'Informe o intervalo em dias entre as parcelas.'
       )
     }
 
     if (paidInstallments > totalInstallments) {
       throw new BadRequestException(
-        'Paid installments cannot exceed total installments'
+        'As parcelas pagas não podem passar do total de parcelas.'
       )
     }
 
     if (installments && installments.length > totalInstallments) {
       throw new BadRequestException(
-        'Installment history cannot exceed total installments'
+        'O histórico tem mais parcelas do que a venda.'
       )
     }
   }

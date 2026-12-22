@@ -90,6 +90,11 @@ export type FormShellProps<T extends FieldValues> = {
   /** Fechar/cancelar. Chamado só depois de confirmar o descarte. */
   onClose: () => void
   submitLabel: string
+  /**
+   * Segundo botão de envio (ex.: "Adicionar e criar outro"). Passa pela mesma
+   * validação do principal; no passo a passo só aparece na revisão.
+   */
+  secondaryAction?: { label: string; onSubmit: (values: T) => unknown }
   cancelLabel?: string
   /** `auto`: passo a passo no mobile quando há mais de uma seção. */
   wizard?: 'auto' | 'always' | 'never'
@@ -145,6 +150,7 @@ export function FormShell<T extends FieldValues>({
   open = true,
   onClose,
   submitLabel,
+  secondaryAction,
   cancelLabel,
   wizard = 'auto',
   isSubmitting: isSubmittingProp,
@@ -305,7 +311,7 @@ export function FormShell<T extends FieldValues>({
     )
   }
 
-  const submit = async () => {
+  const submit = async (handler: (values: T) => unknown = onSubmit) => {
     // Validação extra de todas as seções antes do envio.
     for (const [index, section] of visible.entries()) {
       if (!section.validate) continue
@@ -318,7 +324,7 @@ export function FormShell<T extends FieldValues>({
       }
     }
     await form.handleSubmit(
-      (values) => onSubmit(values),
+      (values) => handler(values),
       (errors) => {
         const section = sectionOfError(errors)
         if (isWizard && section) setStep(visible.indexOf(section))
@@ -403,6 +409,19 @@ export function FormShell<T extends FieldValues>({
     isWizard && !isReview ? t('continue') : (submitLabel ?? t('submit'))
   const showBack = isWizard && step > 0
 
+  const secondaryButton = secondaryAction && (!isWizard || isReview) && (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className={cn(isMobile && 'w-full')}
+      onClick={() => void submit(secondaryAction.onSubmit)}
+      disabled={isSubmitting || submitDisabled}
+    >
+      {secondaryAction.label}
+    </Button>
+  )
+
   const footer = (
     <div
       className={cn(
@@ -425,6 +444,7 @@ export function FormShell<T extends FieldValues>({
           {footerSummary}
         </div>
       )}
+      {isMobile && secondaryButton}
       <div className="flex items-center gap-3">
         {footerSummary && !isMobile && (
           <div className="text-muted-foreground mr-auto min-w-0 truncate text-sm">
@@ -461,6 +481,7 @@ export function FormShell<T extends FieldValues>({
               {cancelLabel ?? t('cancel')}
             </Button>
           )}
+          {!isMobile && secondaryButton}
           <Button
             type="submit"
             size="lg"

@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import {
@@ -263,7 +264,7 @@ export function InventoryKpis() {
             items={oldest.map((p) => ({
               id: p.id,
               label: p.modelName,
-              hint: `${p.serialNumber} · ${f.currency(p.salePrice)}`,
+              hint: `${tagOf(p.serialNumber)} · ${f.currency(p.salePrice)}`,
               value: t('units.days', { count: p.days })
             }))}
             isLoading={longest.isLoading}

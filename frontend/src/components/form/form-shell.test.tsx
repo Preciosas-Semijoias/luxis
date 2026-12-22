@@ -25,13 +25,15 @@ function Harness({
   onSubmit = vi.fn(),
   onClose = vi.fn(),
   wizard,
-  sidePanel
+  sidePanel,
+  secondaryAction
 }: {
   variant?: 'page' | 'sheet' | 'dialog'
   onSubmit?: (v: Values) => void
   onClose?: () => void
   wizard?: 'auto' | 'always' | 'never'
   sidePanel?: React.ReactNode
+  secondaryAction?: { label: string; onSubmit: (v: Values) => unknown }
 }) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -43,6 +45,7 @@ function Harness({
       open
       wizard={wizard}
       sidePanel={sidePanel}
+      secondaryAction={secondaryAction}
       form={form}
       onSubmit={onSubmit}
       onClose={onClose}
@@ -169,6 +172,59 @@ describe('FormShell', () => {
           uf: 'SP'
         })
       )
+    })
+  })
+
+  describe('ação secundária', () => {
+    beforeEach(() => setViewport(false))
+
+    it('ação secundária valida e envia os valores', async () => {
+      const onSubmit = vi.fn()
+      const secondary = vi.fn()
+      render(
+        <Harness
+          variant="sheet"
+          onSubmit={onSubmit}
+          secondaryAction={{
+            label: 'Salvar e criar outro',
+            onSubmit: secondary
+          }}
+        />
+      )
+      const button = screen.getByRole('button', {
+        name: 'Salvar e criar outro'
+      })
+      fireEvent.click(button)
+      expect(await screen.findByText('nome-curto')).toBeInTheDocument()
+      expect(secondary).not.toHaveBeenCalled()
+
+      type(/Nome/, 'Ana')
+      type(/Cidade/, 'Campinas')
+      type(/UF/, 'SP')
+      fireEvent.click(button)
+      await waitFor(() => expect(secondary).toHaveBeenCalledTimes(1))
+      expect(secondary).toHaveBeenCalledWith({
+        name: 'Ana',
+        city: 'Campinas',
+        uf: 'SP'
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('sem secondaryAction o rodapé não muda', () => {
+      render(<Harness />)
+      expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+        'cancel',
+        'Salvar tudo'
+      ])
+    })
+
+    it('no passo a passo só aparece na revisão', () => {
+      setViewport(true)
+      render(
+        <Harness secondaryAction={{ label: 'Outro', onSubmit: vi.fn() }} />
+      )
+      expect(screen.queryByRole('button', { name: 'Outro' })).toBeNull()
     })
   })
 

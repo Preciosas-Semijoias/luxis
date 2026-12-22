@@ -1,5 +1,6 @@
 'use client'
 
+import { tagOf } from '@/lib/serial'
 import { useMemo } from 'react'
 import { useServerPage } from '@/hooks/use-server-page'
 import { useBatchesPage } from '@/hooks/use-batches'
@@ -21,14 +22,13 @@ import {
   DetailDivider,
   DetailFooter,
   DetailHeader,
-  DetailList,
-  DetailListItem,
   DetailPanel,
   DetailRow,
   DetailSection,
   DetailStats,
   DetailTotal
 } from '@/components/data-table/detail-panel'
+import { ModelPiecesList } from '@/components/data-table/model-pieces-list'
 import { useRegisterCommandRecords } from '@/components/layout/command-menu'
 import { BatchItemSpecs } from '@/components/specs/batch-item-specs'
 
@@ -330,50 +330,44 @@ export function BatchesTable({
                   {t('noItems')}
                 </p>
               ) : (
-                <DetailList>
-                  {row.sortedItems.map((item) => {
+                <ModelPiecesList
+                  pieces={row.sortedItems.map((item) => {
                     const reportable =
                       !!onReportProblem && item.status === 'IN_STOCK'
-                    return (
-                      <DetailListItem
-                        key={item.id}
-                        title={item.modelName?.value || t('noModel')}
-                        subtitle={
-                          <>
-                            <span className="tabular">
-                              {item.serialNumber.value}
-                            </span>
-                            <span
-                              className={cn(
-                                'rounded-full px-1.5 py-px text-[10px] font-medium',
-                                PRODUCT_STATUS_BADGE[item.status]
-                              )}
-                            >
-                              {tStatus(item.status)}
-                            </span>
-                            {reportable && (
-                              <span className="text-primary">
-                                · {tProducts('reportProblem')}
-                              </span>
+                    return {
+                      id: item.id,
+                      modelId: item.modelId,
+                      modelName: item.modelName?.value || t('noModel'),
+                      serial: tagOf(item.serialNumber.value),
+                      price: Number(item.unitCost.value) || 0,
+                      detail: (
+                        <>
+                          <span
+                            className={cn(
+                              'rounded-full px-1.5 py-px text-[10px] font-medium',
+                              PRODUCT_STATUS_BADGE[item.status]
                             )}
-                          </>
-                        }
-                        onClick={
-                          reportable
-                            ? () =>
-                                onReportProblem({
-                                  id: item.id,
-                                  serial: item.serialNumber.value,
-                                  modelName: item.modelName?.value ?? ''
-                                })
-                            : undefined
-                        }
-                        quantity={item.quantity || 1}
-                        value={f.currency(item.unitCost.value)}
-                      />
-                    )
+                          >
+                            {tStatus(item.status)}
+                          </span>
+                          {reportable && (
+                            <span className="text-primary">
+                              · {tProducts('reportProblem')}
+                            </span>
+                          )}
+                        </>
+                      ),
+                      onClick: reportable
+                        ? () =>
+                            onReportProblem({
+                              id: item.id,
+                              serial: tagOf(item.serialNumber.value),
+                              modelName: item.modelName?.value ?? ''
+                            })
+                        : undefined
+                    }
                   })}
-                </DetailList>
+                />
               )}
             </DetailSection>
             <BatchItemSpecs
@@ -381,7 +375,7 @@ export function BatchesTable({
               supplierName={row.supplierName}
               pieces={row.items.map((item) => ({
                 id: item.id,
-                serialNumber: item.serialNumber.value,
+                serialNumber: tagOf(item.serialNumber.value),
                 modelId: item.modelId,
                 exchangeBorn: item.exchangeBorn,
                 measuredWeightG: item.measuredWeightG

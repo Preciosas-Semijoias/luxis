@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Between, Repository } from 'typeorm'
+import { Repository } from 'typeorm'
 import { Batch } from '@/modules/batch/domain/entities/batch.entity'
 import { BatchRepository } from '@/modules/batch/domain/repositories/batch.repository'
 import { BatchPageQueryDto } from '@/modules/batch/application/dtos/batch-page-query.dto'
@@ -26,18 +26,6 @@ export class BatchTypeOrmRepository implements BatchRepository {
     @InjectRepository(BatchTypeOrmEntity)
     private readonly repository: Repository<BatchTypeOrmEntity>
   ) {}
-
-  async findAllByMonthAndYear(month: number, year: number): Promise<Batch[]> {
-    const startDate = new Date(year, month - 1, 1)
-    const endDate = new Date(year, month, 0)
-
-    const entities = await this.repository.find({
-      where: {
-        arrivalDate: Between(startDate, endDate)
-      }
-    })
-    return entities.map(BatchMapper.toDomain)
-  }
 
   async create(batch: Batch): Promise<Batch> {
     const entity = BatchMapper.toTypeOrm(batch)

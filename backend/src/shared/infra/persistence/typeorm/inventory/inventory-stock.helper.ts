@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import { BadRequestException, ConflictException } from '@nestjs/common'
 import { UUID } from 'crypto'
 import { EntityManager, In } from 'typeorm'
@@ -136,12 +137,12 @@ export class InventoryStock {
       const product = products.get(id) as ProductTypeOrmEntity
       if (!inInventory.has(id)) {
         throw new ConflictException(
-          `A peça ${product.serialNumber} não está no estoque desta revendedora.`
+          `A peça ${tagOf(product.serialNumber)} não está no estoque desta revendedora.`
         )
       }
       if (product.status !== ProductStatus.ASSIGNED) {
         throw new ConflictException(
-          `A peça ${product.serialNumber} não está disponível com a revendedora (situação atual: ${InventoryStock.statusLabel(product.status)}).`
+          `A peça ${tagOf(product.serialNumber)} não está disponível com a revendedora (situação atual: ${InventoryStock.statusLabel(product.status)}).`
         )
       }
     }

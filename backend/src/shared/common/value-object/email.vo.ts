@@ -6,7 +6,9 @@ export class Email {
   private readonly value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid email format')
+      throw new BadRequestException(
+        'E-mail inválido: use um endereço completo, como nome@dominio.com.'
+      )
     this.value = value
   }
 

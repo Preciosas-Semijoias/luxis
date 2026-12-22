@@ -23,7 +23,7 @@ export class UpdateSiteSettingsDto {
   @IsOptional()
   @IsString()
   @Matches(/^\d{12,13}$/, {
-    message: 'adminWhatsapp must contain 12 to 13 digits (55 + DDD + number)'
+    message: 'O WhatsApp deve ter 12 ou 13 dígitos: 55 + DDD + número.'
   })
   adminWhatsapp?: string
 
@@ -35,7 +35,7 @@ export class UpdateSiteSettingsDto {
   @IsOptional()
   @IsString()
   @Matches(INSTAGRAM_URL_PATTERN, {
-    message: 'instagramUrl must be an https URL on instagram.com'
+    message: 'O Instagram deve ser um endereço https de instagram.com.'
   })
   instagramUrl?: string
 

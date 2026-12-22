@@ -1,6 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException
+} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { In, Repository } from 'typeorm'
+import { isUniqueViolation } from '@/shared/infra/persistence/typeorm/unique-violation'
+import {
+  CATEGORY_CODE_SIZE,
+  categoryCodeFor,
+  pickCode
+} from '@/shared/domain/codes'
 import { Category } from '@/modules/category/domain/entities/category.entity'
 import { CategoryRepository } from '@/modules/category/domain/repositories/category.repository'
 import { CategoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/category/category.typeorm.entity'
@@ -34,15 +44,48 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
   }
 
   async create(category: Category): Promise<Category> {
-    const entity = CategoryMapper.toTypeOrm(category)
-    const savedEntity = await this.repository.save(entity)
-    return CategoryMapper.toDomain(savedEntity)
+    return this.persist(category)
   }
 
   async update(category: Category): Promise<Category> {
+    return this.persist(category)
+  }
+
+  async suggestCode(name: string): Promise<string> {
+    return this.codeFor(name)
+  }
+
+  /** Sigla pedida (livre) ou sugerida pelo nome. */
+  private async codeFor(
+    name: string,
+    requested?: string,
+    ignoreId?: UUID
+  ): Promise<string> {
+    const others = (
+      await this.repository.find({
+        select: { id: true, name: true, code: true }
+      })
+    ).filter((c) => c.id !== ignoreId)
+    return pickCode(
+      others,
+      CATEGORY_CODE_SIZE,
+      (taken) => categoryCodeFor(name, taken),
+      requested
+    )
+  }
+
+  private async persist(category: Category): Promise<Category> {
     const entity = CategoryMapper.toTypeOrm(category)
-    const updatedEntity = await this.repository.save(entity)
-    return CategoryMapper.toDomain(updatedEntity)
+    entity.code = await this.codeFor(entity.name, category.code, entity.id)
+    try {
+      return CategoryMapper.toDomain(await this.repository.save(entity))
+    } catch (error) {
+      if (isUniqueViolation(error, 'UQ_categories_code'))
+        throw new ConflictException(
+          `A sigla ${entity.code} acabou de ser usada por outra categoria. Escolha outra.`
+        )
+      throw error
+    }
   }
 
   async updateStatus(id: UUID, status: CategoryStatus): Promise<Category> {

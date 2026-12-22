@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import {
   Injectable,
   Inject,
@@ -37,7 +38,7 @@ export class DeleteBatchUseCase {
       )
       if (nonDeletable.length > 0) {
         throw new BadRequestException(
-          `Não é possível excluir o lote: ${nonDeletable.length} peça(s) já saíram do estoque central (ex.: ${nonDeletable[0].serialNumber}).`
+          `Não é possível excluir o lote: ${nonDeletable.length} peça(s) já saíram do estoque central (ex.: ${tagOf(String(nonDeletable[0].serialNumber))}).`
         )
       }
 

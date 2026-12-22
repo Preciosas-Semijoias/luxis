@@ -22,9 +22,7 @@ export class DeleteShipmentUseCase {
     }
 
     if (shipment.status !== ShipmentStatus.PENDING) {
-      throw new BadRequestException(
-        `Cannot delete shipment with status: ${shipment.status}`
-      )
+      throw new BadRequestException('Só dá para excluir romaneios pendentes.')
     }
 
     return await this.shipmentRepository.delete(id)

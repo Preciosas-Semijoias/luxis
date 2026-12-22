@@ -184,18 +184,6 @@ const GALLERY_GRID =
 const NO_ROW_CLICK =
   'button, a, input, textarea, select, label, [role="checkbox"], [role="menuitem"], [data-no-row-click]'
 
-function useMinWidth(px: number) {
-  const [matches, setMatches] = useState(true)
-  useEffect(() => {
-    const mql = window.matchMedia(`(min-width: ${px}px)`)
-    const update = () => setMatches(mql.matches)
-    update()
-    mql.addEventListener('change', update)
-    return () => mql.removeEventListener('change', update)
-  }, [px])
-  return matches
-}
-
 function pinnedStyle<TData extends RowData>(
   column: DataTableColumn<TData>
 ): CSSProperties {
@@ -231,13 +219,19 @@ function selectionShadow(
   return parts.length ? parts.join(', ') : undefined
 }
 
-function isTypingTarget(target: EventTarget | null) {
+/** Digitando ou dentro de uma camada (janela, menu) que não seja `ownLayer`. */
+function isTypingTarget(
+  target: EventTarget | null,
+  ownLayer?: HTMLElement | null
+) {
   const el = target as HTMLElement | null
   return (
     !!el &&
     (el.isContentEditable ||
       ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) ||
-      !!el.closest('[role="dialog"], [role="menu"], [role="listbox"]'))
+      (el.closest('[role="dialog"], [role="menu"], [role="listbox"]') ??
+        ownLayer ??
+        null) !== (ownLayer ?? null))
   )
 }
 
@@ -276,7 +270,6 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const t = useTranslations('DataTable')
   const isMobile = useIsMobile()
-  const isWide = useMinWidth(1024)
   const searchRef = useRef<HTMLInputElement>(null)
   const rowActionsRef = useRef(rowActions)
   rowActionsRef.current = rowActions
@@ -333,6 +326,7 @@ export function DataTable<TData extends RowData>({
   const [viewId, setViewId] = useState(views?.[0]?.id)
   const viewsRef = useRef<HTMLDivElement>(null)
   useScrollNudge(viewsRef, 'table-views', [views?.length])
+  const detailRef = useRef<HTMLDivElement>(null)
   const [detailId, setDetailId] = useState<string | null>(() =>
     typeof window === 'undefined'
       ? null
@@ -624,21 +618,25 @@ export function DataTable<TData extends RowData>({
   // Atalhos globais da página: "/" foca a busca; J/K navegam no detalhe.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey) return
-      if (event.key === '/') {
+      const panel = detailRef.current
+      if (isTypingTarget(event.target, panel)) return
+      if (event.metaKey || event.ctrlKey) return
+      const inDetail = !!panel?.contains(event.target as Node)
+      const onPage = event.target === document.body || event.target === panel
+      if (event.key === '/' && !inDetail) {
         event.preventDefault()
         searchRef.current?.focus()
       } else if (
         detailId &&
-        (event.key === 'j' || event.key === 'ArrowDown') &&
-        event.target === document.body
+        ((event.key === 'j' && (onPage || inDetail)) ||
+          (event.key === 'ArrowDown' && onPage))
       ) {
         event.preventDefault()
         detailContext.next?.()
       } else if (
         detailId &&
-        (event.key === 'k' || event.key === 'ArrowUp') &&
-        event.target === document.body
+        ((event.key === 'k' && (onPage || inDetail)) ||
+          (event.key === 'ArrowUp' && onPage))
       ) {
         event.preventDefault()
         detailContext.previous?.()
@@ -1304,24 +1302,6 @@ export function DataTable<TData extends RowData>({
             </>
           )}
         </div>
-
-        {renderDetail && isWide && !isMobile && (
-          <AnimatePresence initial={false}>
-            {detailContent && (
-              <motion.aside
-                key="detail"
-                aria-label={detailTitle}
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 412, opacity: 1 }}
-                exit={{ width: 0, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-                className="shrink-0 overflow-hidden border-l"
-              >
-                <div className="bg-card h-full w-[412px]">{detailContent}</div>
-              </motion.aside>
-            )}
-          </AnimatePresence>
-        )}
       </div>
 
       {renderDetail && isMobile && (
@@ -1339,27 +1319,57 @@ export function DataTable<TData extends RowData>({
         </Drawer>
       )}
 
-      {renderDetail && !isMobile && !isWide && (
-        <Sheet
-          open={!!detailContent}
-          onOpenChange={(open) => !open && openDetail(null)}
-        >
-          <SheetContent
-            side="right"
-            showCloseButton={false}
-            className="w-[412px] p-0 sm:max-w-[412px]"
-          >
-            <SheetTitle className="sr-only">{detailTitle}</SheetTitle>
-            <SheetDescription className="sr-only">
-              {t('details')}
-            </SheetDescription>
-            {detailContent}
-          </SheetContent>
-        </Sheet>
+      {renderDetail && !isMobile && (
+        <DetailSheet
+          ref={detailRef}
+          title={detailTitle}
+          description={t('details')}
+          content={detailContent}
+          onClose={() => openDetail(null)}
+        />
       )}
 
       {!showEmpty && filteredCount === 0 && null}
     </div>
+  )
+}
+
+/** Detalhe por cima da página inteira, na mesma largura dos formulários. */
+function DetailSheet({
+  ref,
+  title,
+  description,
+  content,
+  onClose
+}: {
+  ref: React.RefObject<HTMLDivElement | null>
+  title: string
+  description: string
+  content: ReactNode
+  onClose: () => void
+}) {
+  // Mantém o último registro na tela enquanto o painel termina de fechar.
+  const [shown, setShown] = useState({ title, content })
+  if (content && content !== shown.content) setShown({ title, content })
+
+  return (
+    <Sheet open={!!content} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        ref={ref}
+        side="right"
+        showCloseButton={false}
+        // Foco no painel, e não no primeiro botão (que abriria a dica dele).
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ref.current?.focus()
+        }}
+        className="bg-card gap-0 p-0 outline-none data-[side=right]:w-[38rem] data-[side=right]:max-w-[92vw] data-[side=right]:sm:max-w-[92vw]"
+      >
+        <SheetTitle className="sr-only">{shown.title}</SheetTitle>
+        <SheetDescription className="sr-only">{description}</SheetDescription>
+        <div className="min-h-0 flex-1">{shown.content}</div>
+      </SheetContent>
+    </Sheet>
   )
 }
 

@@ -6,7 +6,9 @@ export class Password {
   private readonly value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid password format')
+      throw new BadRequestException(
+        'Senha fraca: use ao menos 10 caracteres, com maiúscula, minúscula, número e caractere especial.'
+      )
     this.value = value
   }
 

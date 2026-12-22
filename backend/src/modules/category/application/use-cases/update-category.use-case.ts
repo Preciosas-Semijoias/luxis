@@ -25,7 +25,8 @@ export class UpdateCategoryUseCase {
       input.description
         ? new Description(input.description)
         : category.description,
-      category.status
+      category.status,
+      input.code ?? category.code
     )
 
     return this.CategoryRepository.update(category)

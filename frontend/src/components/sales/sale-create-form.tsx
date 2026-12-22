@@ -1,5 +1,10 @@
 'use client'
 
+import {
+  customerFromSearch,
+  isPersonName,
+  toPersonName
+} from '@/lib/name-rules'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -118,7 +123,10 @@ export function SaleCreateForm() {
     })
 
   const customerSchema = z.object({
-    name: z.string().trim().min(2, tCustomer('validation.name')),
+    name: z
+      .string()
+      .transform(toPersonName)
+      .refine(isPersonName, tCustomer('validation.name')),
     phone: z.string().regex(phonePattern, tCustomer('validation.phone'))
   })
 
@@ -140,7 +148,7 @@ export function SaleCreateForm() {
       ...(customerTerm ? { search: customerTerm } : {})
     })
   const customers = customerPage?.items
-  const { mutate: createCustomer } = useCreateCustomer(queryClient)
+  const { mutateAsync: createCustomer } = useCreateCustomer(queryClient)
   const { mutate: createSale, isPending: isSubmitting } =
     useCreateSale(queryClient)
   const [isCashPayment, setIsCashPayment] = useState(true)
@@ -196,15 +204,16 @@ export function SaleCreateForm() {
     defaultValues: { name: '', phone: '' }
   })
 
-  const handleCreateCustomer = (values: CustomerFormValues) => {
+  const openNewCustomer = (search = '') => {
+    newCustomerForm.reset(customerFromSearch(search))
+    setShowNewCustomerDialog(true)
+  }
+
+  const handleCreateCustomer = async (values: CustomerFormValues) => {
     const dto: CreateCustomerDto = values
-    createCustomer(dto, {
-      onSuccess: (cust) => {
-        form.setValue('customerId', cust.id, { shouldValidate: true })
-        setShowNewCustomerDialog(false)
-        newCustomerForm.reset()
-      }
-    })
+    const response = await createCustomer(dto)
+    const created = (response as unknown as { data: { id: string } }).data
+    form.setValue('customerId', created.id, { shouldValidate: true })
   }
 
   const groups = useMemo(
@@ -272,7 +281,7 @@ export function SaleCreateForm() {
                 variant="link"
                 size="xs"
                 className="h-auto px-0 max-md:min-h-11"
-                onClick={() => setShowNewCustomerDialog(true)}
+                onClick={() => openNewCustomer()}
               >
                 <UserRoundPlus data-icon="inline-start" />
                 {t('newCustomer')}
@@ -290,7 +299,7 @@ export function SaleCreateForm() {
                 emptyText={t('noCustomersFound')}
                 createAction={{
                   label: t('createNewCustomer'),
-                  onSelect: () => setShowNewCustomerDialog(true)
+                  onSelect: openNewCustomer
                 }}
               />
             )}

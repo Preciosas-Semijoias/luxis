@@ -10,7 +10,7 @@ export class ImageURL {
   private value: string
   constructor(value: string) {
     if (!this.validate(value))
-      throw new BadRequestException('Invalid image URL')
+      throw new BadRequestException('Endereço de imagem inválido.')
     this.value = value
   }
 

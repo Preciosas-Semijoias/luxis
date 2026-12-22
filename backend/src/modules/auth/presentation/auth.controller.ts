@@ -313,7 +313,7 @@ export class AuthController {
       const token = this.extractAccessToken(authHeader, cookieHeader)
 
       if (!token) {
-        throw new UnauthorizedException('Invalid token format')
+        throw new UnauthorizedException('Sessão inválida. Entre novamente.')
       }
 
       return await this.authService.verifyToken(token)
@@ -325,7 +325,7 @@ export class AuthController {
         `Token verification failed: ${errorMessage}`,
         'AuthController'
       )
-      throw new UnauthorizedException('Invalid token')
+      throw new UnauthorizedException('Sessão inválida. Entre novamente.')
     }
   }
 

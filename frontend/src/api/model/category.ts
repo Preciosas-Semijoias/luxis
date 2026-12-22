@@ -18,4 +18,6 @@ export interface Category {
   description?: Description;
   /** The status of the category */
   status: CategoryStatus;
+  /** Code used in tags and serial numbers (2 to 4 characters) */
+  code?: string;
 }

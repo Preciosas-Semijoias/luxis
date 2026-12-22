@@ -46,8 +46,8 @@ type FormComboboxProps = {
   loading?: boolean
   disabled?: boolean
   icon?: LucideIcon
-  /** Item fixo no fim da lista, ex.: "Criar novo cliente". */
-  createAction?: { label: string; onSelect: () => void }
+  /** Item fixo no fim da lista, ex.: "Criar novo cliente". Recebe o texto buscado. */
+  createAction?: { label: string; onSelect: (search: string) => void }
   /** Texto do gatilho quando o valor não está nas opções (ainda carregando). */
   fallbackLabel?: string
   id?: string
@@ -227,7 +227,8 @@ export function FormCombobox({
                 onSelect={() => {
                   setOpen(false)
                   setSearch('')
-                  createAction.onSelect()
+                  onSearchChange?.('')
+                  createAction.onSelect(search.trim())
                 }}
                 className="text-primary data-[selected=true]:bg-primary/10 mt-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-t px-2.5 py-1.5 text-sm font-medium outline-none md:min-h-9"
               >

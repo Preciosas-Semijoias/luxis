@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { BrandMark } from '@/components/layout/brand-mark'
 import {
   ArrowLeftRight,
   House,
@@ -273,12 +274,14 @@ export function AdminSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/home" onClick={closeMobileMenu}>
-                <div className="flex aspect-square border size-8 items-center justify-center rounded-lg">
-                  <Sparkle
-                    className="fill-primary dark:fill-foreground size-4 stroke-primary dark:stroke-foreground"
-                    strokeWidth={1}
-                  />
-                </div>
+                <BrandMark>
+                  <div className="flex aspect-square border size-8 items-center justify-center rounded-lg">
+                    <Sparkle
+                      className="fill-primary dark:fill-foreground size-4 stroke-primary dark:stroke-foreground"
+                      strokeWidth={1}
+                    />
+                  </div>
+                </BrandMark>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
                     Preciosas Semijoias

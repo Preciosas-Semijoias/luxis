@@ -30,7 +30,7 @@ export class GetOneProductUseCase {
     if (user.role === Role.RESELLER) {
       const inventory = await this.inventoryService.getInventory(user.id, user)
       if (!inventory || !inventory.products.includes(product.id)) {
-        throw new ForbiddenException('Product not available in your inventory')
+        throw new ForbiddenException('Uma das peças não está no seu estoque.')
       }
     }
 

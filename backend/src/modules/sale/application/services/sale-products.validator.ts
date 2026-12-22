@@ -1,3 +1,4 @@
+import { tagOf } from '@/modules/product/domain/value-objects/serial-number.vo'
 import {
   BadRequestException,
   ConflictException,
@@ -44,7 +45,7 @@ export class SaleValidations {
     )
     if (unavailable) {
       throw new ConflictException(
-        `A peça ${unavailable.serialNumber.getValue()} não está no estoque central e não pode ser vendida pelo administrador.`
+        `A peça ${tagOf(unavailable.serialNumber.getValue())} não está no estoque central e não pode ser vendida pelo administrador.`
       )
     }
   }

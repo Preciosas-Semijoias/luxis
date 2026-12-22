@@ -8,14 +8,17 @@ import { Boxes, Gem, PencilLine, Plus, Trash2, Truck } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { SupplierCreateDialog } from '@/components/suppliers/supplier-create-dialog'
-import { NewModelDialog } from '@/components/models/new-model-dialog'
 import { Thumb } from '@/components/ui/thumb'
 import { Button } from '@/components/ui/button'
-import { useCreateSupplier, useGetSuppliers } from '@/hooks/use-suppliers'
+import {
+  type CreateSupplierDto,
+  useCreateSupplier,
+  useGetSuppliers
+} from '@/hooks/use-suppliers'
+import type { Supplier } from '@/lib/api-types'
 import { useGetModels } from '@/hooks/use-product-models'
 import { useGetCategories } from '@/hooks/use-categories'
 import { CreateBatchDto, useCreateBatch } from '@/hooks/use-batches'
-import { ProductModel } from '@/lib/api-types'
 import { useRouter } from '@/lib/i18n/navigation'
 import { useFormatters } from '@/lib/use-formatters'
 import {
@@ -28,7 +31,8 @@ import {
   FormSummary,
   readValue
 } from '@/components/form'
-import { ModelAddFields } from './model-add-fields-dialog'
+import type { BatchEntry, BatchModelTarget } from './batch-entry'
+import { BatchModelPanel } from './batch-model-panel'
 
 export function BatchCreateForm() {
   const t = useTranslations('BatchCreateForm')
@@ -41,6 +45,7 @@ export function BatchCreateForm() {
         z.object({
           modelId: z.optional(z.string()),
           modelName: z.optional(z.string()),
+          modelCode: z.optional(z.string()),
           categoryId: z.optional(z.string()),
           quantity: z.number().min(1, t('validation.quantity')),
           unitCost: z.string().min(1, t('validation.unitCost')),
@@ -53,7 +58,6 @@ export function BatchCreateForm() {
   })
 
   type BatchFormValues = z.infer<typeof batchSchema>
-  type BatchEntry = BatchFormValues['entries'][number]
 
   const form = useForm<BatchFormValues>({
     resolver: zodResolver(batchSchema),
@@ -74,24 +78,20 @@ export function BatchCreateForm() {
 
   const queryClient = useQueryClient()
   const { data: suppliers, isLoading: isLoadingSuppliers } = useGetSuppliers()
-  const [showNewSupplierDialog, setShowNewSupplierDialog] = useState(false)
+  // Nome buscado ao pedir "criar novo" (null = painel fechado).
+  const [newSupplierName, setNewSupplierName] = useState<string | null>(null)
+  // Recém-criado: entra nas opções até a lista recarregar.
+  const [createdSupplier, setCreatedSupplier] = useState<Supplier | null>(null)
   const { mutateAsync: createSupplier } = useCreateSupplier(queryClient)
   const { mutateAsync: createBatch } = useCreateBatch(queryClient)
 
   // MODELS
   const { data: models, isLoading: isLoadingModels } = useGetModels()
   const { data: categories } = useGetCategories()
-  const [selectedModel, setSelectedModel] = useState<ProductModel | null>(null)
-  // Estado para controlar edição de entry
-  const [editingEntryIdx, setEditingEntryIdx] = useState<number | undefined>(
-    undefined
-  )
-  const [showModelAddDialog, setShowModelAddDialog] = useState(false)
-  const [showNewModelDialog, setShowNewModelDialog] = useState(false)
+  // O que o painel do modelo está editando (null = fechado).
+  const [target, setTarget] = useState<BatchModelTarget | null>(null)
 
   const router = useRouter()
-  const editingEntry =
-    typeof editingEntryIdx === 'number' ? entries[editingEntryIdx] : undefined
 
   async function onSubmit(data: BatchFormValues) {
     const dto: CreateBatchDto = {
@@ -100,6 +100,7 @@ export function BatchCreateForm() {
       entries: data.entries.map((e) => ({
         modelId: e.modelId,
         modelName: e.modelName,
+        modelCode: e.modelCode,
         categoryId: e.categoryId,
         quantity: e.quantity,
         unitCost: e.unitCost,
@@ -117,8 +118,14 @@ export function BatchCreateForm() {
     }
   }
 
-  function handleCreateSupplier(dto: { name: string; phone: string }) {
-    createSupplier(dto)
+  async function handleCreateSupplier(dto: CreateSupplierDto) {
+    const response = await createSupplier(dto)
+    const created = (response as unknown as { data: Supplier }).data
+    setCreatedSupplier(created)
+    form.setValue('supplier', created.id, {
+      shouldDirty: true,
+      shouldValidate: true
+    })
   }
 
   function setEntries(next: BatchEntry[]) {
@@ -128,43 +135,23 @@ export function BatchCreateForm() {
     })
   }
 
-  function handleAddModel(
-    model: ProductModel,
-    quantity: number,
-    unitCost: string,
-    salePrice: string
-  ) {
-    const exists = form.getValues('entries').some((e) => e.modelId === model.id)
-    if (!exists) {
-      setEntries([
-        ...form.getValues('entries'),
-        {
-          modelId: model.id,
-          modelName: model.name.value,
-          categoryId: model.categoryId,
-          quantity: quantity,
-          unitCost: unitCost,
-          salePrice: salePrice,
-          photoUrl: model.photoUrl?.value || ''
-        }
-      ])
-    }
+  function saveEntry(entry: BatchEntry, index?: number) {
+    const current = form.getValues('entries')
+    setEntries(
+      index === undefined
+        ? [...current, entry]
+        : current.map((e, i) => (i === index ? entry : e))
+    )
   }
 
-  function startEdit(idx: number) {
-    const entry = entries[idx]
-    const foundModel = models?.find((m) => m.id === entry.modelId)
-    setSelectedModel(
-      foundModel ??
-        ({
-          id: entry.modelId,
-          name: { value: entry.modelName },
-          categoryId: entry.categoryId,
-          photoUrl: { value: entry.photoUrl }
-        } as ProductModel)
-    )
-    setEditingEntryIdx(idx)
-    setShowModelAddDialog(true)
+  function startEdit(index: number) {
+    const entry = entries[index]
+    setTarget({
+      mode: 'edit',
+      index,
+      entry,
+      model: models?.find((m) => m.id === entry.modelId)
+    })
   }
 
   function removeEntry(idx: number) {
@@ -175,11 +162,17 @@ export function BatchCreateForm() {
 
   const supplierOptions = useMemo(
     () =>
-      (suppliers ?? []).map((s) => ({
+      [
+        ...(suppliers ?? []),
+        ...(createdSupplier &&
+        !suppliers?.some((s) => s.id === createdSupplier.id)
+          ? [createdSupplier]
+          : [])
+      ].map((s) => ({
         value: s.id,
         label: readValue(s.name) || s.id
       })),
-    [suppliers]
+    [suppliers, createdSupplier]
   )
   const usedModelIds = new Set(entries.map((e) => e.modelId))
   const modelOptions = useMemo(
@@ -315,7 +308,7 @@ export function BatchCreateForm() {
                 emptyText={t('noSupplierFound')}
                 createAction={{
                   label: t('createSupplier'),
-                  onSelect: () => setShowNewSupplierDialog(true)
+                  onSelect: setNewSupplierName
                 }}
               />
             )}
@@ -375,9 +368,7 @@ export function BatchCreateForm() {
                     startEdit(idx)
                     return
                   }
-                  setEditingEntryIdx(undefined)
-                  setSelectedModel(model)
-                  setShowModelAddDialog(true)
+                  setTarget({ mode: 'existing', model })
                 }}
                 icon={Plus}
                 options={modelOptions.map((o) => ({
@@ -392,7 +383,7 @@ export function BatchCreateForm() {
                 emptyText={t('noModelFound')}
                 createAction={{
                   label: t('createModel'),
-                  onSelect: () => setShowNewModelDialog(true)
+                  onSelect: (name) => setTarget({ mode: 'new', name })
                 }}
               />
             )}
@@ -437,61 +428,21 @@ export function BatchCreateForm() {
             : undefined
         }
       />
-      {/* Diálogos fora do <form> principal */}
-      {selectedModel && (
-        <ModelAddFields
-          open={showModelAddDialog}
-          modelName={selectedModel.name.value}
-          initial={
-            typeof editingEntryIdx === 'number' && editingEntry
-              ? {
-                  quantity: editingEntry.quantity,
-                  unitCost: editingEntry.unitCost,
-                  salePrice: editingEntry.salePrice
-                }
-              : undefined
-          }
-          isEdit={typeof editingEntryIdx === 'number'}
-          onAdd={({ quantity, unitCost, salePrice }) => {
-            if (typeof editingEntryIdx === 'number') {
-              // Edita o item existente
-              const newEntries = [...form.getValues('entries')]
-              newEntries[editingEntryIdx] = {
-                ...newEntries[editingEntryIdx],
-                quantity,
-                unitCost,
-                salePrice
-              }
-              setEntries(newEntries)
-              setEditingEntryIdx(undefined)
-            } else {
-              handleAddModel(selectedModel, quantity, unitCost, salePrice)
-            }
-            setShowModelAddDialog(false)
-            setSelectedModel(null)
-          }}
-          onCancel={() => {
-            setShowModelAddDialog(false)
-            setSelectedModel(null)
-            setEditingEntryIdx(undefined)
-          }}
-        />
-      )}
+      {/* Painéis fora do <form> principal */}
       <SupplierCreateDialog
-        isOpen={showNewSupplierDialog}
-        onClose={() => setShowNewSupplierDialog(false)}
+        isOpen={newSupplierName !== null}
+        initialName={newSupplierName ?? ''}
+        onClose={() => setNewSupplierName(null)}
         onCreate={handleCreateSupplier}
       />
-      {categories && (
-        <NewModelDialog
-          open={showNewModelDialog}
-          onClose={() => setShowNewModelDialog(false)}
+      {categories && models && (
+        <BatchModelPanel
+          target={target}
+          onClose={() => setTarget(null)}
           categories={categories}
-          existingModels={models}
-          onAdd={(entry) => {
-            setEntries([...form.getValues('entries'), entry])
-            setShowNewModelDialog(false)
-          }}
+          models={models}
+          entries={entries}
+          onSave={saveEntry}
         />
       )}
     </>

@@ -14,7 +14,7 @@ export class Description {
 
     if (cleaned.length > 500) {
       throw new BadRequestException(
-        'Description must be 500 characters or less'
+        'A descrição deve ter no máximo 500 caracteres.'
       )
     }
 

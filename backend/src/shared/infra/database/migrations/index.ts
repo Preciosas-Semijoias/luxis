@@ -37,6 +37,7 @@ import { CreateCampaigns1789082600000 } from './1789082600000-CreateCampaigns'
 import { AddCampaignLinks1789082700000 } from './1789082700000-AddCampaignLinks'
 import { RenameCampaignPalettes1789082800000 } from './1789082800000-RenameCampaignPalettes'
 import { AddCampaignImageHeights1789082900000 } from './1789082900000-AddCampaignImageHeights'
+import { AddCodes1789083000000 } from './1789083000000-AddCodes'
 import { CreateProductModelSlugHistory1789082500000 } from './1789082500000-CreateProductModelSlugHistory'
 
 export const migrations = [
@@ -79,5 +80,6 @@ export const migrations = [
   CreateCampaigns1789082600000,
   AddCampaignLinks1789082700000,
   RenameCampaignPalettes1789082800000,
-  AddCampaignImageHeights1789082900000
+  AddCampaignImageHeights1789082900000,
+  AddCodes1789083000000
 ]
