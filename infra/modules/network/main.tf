@@ -1,5 +1,5 @@
-# Rede do perfil standard: VPC com 2 subnets públicas (ALB e tarefas Fargate) e 2 privadas (RDS).
-# Sem NAT (custo): as tarefas ficam em subnet pública com IP público, e o ingress é só pelo SG do ALB.
+# Rede do perfil standard: VPC com 2 subnets públicas (a instância usa a primeira) e 2 privadas (RDS).
+# Sem NAT (custo): a instância fica em subnet pública com Elastic IP; a entrada (80 e 443) é do módulo app_host.
 
 data "aws_availability_zones" "available" {
   #checkov:skip=CKV_AWS_394:usa as 2 primeiras AZs disponiveis; fixar IDs de AZ nao compensa aqui
@@ -81,63 +81,16 @@ resource "aws_route_table_association" "private" {
 }
 
 # ------------------------------------------------------------ grupos de segurança
-resource "aws_security_group" "alb" {
-  #checkov:skip=CKV2_AWS_5:falso positivo: associado ao ALB em outro módulo
-  name        = "${var.name_prefix}-alb"
-  description = "ALB publico: 443 e 80 (80 so redireciona)"
-  vpc_id      = aws_vpc.main.id
-
-  tags = { Name = "${var.name_prefix}-alb" }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "alb_https" {
-  #checkov:skip=CKV_AWS_260:ALB publico: 443 aberto a internet por desenho
-  security_group_id = aws_security_group.alb.id
-  description       = "HTTPS da internet"
-  ip_protocol       = "tcp"
-  from_port         = 443
-  to_port           = 443
-  cidr_ipv4         = "0.0.0.0/0"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "alb_http" {
-  #checkov:skip=CKV_AWS_260:porta 80 aberta apenas para redirecionar a HTTPS
-  security_group_id = aws_security_group.alb.id
-  description       = "HTTP da internet (so redireciona)"
-  ip_protocol       = "tcp"
-  from_port         = 80
-  to_port           = 80
-  cidr_ipv4         = "0.0.0.0/0"
-}
-
-resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
-  security_group_id            = aws_security_group.alb.id
-  description                  = "ALB para as tarefas"
-  ip_protocol                  = "tcp"
-  from_port                    = var.app_port
-  to_port                      = var.app_port
-  referenced_security_group_id = aws_security_group.app.id
-}
-
 resource "aws_security_group" "app" {
-  #checkov:skip=CKV2_AWS_5:falso positivo: associado às tarefas ECS em outro módulo
+  #checkov:skip=CKV2_AWS_5:falso positivo: associado à interface de rede da instância em outro módulo
   name        = "${var.name_prefix}-app"
-  description = "Tarefas ECS: porta da aplicacao so a partir do ALB"
+  description = "Instancia da aplicacao: entrada so por 80 e 443"
   vpc_id      = aws_vpc.main.id
 
   tags = { Name = "${var.name_prefix}-app" }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
-  security_group_id            = aws_security_group.app.id
-  description                  = "Aplicacao a partir do ALB"
-  ip_protocol                  = "tcp"
-  from_port                    = var.app_port
-  to_port                      = var.app_port
-  referenced_security_group_id = aws_security_group.alb.id
-}
-
-# Sem NAT, as tarefas falam com ECR, SSM, Secrets Manager, Cognito e SES pela internet (IP publico).
+# Sem NAT, a instância fala com ECR, SSM, Cognito, KMS e SES pela internet (Elastic IP).
 resource "aws_vpc_security_group_egress_rule" "app_https" {
   security_group_id = aws_security_group.app.id
   description       = "HTTPS para APIs da AWS e externas (sem NAT nem VPC endpoints, por custo)"
@@ -149,7 +102,7 @@ resource "aws_vpc_security_group_egress_rule" "app_https" {
 
 resource "aws_vpc_security_group_egress_rule" "app_to_db" {
   security_group_id            = aws_security_group.app.id
-  description                  = "Tarefas para o Postgres"
+  description                  = "Aplicacao para o Postgres"
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432
@@ -167,7 +120,7 @@ resource "aws_security_group" "db" {
 
 resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   security_group_id            = aws_security_group.db.id
-  description                  = "Postgres a partir das tarefas"
+  description                  = "Postgres a partir da aplicacao"
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432

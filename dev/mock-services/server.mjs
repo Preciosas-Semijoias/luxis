@@ -3,7 +3,7 @@
 // - S3 + CloudFront (mídia): aceita o POST pré-assinado do navegador
 //   (POST /media/<bucket>, qualquer assinatura), a exclusão (DELETE
 //   /media/<bucket>/<chave>) e entrega os arquivos em GET /media/files/<chave>.
-//   Chaves ausentes (sementes) geram um placeholder.
+//   Chaves ausentes (sementes) geram um placeholder, exceto variantes (404).
 // - MailerSend: recebe o POST /v1/email, guarda e repassa ao Mailpit.
 // - Painel em GET / com as imagens enviadas e os e-mails (com os links
 //   clicáveis, ex.: redefinição de senha).
@@ -134,6 +134,8 @@ async function handleImage(res, key) {
       'Cache-Control': 'public, max-age=86400'
     })
   }
+  // Variante ausente é 404, como no CloudFront: o painel cai no original
+  if (/-(medium|thumb)\.jpg$/.test(key)) return send(res, 404, { message: 'NoSuchKey' })
   // Sementes (/seed/<slug>) e imagens que sumiram viram placeholder
   const id = (key.split('/').pop() ?? '').replace(/\.\w+$/, '')
   send(res, 200, placeholderSvg(id || 'preciosas'), {

@@ -17,7 +17,7 @@ import {
 } from '@nestjs/platform-fastify'
 import { Test } from '@nestjs/testing'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
-import { randomUUID } from 'crypto'
+import { randomUUID, UUID } from 'crypto'
 import { PRICING_SERVICE } from '@/modules/pricing/domain/pricing.types'
 import { CustomerAuthModule } from '@/modules/customer-auth/customer-auth.module'
 import { CreateOrderUseCase } from '@/modules/order/application/use-cases/create-order.use-case'
@@ -32,6 +32,7 @@ import { ConfirmOrderUseCase } from '@/modules/order/application/use-cases/confi
 import { PreviewOrderConfirmationUseCase } from '@/modules/order/application/use-cases/preview-order-confirmation.use-case'
 import { CreateSaleUseCase } from '@/modules/sale/application/use-cases/create/create-sale.use-case'
 import { UpdateOrderStatusUseCase } from '@/modules/order/application/use-cases/update-order-status.use-case'
+import { RESELLER_CATALOG_REPOSITORY } from '@/modules/reseller-catalog/domain/reseller-catalog.repository'
 import { ORDER_REPOSITORY } from '@/modules/order/domain/repositories/order.repository'
 import { OrderStatus } from '@/modules/order/domain/enums/order-status.enum'
 import { OrderController } from '@/modules/order/presentation/order.controller'
@@ -50,6 +51,7 @@ import {
   makeOrder,
   SETTINGS
 } from './order-fixtures'
+import { tokenAccounts } from '../helpers/token-accounts'
 
 /** Rotas de pedido com os guards, o ValidationPipe e o filtro de erro REAIS. */
 describe('orders: HTTP (guards, validação e formato dos erros)', () => {
@@ -132,9 +134,10 @@ describe('orders: HTTP (guards, validação e formato dos erros)', () => {
   const portfolio = { addCustomerOnOrderHandled: jest.fn() }
   const createSale = { execute: jest.fn().mockResolvedValue({ id: 'sale-1' }) }
 
+  const accounts = tokenAccounts()
   const internal = (role: Role, id: string = randomUUID()) =>
     jwt.sign({
-      sub: id,
+      sub: accounts.add(role, id as UUID),
       email: `${role}@example.com`,
       role,
       status: 'ACTIVE',
@@ -156,6 +159,7 @@ describe('orders: HTTP (guards, validação e formato dos erros)', () => {
       controllers: [PublicOrderController, OrderController],
       providers: [
         JwtStrategy,
+        { provide: 'UserRepository', useValue: accounts },
         CreateOrderUseCase,
         MarkOrderWaOpenedUseCase,
         GetMyOrdersUseCase,
@@ -169,6 +173,7 @@ describe('orders: HTTP (guards, validação e formato dos erros)', () => {
         { provide: AppConfigService, useValue: config },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: ORDER_REPOSITORY, useValue: orders },
+        { provide: RESELLER_CATALOG_REPOSITORY, useValue: {} },
         {
           provide: PROMOTION_REPOSITORY,
           useValue: { findTargetUsage: async () => [] }

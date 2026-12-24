@@ -63,15 +63,27 @@ d('PromotionAdminTypeOrmRepository (Postgres real)', () => {
       }))
     })
 
-  const item = async (targetId: string, status: string, quantity: number) => {
+  const item = async (
+    targetId: string,
+    status: string,
+    quantity: number,
+    by?: string
+  ) => {
     const orderId = randomUUID()
+    // uma cliente por pedido (o saldo tem teto por cliente), salvo se informada
+    const buyer = by ?? randomUUID()
+    await ds.query(
+      `INSERT INTO customers (id, name, phone) VALUES ($1,'Cli','11912345678')
+       ON CONFLICT (id) DO NOTHING`,
+      [buyer]
+    )
     await ds.query(
       `INSERT INTO orders (id, code, customer_id, items_key, assigned_by, status)
        VALUES ($1,$2,$3,$4,'FALLBACK_ADMIN',$5)`,
       [
         orderId,
         orderId.slice(0, 6).toUpperCase(),
-        customerId,
+        buyer,
         orderId.replace(/-/g, ''),
         status
       ]
@@ -150,6 +162,18 @@ d('PromotionAdminTypeOrmRepository (Postgres real)', () => {
     expect(
       (await repo.findById(id))?.targets.find((t) => t.productModelId)?.reserved
     ).toBe(5)
+  })
+
+  it('reservado do painel segue a mesma regra: NEW com mais de 48 horas não conta', async () => {
+    const id = await create('Antiga', at(-1), at(24))
+    const t = (await repo.findById(id))?.targets[0].id as string
+    await item(t, 'NEW', 3)
+    await item(t, 'CONTACTED', 4)
+    await ds.query(`UPDATE orders SET created_at = now() - interval '49 hours'`)
+    await item(t, 'NEW', 2)
+    expect((await repo.findById(id))?.targets[0].reserved).toBe(6)
+    const page = await repo.findPage({ page: 1, limit: 10 }, new Date())
+    expect(page.items[0].targets[0].reserved).toBe(6)
   })
 
   it('findById de id inexistente devolve null', async () => {

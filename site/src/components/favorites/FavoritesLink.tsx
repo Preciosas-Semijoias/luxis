@@ -15,6 +15,7 @@ export function FavoritesLink({ className }: { className?: string }) {
   return (
     <button
       type="button"
+      data-general-only
       onClick={openFavorites}
       aria-label={count > 0 ? t('favoritesCount', { count }) : t('favorites')}
       className={className}

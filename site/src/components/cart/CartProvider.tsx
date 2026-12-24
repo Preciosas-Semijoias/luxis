@@ -7,21 +7,20 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState
 } from 'react'
 import {
   addItem,
-  CART_STORAGE_KEY,
   type CartItem,
-  COUPON_STORAGE_KEY,
   cartCount,
+  cartStorageKeys,
   normalizeCoupon,
   parseCart,
   removeItem,
   removeSlugs,
   setQuantity
 } from '@/lib/cart'
+import { useCatalogScope } from '../scope/CatalogScopeProvider'
 
 type CartContextValue = {
   items: CartItem[]
@@ -53,85 +52,92 @@ const CartContext = createContext<CartContextValue>({
   setCoupon: noop
 })
 
-function readStorage(): CartItem[] {
+function readStorage(key: string): CartItem[] {
   try {
-    return parseCart(window.localStorage.getItem(CART_STORAGE_KEY))
+    return parseCart(window.localStorage.getItem(key))
   } catch {
     // Modo privado ou armazenamento bloqueado: carrinho vazio.
     return []
   }
 }
 
-function writeStorage(items: CartItem[]) {
+function writeStorage(key: string, items: CartItem[]) {
   try {
-    if (items.length === 0) window.localStorage.removeItem(CART_STORAGE_KEY)
-    else window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items))
+    if (items.length === 0) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, JSON.stringify(items))
   } catch {
     // Cota cheia ou bloqueado: o carrinho segue só em memória nesta aba.
   }
 }
 
-function readCoupon(): string | null {
+function readCoupon(key: string): string | null {
   try {
-    return normalizeCoupon(window.localStorage.getItem(COUPON_STORAGE_KEY))
+    return normalizeCoupon(window.localStorage.getItem(key))
   } catch {
     return null
   }
 }
 
-function writeCoupon(code: string | null) {
+function writeCoupon(key: string, code: string | null) {
   try {
-    if (code === null) window.localStorage.removeItem(COUPON_STORAGE_KEY)
-    else window.localStorage.setItem(COUPON_STORAGE_KEY, code)
+    if (code === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, code)
   } catch {
     // Armazenamento bloqueado: o cupom vale só nesta aba.
   }
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const scope = useCatalogScope()
+  const keys = cartStorageKeys(scope.code)
   const [items, setItems] = useState<CartItem[]>([])
-  const [ready, setReady] = useState(false)
   const [coupon, setCouponState] = useState<string | null>(null)
-  const latest = useRef<CartItem[]>([])
+  // De qual carrinho são `items` e `coupon`: trocando o escopo, o estado antigo
+  // não vale até a releitura.
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
+  const ready = scope.ready && loadedKey === keys.cart
 
   useEffect(() => {
-    const apply = (next: CartItem[]) => {
-      latest.current = next
-      setItems(next)
-    }
-    apply(readStorage())
-    setCouponState(readCoupon())
-    setReady(true)
+    if (!scope.ready) return
+    const load = () => setItems(readStorage(keys.cart))
+    const loadCoupon = () => setCouponState(readCoupon(keys.coupon))
+    load()
+    loadCoupon()
+    setLoadedKey(keys.cart)
     // Outras abas: o evento só dispara fora da aba que gravou.
     const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === CART_STORAGE_KEY) {
-        apply(readStorage())
-      }
-      if (event.key === null || event.key === COUPON_STORAGE_KEY) {
-        setCouponState(readCoupon())
-      }
+      if (event.key === null || event.key === keys.cart) load()
+      if (event.key === null || event.key === keys.coupon) loadCoupon()
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [scope.ready, keys.cart, keys.coupon])
 
-  const update = useCallback((change: (cart: CartItem[]) => CartItem[]) => {
-    // Parte do que está salvo (outra aba pode ter mudado) para não sobrescrever.
-    const next = change(readStorage())
-    latest.current = next
-    setItems(next)
-    writeStorage(next)
-  }, [])
+  const update = useCallback(
+    (change: (cart: CartItem[]) => CartItem[]) => {
+      // Sem saber o escopo, gravaria no carrinho errado.
+      if (!scope.ready) return
+      // Parte do que está salvo (outra aba pode ter mudado) para não sobrescrever.
+      const next = change(readStorage(keys.cart))
+      setItems(next)
+      writeStorage(keys.cart, next)
+    },
+    [scope.ready, keys.cart]
+  )
 
-  const setCoupon = useCallback((code: string | null) => {
-    const next = normalizeCoupon(code)
-    setCouponState(next)
-    writeCoupon(next)
-  }, [])
+  const setCoupon = useCallback(
+    (code: string | null) => {
+      if (!scope.ready) return
+      const next = normalizeCoupon(code)
+      setCouponState(next)
+      writeCoupon(keys.coupon, next)
+    },
+    [scope.ready, keys.coupon]
+  )
 
   const value = useMemo<CartContextValue>(
     () => ({
-      items,
+      items: ready ? items : [],
       ready,
       add: (slug, quantity) => update((c) => addItem(c, slug, quantity)),
       setQty: (slug, quantity) => update((c) => setQuantity(c, slug, quantity)),
@@ -141,8 +147,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         update(() => [])
         setCoupon(null)
       },
-      count: cartCount(items),
-      coupon,
+      count: ready ? cartCount(items) : 0,
+      coupon: ready ? coupon : null,
       setCoupon
     }),
     [items, ready, update, coupon, setCoupon]

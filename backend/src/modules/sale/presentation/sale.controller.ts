@@ -82,6 +82,7 @@ export class SaleController {
     type: 'string',
     required: true
   })
+  @CheckPolicies(new UpdateSalePolicy())
   @HttpCode(204)
   @Patch(':id/confirm')
   async confirmSale(

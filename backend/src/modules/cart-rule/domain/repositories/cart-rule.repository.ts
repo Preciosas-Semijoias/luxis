@@ -4,7 +4,7 @@ import type { EngineRule } from '@/modules/cart-rule/domain/cart-rule.types'
 
 export type ActiveCartRule = EngineRule & {
   name: string
-  /** Unidades de uso em pedidos NEW/CONTACTED com a regra (só para exibir). */
+  /** Unidades de uso em pedidos CONTACTED, ou NEW com menos de 48 h (só para exibir). */
   reserved: number
   usesConsumed: number
   maxUses: number | null

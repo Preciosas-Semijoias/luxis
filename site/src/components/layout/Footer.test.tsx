@@ -30,3 +30,19 @@ describe('Footer', () => {
     expect(screen.getByText(/© 2031/)).toBeTruthy()
   })
 })
+
+describe('Footer no link da revendedora', () => {
+  it('o bloco de contato (WhatsApp e Instagram) é só do site geral', () => {
+    renderIntl(<Footer year={2026} whatsappUrl="https://wa.me/5500000000000" />)
+    for (const name of ['WhatsApp', 'Instagram']) {
+      expect(
+        screen.getByRole('link', { name }).closest('[data-general-only]')
+      ).not.toBeNull()
+    }
+    expect(
+      screen
+        .getByRole('link', { name: 'Termos de uso' })
+        .closest('[data-general-only]')
+    ).toBeNull()
+  })
+})

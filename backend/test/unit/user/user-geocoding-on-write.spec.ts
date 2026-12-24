@@ -19,7 +19,11 @@ describe('geocodificação ao gravar a residência (falha nunca bloqueia)', () =
       return {
         repo,
         resolve,
-        useCase: new UpdateUserUseCase(repo as never, { resolve } as never)
+        useCase: new UpdateUserUseCase(
+          repo as never,
+          { resolve } as never,
+          {} as never
+        )
       }
     }
 

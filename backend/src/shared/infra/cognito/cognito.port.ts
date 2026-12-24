@@ -11,6 +11,8 @@ export interface CognitoTokens {
 export interface CognitoUser {
   sub: string
   email?: string
+  /** `email_verified`: a conta comprovou posse do e-mail atual. */
+  emailVerified: boolean
   confirmed: boolean
   /** Data de criação da conta (preenchida nas listagens). */
   createdAt?: Date

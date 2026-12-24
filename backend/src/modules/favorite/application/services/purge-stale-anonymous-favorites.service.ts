@@ -1,3 +1,4 @@
+import { runAsJob } from '@/shared/infra/audit/audit-context'
 import {
   Injectable,
   Logger,
@@ -55,7 +56,7 @@ export class PurgeStaleAnonymousFavoritesService
 
   private async safeRun() {
     try {
-      await this.runOnce()
+      await runAsJob('anonymous-favorites-purge', () => this.runOnce())
     } catch {
       this.logger.warn('Limpeza de favoritos anônimos falhou')
     }

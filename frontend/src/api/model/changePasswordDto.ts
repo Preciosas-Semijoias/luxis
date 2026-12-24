@@ -8,6 +8,11 @@
 
 export interface ChangePasswordDto {
   /**
+     * Current password
+     * @maxLength 128
+     */
+  currentPassword: string;
+  /**
      * New password (must contain at least 10 characters, one uppercase, one lowercase, one number and one special character)
      * @minLength 10
      */

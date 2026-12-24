@@ -9,11 +9,12 @@ import { UserStatus } from '@/modules/user/domain/enums/user-status.enum'
 import { Address } from '@/modules/user/domain/value-objects/address.vo'
 import { Name } from '@/modules/user/domain/value-objects/name.vo'
 import { PasswordHash } from '@/modules/user/domain/value-objects/password-hash.vo'
-import { Password } from '@/modules/user/domain/value-objects/password.vo'
 import { PhoneNumber } from '@/modules/user/domain/value-objects/phone-number.vo'
 import { PostalCode } from '@/modules/user/domain/value-objects/postal-code.vo'
 import { Residence } from '@/modules/user/domain/value-objects/residence.vo'
 import { Email } from '@/shared/common/value-object/email.vo'
+
+const HASH = new PasswordHash('0'.repeat(64))
 
 describe('UserTypeOrmRepository (integration)', () => {
   let repo: UserTypeOrmRepository
@@ -36,7 +37,7 @@ describe('UserTypeOrmRepository (integration)', () => {
         new Name('Doe'),
         new PhoneNumber('12912345678'),
         new Email('john.doe@example.com'),
-        PasswordHash.generate(new Password('Password123*')),
+        HASH,
         Role.ADMIN,
         new Residence(
           new Address(
@@ -62,9 +63,7 @@ describe('UserTypeOrmRepository (integration)', () => {
     expect(user.email.getValue()).toBe(
       new Email('john.doe@example.com').getValue()
     )
-    expect(user.passwordHash.getValue()).toBe(
-      PasswordHash.generate(new Password('Password123*')).getValue()
-    )
+    expect(user.passwordHash.getValue()).toBe(HASH.getValue())
     expect(user.role).toBe(Role.ADMIN)
     expect(user.residence.getValue()).toBe(
       new Residence(

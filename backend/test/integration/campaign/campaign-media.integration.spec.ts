@@ -12,7 +12,7 @@ import { createMigratedTempDb, pgEnabled } from '../helpers/migrated-temp-db'
 
 /**
  * Imagens de campanha: só a chave campaigns/<uuid>.<ext> do nosso bucket; troca
- * apaga a antiga (e a miniatura) se ninguém mais a usa; erro do S3 não derruba.
+ * apaga a antiga (e as variantes) se ninguém mais a usa; erro do S3 não derruba.
  *   PRECIOSAS_PG_TEMP_DB=1 DB_PORT=5433 npx jest --maxWorkers=1 campaign-media
  */
 const d = pgEnabled ? describe : describe.skip
@@ -93,7 +93,8 @@ d('Campanha: mídia (Postgres real)', () => {
   it.each([
     ['foto de peça (product-models/)', img('product-models')],
     ['URL externa', 'https://evil.example.com/campaigns/a.jpg'],
-    ['miniatura', `${BASE}/campaigns/${randomUUID()}-thumb.webp`],
+    ['miniatura', `${BASE}/campaigns/${randomUUID()}-thumb.jpg`],
+    ['média', `${BASE}/campaigns/${randomUUID()}-medium.jpg`],
     ['pasta errada', `${BASE}/outra/${randomUUID()}.jpg`]
   ])('recusa %s em qualquer campo de imagem (400)', async (_n, url) => {
     for (const field of [
@@ -127,13 +128,14 @@ d('Campanha: mídia (Postgres real)', () => {
     ).rejects.toBeInstanceOf(BadRequestException)
   })
 
-  it('trocar a imagem apaga a antiga e a miniatura', async () => {
+  it('trocar a imagem apaga a antiga, a média e a miniatura', async () => {
     const c = await create.execute(user, body(), NOW)
     const old = c.desktopImageUrl as string
     await update.execute(c.id as UUID, { desktopImageUrl: img() } as never, NOW)
     expect(deleted()).toEqual([
       keyOf(old),
-      keyOf(old).replace(/\.jpg$/, '-thumb.webp')
+      keyOf(old).replace(/\.jpg$/, '-medium.jpg'),
+      keyOf(old).replace(/\.jpg$/, '-thumb.jpg')
     ])
   })
 

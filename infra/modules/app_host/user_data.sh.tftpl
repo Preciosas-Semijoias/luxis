@@ -1,0 +1,76 @@
+#!/bin/bash
+# Primeiro boot da instância (o cloud-init roda isto uma única vez; saída em /var/log/cloud-init-output.log).
+# Tudo o que muda a cada deploy mora em infra/host/ (bucket de configuração), não aqui: alterar este
+# arquivo faz o Terraform parar e religar a instância, sem executar o script de novo.
+set -euo pipefail
+
+export AWS_DEFAULT_REGION='${region}'
+
+# ------------------------------------------------------------ swap (2 GB)
+if [ ! -f /swapfile ]; then
+  dd if=/dev/zero of=/swapfile bs=1M count=${swap_mb} status=none
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon -a
+
+# ------------------------------------------------------------ pacotes
+for tentativa in 1 2 3 4 5; do
+  dnf install -y docker amazon-cloudwatch-agent jq && break
+  [ "$tentativa" -lt 5 ] || exit 1
+  sleep 15
+done
+
+# O AL2023 não empacota o plugin do Compose: versão fixada, conferida pelo SHA-256.
+plugins=/usr/local/lib/docker/cli-plugins
+mkdir -p "$plugins"
+curl -fsSL --retry 5 --retry-all-errors -o /tmp/docker-compose \
+  'https://github.com/docker/compose/releases/download/${compose_version}/docker-compose-linux-aarch64'
+echo '${compose_sha256}  /tmp/docker-compose' | sha256sum -c -
+install -m 0755 /tmp/docker-compose "$plugins/docker-compose"
+rm -f /tmp/docker-compose
+
+# Só habilita: quem inicia o Docker é o setup.sh, depois de instalar o bloqueio dos metadados.
+systemctl enable docker
+
+# ------------------------------------------------------------ atualização de segurança semanal
+cat > /etc/systemd/system/preciosas-atualizacao.service <<'UNIT'
+[Unit]
+Description=Atualizacoes de seguranca do sistema e reinicio
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dnf -y upgrade --security --releasever=latest
+ExecStart=/usr/bin/systemctl --no-block reboot
+UNIT
+
+# Sem Persistent: se a instância estava parada na hora marcada, não reinicia no meio do dia.
+cat > /etc/systemd/system/preciosas-atualizacao.timer <<'UNIT'
+[Unit]
+Description=Atualizacao de seguranca semanal, de madrugada
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 America/Sao_Paulo
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now preciosas-atualizacao.timer
+
+# ------------------------------------------------------------ arquivos da máquina
+install -d -m 0755 /opt/preciosas
+# As permissões do papel podem levar alguns segundos para valer.
+for tentativa in 1 2 3 4 5 6 7 8 9 10; do
+  aws s3 sync 's3://${config_bucket}/host/' /opt/preciosas/ && break
+  [ "$tentativa" -lt 10 ] || exit 1
+  sleep 15
+done
+# O S3 não guarda o bit de execução.
+find /opt/preciosas -name '*.sh' -exec chmod 0755 {} +
+
+/opt/preciosas/setup.sh

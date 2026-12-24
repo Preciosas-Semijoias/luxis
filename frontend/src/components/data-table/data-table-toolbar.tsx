@@ -59,6 +59,7 @@ export type DataTableLayout = 'table' | 'grid' | 'gallery'
 type ToolbarProps<TData extends RowData> = {
   table: DataTableInstance<TData>
   searchPlaceholder?: string
+  hideSearch?: boolean
   density: DataTableDensity
   onDensityChange: (density: DataTableDensity) => void
   layout: DataTableLayout
@@ -248,6 +249,7 @@ function ViewOptions<TData extends RowData>({
 export function DataTableToolbar<TData extends RowData>({
   table,
   searchPlaceholder,
+  hideSearch,
   density,
   onDensityChange,
   layout,
@@ -276,12 +278,14 @@ export function DataTableToolbar<TData extends RowData>({
   if (isMobile) {
     return (
       <div className="flex items-center gap-2 border-b px-3 py-2">
-        <SearchInput
-          table={table}
-          placeholder={placeholder}
-          inputRef={searchRef}
-          className="h-10 flex-1"
-        />
+        {!hideSearch && (
+          <SearchInput
+            table={table}
+            placeholder={placeholder}
+            inputRef={searchRef}
+            className="h-10 flex-1"
+          />
+        )}
         {filterColumns.length > 0 && (
           <Drawer>
             <DrawerTrigger asChild>
@@ -338,12 +342,14 @@ export function DataTableToolbar<TData extends RowData>({
 
   return (
     <div className="flex min-h-12 items-center gap-2 border-b px-4 py-2">
-      <SearchInput
-        table={table}
-        placeholder={placeholder}
-        inputRef={searchRef}
-        className="w-56 shrink-0 lg:w-64"
-      />
+      {!hideSearch && (
+        <SearchInput
+          table={table}
+          placeholder={placeholder}
+          inputRef={searchRef}
+          className="w-56 shrink-0 lg:w-64"
+        />
+      )}
       <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {filterColumns.map((column) => (
           <DataTableColumnFilter key={column.id} column={column} />

@@ -13,6 +13,8 @@ import {
 } from '@/components/campaign/CampaignHeader'
 import { placeholderImages, placeholders } from '@/content/placeholders'
 import { ProductCard } from '@/components/catalog/ProductCard'
+import { ScopedButton } from '@/components/scope/ScopedButton'
+import { WhatsappText } from './WhatsappText'
 
 type HomeViewProps = {
   // Destaques do catalogo; vazio quando nao ha ou o backend esta fora do ar.
@@ -59,7 +61,9 @@ export function HomeView({
   const t = useTranslations('Home')
   const copy = placeholders.home
   const heroTitle = campaignHome?.title?.trim() || copy.heroTitle
-  const heroText = campaignHome?.text?.trim() || copy.heroText
+  const heroText = campaignHome?.text?.trim() || (
+    <WhatsappText {...copy.heroText} />
+  )
   // Imagem propria da home (nunca a do cabecalho); celular e desktop podem diferir.
   const homeDesktop = safeCampaignImageUrl(campaignHome?.desktopImage)
   const homeMobile = safeCampaignImageUrl(campaignHome?.mobileImage)
@@ -74,11 +78,16 @@ export function HomeView({
             </h1>
             <p className="max-w-prose text-lg">{heroText}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button href="/catalogo" size="lg">
+              <ScopedButton href="/catalogo" size="lg">
                 {t('seeCatalog')}
-              </Button>
+              </ScopedButton>
               {whatsappUrl && (
-                <Button href={whatsappUrl} variant="secondary" size="lg">
+                <Button
+                  href={whatsappUrl}
+                  variant="secondary"
+                  size="lg"
+                  data-general-only
+                >
                   {t('talkOnWhatsapp')}
                 </Button>
               )}
@@ -115,7 +124,7 @@ export function HomeView({
         </Container>
       </Section>
 
-      <Section tone="soft" aria-labelledby="destaques">
+      <Section tone="soft" aria-labelledby="destaques" data-general-only>
         <Container>
           <h2 id="destaques" className="mb-6 text-3xl font-semibold">
             {t('featuredTitle')}
@@ -131,9 +140,9 @@ export function HomeView({
                 ))}
               </ul>
               <div className="mt-8 flex justify-center">
-                <Button href="/catalogo" variant="secondary">
+                <ScopedButton href="/catalogo" variant="secondary">
                   {t('featuredAll')}
-                </Button>
+                </ScopedButton>
               </div>
             </>
           ) : (
@@ -211,7 +220,7 @@ export function HomeView({
         </Container>
       </Section>
 
-      <Section tone="soft" aria-labelledby="redes">
+      <Section tone="soft" aria-labelledby="redes" data-general-only>
         <Container className="flex flex-col items-center gap-4 text-center">
           <h2 id="redes" className="text-3xl font-semibold">
             {t('socialTitle')}
@@ -222,7 +231,12 @@ export function HomeView({
               {t('instagramCta')}
             </Button>
             {whatsappUrl && (
-              <Button href={whatsappUrl} variant="secondary" size="lg">
+              <Button
+                href={whatsappUrl}
+                variant="secondary"
+                size="lg"
+                data-general-only
+              >
                 {t('talkOnWhatsapp')}
               </Button>
             )}

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { DataSource, Repository } from 'typeorm'
+import { DataSource, In, Repository } from 'typeorm'
 import { CustomerPortfolio } from '@/modules/customer-portfolio/domain/entities/customer-portfolio.entity'
 import { CustomerPortfolioTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer-portfolio/customer-portfolio.typeorm.entity'
 import { CustomerPortfolioCustomerTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer-portfolio/customer-portfolio-customer.typeorm.entity'
@@ -25,16 +25,30 @@ export class CustomerPortfolioTypeOrmRepository {
 
     await this.dataSource.transaction(async (manager) => {
       await manager.save(CustomerPortfolioTypeOrmEntity, entity)
-      await manager.delete(CustomerPortfolioCustomerTypeOrmEntity, {
-        portfolioId: portfolio.id
-      })
-      await manager.save(
+      // Só a diferença: apagar e regravar tudo encheria o histórico de ruído.
+      const portfolioId = portfolio.id
+      const current = await manager.find(
         CustomerPortfolioCustomerTypeOrmEntity,
-        portfolio.customers.map((customerId) => ({
-          portfolioId: portfolio.id,
-          customerId
-        }))
+        {
+          where: { portfolioId }
+        }
       )
+      const had = new Set(current.map((row) => row.customerId))
+      const wanted = new Set(portfolio.customers)
+      const removed = [...had].filter((id) => !wanted.has(id))
+      const added = [...wanted].filter((id) => !had.has(id))
+      if (removed.length > 0) {
+        await manager.delete(CustomerPortfolioCustomerTypeOrmEntity, {
+          portfolioId,
+          customerId: In(removed)
+        })
+      }
+      if (added.length > 0) {
+        await manager.save(
+          CustomerPortfolioCustomerTypeOrmEntity,
+          added.map((customerId) => ({ portfolioId, customerId }))
+        )
+      }
     })
   }
 

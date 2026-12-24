@@ -1,13 +1,13 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 
-/** IP real do cliente do site, enviado pelo servidor do site (proxy). */
+/** IP real de quem usa o site ou o painel, enviado pelo servidor deles (proxy). */
 export const CLIENT_IP_HEADER = 'x-preciosas-client-ip'
-/** Segredo compartilhado entre o servidor do site e o backend. */
+/** Segredo compartilhado entre os servidores do site e do painel e o backend. */
 export const PROXY_SECRET_HEADER = 'x-preciosas-proxy-secret'
 
 /**
- * Saltos de proxy confiáveis (ALB etc.) para o `trustProxy` do Fastify.
+ * Saltos de proxy confiáveis (Caddy) para o `trustProxy` do Fastify.
  * Padrão: 1 em produção, 0 nos demais ambientes. Valor inválido cai no padrão.
  */
 export function resolveTrustProxyHops(
@@ -33,6 +33,25 @@ const first = (value: unknown): string | undefined => {
 export interface RequestLike {
   ip?: string
   headers?: Record<string, unknown>
+}
+
+/**
+ * Busca feita pelo servidor do próprio site (renderização): o segredo confere e
+ * não há IP de visitante. Os proxies do site e do painel só enviam o segredo
+ * acompanhado do IP, então quem vem de fora não se passa por ela.
+ */
+export function isServerRender(
+  request: RequestLike & { method?: string },
+  proxySecret?: string
+): boolean {
+  const sent = first(request.headers?.[PROXY_SECRET_HEADER])
+  return (
+    !!proxySecret &&
+    !!sent &&
+    request.method === 'GET' &&
+    request.headers?.[CLIENT_IP_HEADER] === undefined &&
+    safeEqual(sent, proxySecret)
+  )
 }
 
 /**

@@ -14,6 +14,7 @@ import { PublicCatalogController } from '@/modules/catalog/presentation/public-c
 import { PublicCategoriesController } from '@/modules/catalog/presentation/public-categories.controller'
 import { CustomerAuthModule } from '@/modules/customer-auth/customer-auth.module'
 import { PricingModule } from '@/modules/pricing/pricing.module'
+import { boundedCacheStore } from '@/shared/infra/cache/bounded-cache-store'
 import { CustomerTypeOrmEntity } from '@/shared/infra/persistence/typeorm/customer/customer.typeorm.entity'
 import { CustomerTypeOrmRepository } from '@/shared/infra/persistence/typeorm/customer/customer.typeorm.repository'
 import { SiteSettingsTypeOrmEntity } from '@/shared/infra/persistence/typeorm/site-settings/site-settings.typeorm.entity'
@@ -22,7 +23,7 @@ import { SiteSettingsTypeOrmRepository } from '@/shared/infra/persistence/typeor
 @Module({
   imports: [
     // Cache em memória, TTL 60 s (ms), no máximo 200 respostas
-    CacheModule.register({ ttl: 60_000, max: 200 }),
+    CacheModule.register({ ttl: 60_000, stores: [boundedCacheStore(200)] }),
     // promoção na vitrine (PRICING_SERVICE.resolveForCatalog)
     PricingModule,
     // guard da cliente (Cognito) do estoque na região
@@ -51,6 +52,11 @@ import { SiteSettingsTypeOrmRepository } from '@/shared/infra/persistence/typeor
       useClass: CatalogTypeOrmQueryRepository
     }
   ],
-  exports: [CATALOG_QUERY_REPOSITORY]
+  exports: [
+    CATALOG_QUERY_REPOSITORY,
+    ListCatalogUseCase,
+    GetCatalogItemUseCase,
+    ListPublicCategoriesUseCase
+  ]
 })
 export class CatalogModule {}

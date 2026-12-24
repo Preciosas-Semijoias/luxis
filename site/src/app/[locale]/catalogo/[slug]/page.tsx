@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { cache } from 'react'
 import { ProductView } from '@/components/catalog/ProductView'
-import { Button } from '@/components/ui/Button'
+import { ScopedButton } from '@/components/scope/ScopedButton'
 import { Container, Section } from '@/components/ui/Container'
 import { getCatalogItem } from '../../../_lib/catalog-data'
 import { getSiteSettings } from '../../../_lib/site-data'
@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: Props) {
             {t('errorTitle')}
           </h1>
           <p className="max-w-prose text-muted">{t('errorText')}</p>
-          <Button href="/catalogo">{t('backToCatalog')}</Button>
+          <ScopedButton href="/catalogo">{t('backToCatalog')}</ScopedButton>
         </Container>
       </Section>
     )

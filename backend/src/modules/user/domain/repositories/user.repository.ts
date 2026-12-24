@@ -23,6 +23,8 @@ export abstract class UserRepository {
   abstract findByEmail(email: Email): Promise<User | null>
   abstract create(user: User): Promise<User>
   abstract update(user: User): Promise<User>
+  /** Sobe a versão do token (encerra as sessões) e devolve a nova. */
+  abstract bumpTokenVersion(id: UUID): Promise<number>
   abstract updateRole(id: UUID, role: Role, status?: UserStatus): Promise<User>
   abstract updateStatus(id: UUID, status: UserStatus): Promise<User>
   /** Grava só as coordenadas (grosseiras); nulas = sem localização. */

@@ -149,8 +149,8 @@ export class CreateImageUploadUrlDto {
   contentType: 'image/jpeg' | 'image/png' | 'image/webp'
 }
 
-export class ImageThumbUploadDto {
-  @ApiProperty({ description: 'URL to POST the thumbnail multipart form to' })
+export class ImageVariantUploadDto {
+  @ApiProperty({ description: 'URL to POST the variant multipart form to' })
   url: string
 
   @ApiProperty({
@@ -161,13 +161,14 @@ export class ImageThumbUploadDto {
   fields: Record<string, string>
 
   @ApiProperty({
-    description: 'Thumbnail object key (product-models/<uuid>-thumb.webp)'
+    description:
+      'Variant object key (<folder>/<uuid>-medium.jpg or <folder>/<uuid>-thumb.jpg)'
   })
   key: string
 
   @ApiProperty({
     description:
-      'Public URL of the thumbnail (display only; derived by convention, never stored)'
+      'Public URL of the variant (display only; derived by convention, never stored)'
   })
   publicUrl: string
 }
@@ -194,8 +195,15 @@ export class ImageUploadUrlResponseDto {
 
   @ApiProperty({
     description:
-      'Second pre-signed policy (same uuid) for the small webp thumbnail (image/webp, 1 B-512 KB, 300 s)',
-    type: ImageThumbUploadDto
+      'Pre-signed policy (same uuid) for the medium JPEG variant (image/jpeg, 1 B-1.5 MB, 300 s)',
+    type: ImageVariantUploadDto
   })
-  thumb: ImageThumbUploadDto
+  medium: ImageVariantUploadDto
+
+  @ApiProperty({
+    description:
+      'Pre-signed policy (same uuid) for the JPEG thumbnail (image/jpeg, 1 B-512 KB, 300 s)',
+    type: ImageVariantUploadDto
+  })
+  thumb: ImageVariantUploadDto
 }

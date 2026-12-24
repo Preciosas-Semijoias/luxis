@@ -1,33 +1,26 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 
-// Hosts extras de imagem so para ambiente local (ex.: o seed usa placehold.co).
-// Em producao fica vazio: so o CloudFront da midia (MEDIA_PUBLIC_BASE_URL) entra.
-// Em dev, picsum.photos (fotos do seed do backend) e placehold.co entram por padrao: sem isso
-// o catalogo quebra com "hostname not configured" ate alguem criar o .env.local.
-const extraImageHosts = (
-  process.env.IMAGE_EXTRA_HOSTS ??
-  (process.env.NODE_ENV !== 'production' ? 'picsum.photos,placehold.co' : '')
-)
-  .split(',')
-  .map((host) => host.trim())
-  .filter(Boolean)
+// Em produção, nada de script, quadro ou formulário de outra origem. O
+// 'unsafe-inline' fica porque o Next injeta scripts inline sem nonce.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https: http://localhost:*",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https: http://localhost:*",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ')
 
-// CloudFront da midia: o host vem de MEDIA_PUBLIC_BASE_URL (nunca fixo no codigo).
-const mediaPattern = (() => {
-  try {
-    const url = new URL(process.env.MEDIA_PUBLIC_BASE_URL ?? '')
-    return [
-      {
-        protocol: url.protocol.replace(':', '') as 'http' | 'https',
-        hostname: url.hostname,
-        ...(url.port && { port: url.port })
-      }
-    ]
-  } catch {
-    return []
-  }
-})()
+const cspHeaders =
+  process.env.NODE_ENV === 'production'
+    ? [{ key: 'Content-Security-Policy', value: CSP }]
+    : []
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -35,21 +28,12 @@ const nextConfig: NextConfig = {
   // Não gerar AGENTS.md (o next dev recriava o arquivo a cada subida)
   agentRules: false,
   poweredByHeader: false,
+  // Sem o otimizador do Next: o loader aponta direto para o tamanho pronto na mídia
   images: {
-    // Dev em Docker: o otimizador do Next roda no container e não alcança o
-    // `localhost:4010` do navegador (mídia simulada); o compose liga isto no site.
-    unoptimized: process.env.IMAGES_UNOPTIMIZED === 'true',
-    remotePatterns: [
-      ...mediaPattern,
-      ...extraImageHosts.map((hostname) => ({
-        protocol: 'https' as const,
-        hostname
-      })),
-      // Midia simulada (dev/mock-services)
-      ...(process.env.NODE_ENV !== 'production'
-        ? [{ protocol: 'http' as const, hostname: 'localhost', port: '4010' }]
-        : [])
-    ]
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
+    deviceSizes: [360, 480, 720, 960, 1600, 2400],
+    imageSizes: [96, 256]
   },
   async headers() {
     return [
@@ -59,6 +43,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
+          ...cspHeaders,
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()'

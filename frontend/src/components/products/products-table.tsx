@@ -256,7 +256,8 @@ export function ProductsTable({
       const model = modelsById.get(product.modelId)
       const batch = batchesById.get(product.batchId)
       const holder = holders.get(product.id)
-      const cost = Number(product.unitCost.value) || 0
+      // A API não manda o custo para a revendedora.
+      const cost = Number(product.unitCost?.value) || 0
       const price = Number(product.salePrice.value) || 0
       let holderName: string
       if (!isAdmin) {

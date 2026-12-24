@@ -87,7 +87,8 @@
     "instagramTitle": "Instagram",
     "instagramText": "Novidades, lançamentos e inspirações.",
     "instagramCta": "Abrir o Instagram",
-    "hoursTitle": "Horário de atendimento"
+    "hoursTitle": "Horário de atendimento",
+    "linkText": "Fale com quem te enviou"
   },
   "Reseller": {
     "metaTitle": "Seja revendedora",
@@ -139,11 +140,17 @@
     "errorTitle": "Não conseguimos carregar o catálogo agora",
     "errorText": "Estamos com uma instabilidade. Tente novamente em alguns instantes ou fale com a gente pelo Instagram.",
     "instagramCta": "Ver no Instagram",
+    "linkEmptyText": "Não há peças disponíveis no momento. Fale com quem te enviou.",
+    "linkErrorText": "Estamos com uma instabilidade. Tente novamente em alguns instantes ou fale com quem te enviou.",
     "paginationLabel": "Paginação do catálogo",
     "previousPage": "Página anterior",
     "nextPage": "Próxima página",
     "pageOf": "Página {page} de {total}",
-    "loadingLabel": "Carregando o catálogo"
+    "loadingLabel": "Carregando o catálogo",
+    "ownerTitle": "Peças disponíveis com {name}",
+    "unavailable": "Este catálogo não está mais disponível. Fale com quem te enviou.",
+    "itemUnavailable": "Esta peça não está mais disponível",
+    "viewCatalog": "Ver catálogo"
   },
   "Product": {
     "metaTitleFallback": "Peça",

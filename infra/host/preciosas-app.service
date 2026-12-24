@@ -1,0 +1,19 @@
+[Unit]
+Description=Pilha do sistema (Caddy, backend, painel e site)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+# Antes do primeiro deploy não há o que subir.
+ConditionPathExists=/opt/preciosas/current-tag
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /opt/preciosas/deploy.sh --boot
+# Só falha se o SSM ou o "up" falharem. Pilha de pé mas doente sai com 0: repetir não a cura.
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

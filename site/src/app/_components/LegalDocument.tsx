@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { Container, Section } from '@/components/ui/Container'
-import { Button } from '@/components/ui/Button'
+import { ScopedButton } from '@/components/scope/ScopedButton'
 import { PageHeader } from './PageHeader'
 
 type LegalDocumentProps = {
@@ -48,9 +48,9 @@ export function LegalDocument({ title, sections }: LegalDocumentProps) {
           ))}
 
           <div>
-            <Button href="/" variant="secondary">
+            <ScopedButton href="/" variant="secondary">
               {t('backHome')}
-            </Button>
+            </ScopedButton>
           </div>
         </Container>
       </Section>

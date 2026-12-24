@@ -210,7 +210,9 @@ describe('edição de venda que veio de um pedido', () => {
   const buildAdmin = (sale: Sale) => {
     const saleRepository = {
       findById: jest.fn().mockResolvedValue(sale),
-      update: jest.fn(async (s: Sale) => s)
+      updateLocked: jest.fn(
+        async (_id: UUID, change: (current: Sale) => Sale) => change(sale)
+      )
     }
     const strategy = new UpdateSaleAdminStrategy(
       { findManyByIds: jest.fn().mockResolvedValue([]) } as never,
@@ -278,7 +280,9 @@ describe('edição de venda que veio de um pedido', () => {
     const sale = makeSale(reseller.id)
     const saleRepository = {
       findById: jest.fn().mockResolvedValue(sale),
-      update: jest.fn(async (s: Sale) => s)
+      updateLocked: jest.fn(
+        async (_id: UUID, change: (current: Sale) => Sale) => change(sale)
+      )
     }
     const strategy = new UpdateSaleResellerStrategy(
       saleRepository as never,

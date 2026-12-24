@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 import { ApiProperty } from '@nestjs/swagger'
+import { isEmail } from 'class-validator'
 
 export class Email {
   @ApiProperty({ description: 'The email address of the user', type: String })
@@ -13,7 +14,7 @@ export class Email {
   }
 
   private validate(email: string): boolean {
-    return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)
+    return isEmail(email)
   }
 
   getValue(): string {

@@ -1,3 +1,4 @@
+import { holdingOrderSql } from '@/shared/infra/persistence/typeorm/usage-limit'
 import {
   BadRequestException,
   ConflictException,
@@ -482,7 +483,7 @@ export class CartRuleAdminTypeOrmRepository implements CartRuleAdminRepository {
               r.created_by, r.created_at, r.campaign_id, c.name AS campaign_name,
               (SELECT COUNT(*) FROM order_applied_rules oar
                  JOIN orders o ON o.id = oar.order_id
-                WHERE oar.rule_id = r.id AND o.status IN ('NEW', 'CONTACTED'))::int AS reserved,
+                WHERE oar.rule_id = r.id AND ${holdingOrderSql('now()')})::int AS reserved,
               COALESCE((SELECT array_agg(rc.customer_id::text ORDER BY rc.customer_id)
                           FROM cart_rule_customers rc WHERE rc.rule_id = r.id), '{}') AS customers
          FROM cart_rules r LEFT JOIN campaigns c ON c.id = r.campaign_id

@@ -41,13 +41,6 @@ export class BatchTypeOrmRepository implements BatchRepository {
     return BatchMapper.toDomain(entity)
   }
 
-  async findAll(): Promise<Batch[]> {
-    const entities = await this.repository.find({
-      order: { arrivalDate: 'DESC' }
-    })
-    return entities.map(BatchMapper.toDomain)
-  }
-
   async findSummaries(): Promise<BatchSummaryDto[]> {
     const rows = await this.repository
       .createQueryBuilder('b')

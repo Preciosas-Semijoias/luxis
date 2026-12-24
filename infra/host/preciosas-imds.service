@@ -1,0 +1,12 @@
+[Unit]
+Description=Bloqueio dos metadados da instancia para os conteineres (menos o backend)
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /opt/preciosas/imds-block.sh
+
+# Exigido pelo Docker: se o bloqueio falhar, nenhum contêiner sobe.
+[Install]
+RequiredBy=docker.service

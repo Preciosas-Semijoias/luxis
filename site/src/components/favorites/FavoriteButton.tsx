@@ -24,6 +24,7 @@ export function FavoriteButton({
   return (
     <button
       type="button"
+      data-general-only
       aria-pressed={saved}
       aria-label={saved ? t('removeLabel', { name }) : t('addLabel', { name })}
       onClick={() => toggle(slug)}

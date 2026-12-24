@@ -4,6 +4,7 @@ export * from './admins-kpis-products/admins-kpis-products';
 export * from './admins-kpis-returns/admins-kpis-returns';
 export * from './admins-kpis-sales/admins-kpis-sales';
 export * from './app/app';
+export * from './audit/audit';
 export * from './auth/auth';
 export * from './batches/batches';
 export * from './campaigns/campaigns';

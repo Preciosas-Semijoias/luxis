@@ -211,11 +211,33 @@ export class ProductModelTypeOrmRepository implements ProductModelRepository {
       await manager.save(entity)
       await this.recordSlugChange(manager, model, before)
       const images = manager.getRepository(ProductModelImageTypeOrmEntity)
+      // Só as fotos que mudaram: cada linha regravada iria para o histórico.
+      const current = await images.find({
+        where: { productModelId: model.id }
+      })
+      const key = (i: {
+        position: number
+        url: string
+        alt: string | null
+        focusX: number
+        focusY: number
+      }) =>
+        JSON.stringify([
+          Number(i.position),
+          i.url,
+          i.alt ?? null,
+          Number(i.focusX),
+          Number(i.focusY)
+        ])
+      const had = new Set(current.map(key))
+      const wanted = new Set(model.images.map(key))
+      const stale = current.filter((i) => !wanted.has(key(i))).map((i) => i.id)
       // Apaga antes de inserir para respeitar o único (modelo, posição).
-      await images.delete({ productModelId: model.id })
-      if (model.images.length > 0) {
+      if (stale.length > 0) await images.delete(stale)
+      const fresh = model.images.filter((i) => !had.has(key(i)))
+      if (fresh.length > 0) {
         await images.insert(
-          model.images.map((i) => ({
+          fresh.map((i) => ({
             productModelId: model.id,
             url: i.url,
             alt: i.alt,

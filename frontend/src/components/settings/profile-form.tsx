@@ -68,6 +68,7 @@ const profileFormSchema = z.object({
     .string()
     .transform(toPersonName)
     .refine(isPersonName, personNameMessage),
+  currentPassword: z.string().optional(),
   email: z.string().email({
     message: 'Email inválido.'
   }),
@@ -91,6 +92,7 @@ type updateUserDto = UpdateUser['requestBody']['content']['application/json']
 const EMPTY: ProfileFormValues = {
   name: '',
   surname: '',
+  currentPassword: '',
   email: '',
   phone: '',
   street: '',
@@ -109,6 +111,7 @@ function valuesFrom(data: User | null): ProfileFormValues {
   return {
     name: data.name?.value || '',
     surname: data.surname?.value || '',
+    currentPassword: '',
     email: data.email?.value || '',
     phone: data.phone?.value || '',
     street: address?.street || '',
@@ -145,6 +148,7 @@ export function ProfileForm() {
         surname: values.surname,
         email: values.email,
         phone: values.phone,
+        currentPassword: values.currentPassword || undefined,
         street: values.street,
         number: Number(values.number),
         complement: values.complement,
@@ -167,8 +171,11 @@ export function ProfileForm() {
       // Reflete o que foi salvo no resumo sem refazer a requisição.
       setData((prev) => (prev ? applyValues(prev, values) : prev))
       setIsOpen(false)
-    } catch (_error) {
-      toast.error('Erro ao atualizar perfil!')
+    } catch (error) {
+      // A mensagem do servidor diz o que falta (ex.: a senha atual).
+      toast.error(
+        error instanceof Error ? error.message : 'Erro ao atualizar perfil!'
+      )
     }
   }
 
@@ -189,6 +196,9 @@ export function ProfileForm() {
   }, [userId])
 
   const current = valuesFrom(data)
+  const [email, phone] = form.watch(['email', 'phone'])
+  const contactChanged =
+    !!data && (email !== current.email || phone !== current.phone)
   useEffect(() => {
     form.reset(valuesFrom(data))
   }, [data, form])
@@ -268,7 +278,7 @@ export function ProfileForm() {
             title: 'Dados pessoais',
             stepLabel: 'Você',
             icon: UserRound,
-            fields: ['name', 'surname', 'email', 'phone'],
+            fields: ['name', 'surname', 'email', 'phone', 'currentPassword'],
             content: (
               <>
                 <FormRow>
@@ -342,6 +352,22 @@ export function ProfileForm() {
                     />
                   )}
                 />
+                {contactChanged && (
+                  <FormField
+                    control={form.control}
+                    name="currentPassword"
+                    label="Senha atual"
+                    hint="Pedida para trocar e-mail ou telefone."
+                    required
+                    render={({ field }) => (
+                      <FormInput
+                        {...field}
+                        type="password"
+                        autoComplete="current-password"
+                      />
+                    )}
+                  />
+                )}
               </>
             ),
             summary: (

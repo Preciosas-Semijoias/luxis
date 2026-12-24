@@ -9,6 +9,8 @@ import type { Country } from './country';
 import type { FederativeUnit } from './federativeUnit';
 
 export interface UpdateUserDto {
+  /** Senha atual, obrigatória para trocar o próprio e-mail ou telefone */
+  currentPassword?: string;
   /**
      * The new name for the user
      * @minLength 2

@@ -156,6 +156,14 @@ d('CartRuleTypeOrmRepository (Postgres real)', () => {
     expect(rows.find((r) => r.id === b)?.reserved).toBe(1)
   })
 
+  it('pedido NEW deixa de contar na reserva depois de 48 h; CONTACTED segue', async () => {
+    const a = await rule()
+    for (const s of ['NEW', 'CONTACTED']) await applied(await order(s), a)
+    await ds.query(`UPDATE orders SET created_at = now() - interval '49 hours'`)
+    const [row] = await repo.findActive(NOW, null, null)
+    expect(row?.reserved).toBe(1)
+  })
+
   it('exclusivas: lista de clientes vem na regra; sem linhas = null', async () => {
     const free = await rule()
     const vip = await rule()

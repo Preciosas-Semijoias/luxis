@@ -5,7 +5,7 @@ import { CreateBatchUseCase } from '@/modules/batch/application/use-cases/create
 import { DeleteBatchUseCase } from '@/modules/batch/application/use-cases/delete-batch.use-case'
 import { GetBatchSummaryUseCase } from '@/modules/batch/application/use-cases/get-batch-summary.use-case'
 import { GetBatchPageUseCase } from '@/modules/batch/application/use-cases/get-batch-page.use-case'
-import { GetAllBatchUseCase } from '@/modules/batch/application/use-cases/get-all-batch.use-case'
+import { BatchEnricher } from '@/modules/batch/application/services/batch-enricher.service'
 import { GetOneBatchUseCase } from '@/modules/batch/application/use-cases/get-one-batch.use-case'
 import { BatchTypeOrmRepository } from '@/shared/infra/persistence/typeorm/batch/batch.typeorm.repository'
 import { ProductEntryResolver } from '@/modules/batch/application/services/product-entry-resolver.service'
@@ -42,7 +42,7 @@ import { SupplierTypeOrmEntity } from '@/shared/infra/persistence/typeorm/suppli
     AppConfigService,
     ProductMeasuredWeightReader,
     CreateBatchUseCase,
-    GetAllBatchUseCase,
+    BatchEnricher,
     GetBatchPageUseCase,
     GetBatchSummaryUseCase,
     GetOneBatchUseCase,

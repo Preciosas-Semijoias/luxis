@@ -235,6 +235,39 @@ describe('paginas institucionais', () => {
     )
   })
 
+  it('contato marca o Instagram como só do site geral', async () => {
+    const { default: Page } = await import('./[locale]/contato/page')
+    renderIntl(await Page({ params: Promise.resolve({ locale: 'pt-BR' }) }))
+    expect(
+      screen
+        .getByRole('link', { name: 'Abrir o Instagram' })
+        .closest('[data-general-only]')
+    ).not.toBeNull()
+  })
+
+  it('contato no link: texto neutro no lugar de "escolha o canal"', async () => {
+    const { default: Page } = await import('./[locale]/contato/page')
+    renderIntl(await Page({ params }))
+    expect(
+      screen.getByText('Fale com quem te enviou').closest('[data-link-only]')
+    ).not.toBeNull()
+    expect(
+      screen.getByText(/Escolha o canal/).closest('[data-general-only]')
+    ).not.toBeNull()
+  })
+
+  it('sobre: o WhatsApp do texto é só do site geral', async () => {
+    const { default: Page } = await import('./[locale]/sobre/page')
+    const { container } = renderIntl(await Page({ params }))
+    // numa cópia: o React não desmonta nós removidos à mão
+    const inLink = container.cloneNode(true) as HTMLElement
+    for (const node of inLink.querySelectorAll('[data-general-only]')) {
+      node.remove()
+    }
+    expect(inLink.textContent).toContain('Conversa tranquila, sem pressão.')
+    expect(inLink.textContent).not.toMatch(/whatsapp/i)
+  })
+
   it('contato avisa quando o WhatsApp esta indisponivel', async () => {
     api.getPublicSiteSettings.mockRejectedValue(new Error('fora do ar'))
     const { default: Page } = await import('./[locale]/contato/page')

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   addItem,
+  CART_STORAGE_KEY,
   cartCount,
+  cartStorageKeys,
+  COUPON_STORAGE_KEY,
   isCouponDead,
   isCouponInactive,
   normalizeCoupon,
@@ -134,5 +137,18 @@ describe('cupom', () => {
     expect(isCouponInactive('COUPON_NOT_FIRST_PURCHASE')).toBe(true)
     expect(isCouponInactive('COUPON_UNKNOWN')).toBe(false)
     expect(isCouponInactive('MISSING_TOTAL')).toBe(true)
+  })
+})
+
+describe('cartStorageKeys', () => {
+  it('sem código usa as chaves gerais; no link, chaves com sufixo', () => {
+    expect(cartStorageKeys(null)).toEqual({
+      cart: CART_STORAGE_KEY,
+      coupon: COUPON_STORAGE_KEY
+    })
+    expect(cartStorageKeys('abcdefgh2345')).toEqual({
+      cart: 'preciosas-cart:v1:r:abcdefgh2345',
+      coupon: 'preciosas-cart-coupon:v1:r:abcdefgh2345'
+    })
   })
 })

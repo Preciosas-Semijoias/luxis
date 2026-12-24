@@ -24,7 +24,7 @@ const distanceTransformer = {
 @Entity('orders')
 @Check(
   'CHK_orders_assigned_by',
-  `"assigned_by" IN ('NEAREST','ROUND_ROBIN','FALLBACK_ADMIN')`
+  `"assigned_by" IN ('NEAREST','ROUND_ROBIN','FALLBACK_ADMIN','CATALOG_LINK')`
 )
 @Check(
   'CHK_orders_status',

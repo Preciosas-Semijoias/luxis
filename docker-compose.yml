@@ -38,7 +38,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-preciosas}
     ports:
-      - '${DB_PORT:-5433}:5432'
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -53,7 +53,7 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - '8025:8025'
+      - '127.0.0.1:8025:8025'
 
   # Cognito simulado (cadastro/login da cliente do site). O pool e os clientes
   # são criados por `node dev/cognito-local-setup.mjs` (engatado no dev:setup);
@@ -63,7 +63,7 @@ services:
     image: jagregory/cognito-local:latest
     restart: unless-stopped
     ports:
-      - '9229:9229'
+      - '127.0.0.1:9229:9229'
     volumes:
       - ./.cognito:/app/.cognito
     healthcheck:
@@ -95,7 +95,7 @@ services:
       MAILPIT_URL: http://mailpit:8025
       MAILPIT_PUBLIC_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:8025
     ports:
-      - '4010:4010'
+      - '127.0.0.1:4010:4010'
     healthcheck:
       test:
         [
@@ -213,9 +213,6 @@ services:
       # O proxy do site fala com o backend pela rede do Docker
       BACKEND_URL: http://backend:3000
       NEXT_PUBLIC_SITE_URL: http://${PRECIOSAS_DEV_HOST:-localhost}:3002
-      IMAGE_EXTRA_HOSTS: picsum.photos,placehold.co
-      # A mídia simulada (localhost:4010) só existe para o navegador, não para o container
-      IMAGES_UNOPTIMIZED: 'true'
     depends_on:
       deps:
         condition: service_completed_successfully
@@ -228,7 +225,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@admin.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
     ports:
-      - '5050:80'
+      - '127.0.0.1:5050:80'
     depends_on:
       postgres:
         condition: service_healthy

@@ -171,16 +171,19 @@ export class OrderTypeOrmRepository implements OrderRepository {
         ROUTING_LOCK_KEY
       ])
 
+      const owner = command.catalogOwner ?? null
       const itemsKey = orderItemsKey(command.lines, {
+        catalogResellerId: owner?.id,
         couponCode: command.couponCode,
         ruleIds: (command.appliedRules ?? []).map((r) => r.ruleId)
       })
       const existing = await this.findRecent(manager, command, itemsKey)
       if (existing) return { ...existing, reused: true }
 
-      const candidates = command.customerCoords
-        ? await this.findCandidates(manager, command, command.customerCoords)
-        : []
+      const candidates =
+        !owner && command.customerCoords
+          ? await this.findCandidates(manager, command, command.customerCoords)
+          : []
       let choice = pickResellerByCoverage(candidates, command.tieBandKm)
       // telefone que não vira número de WhatsApp: a administração atende
       if (choice && !normalizeWhatsapp(choice.candidate.phone)) choice = null
@@ -194,16 +197,23 @@ export class OrderTypeOrmRepository implements OrderRepository {
 
       // o instante vem depois do lock: a marca nunca anda para trás
       const now = new Date()
-      // carrinho alterado: o NEW anterior da cliente, ainda sem WhatsApp aberto, expira
+      // carrinho alterado: o NEW anterior da cliente, ainda sem WhatsApp aberto,
+      // expira. Só no mesmo canal (geral, ou o link desta dona).
       await manager.query(
         `UPDATE orders SET status = 'EXPIRED', updated_at = $4
           WHERE customer_id = $1 AND status = 'NEW' AND wa_opened_at IS NULL
-            AND created_at >= $3 AND items_key <> $2`,
+            AND created_at >= $3 AND items_key <> $2
+            AND ${
+              owner
+                ? `assigned_by = 'CATALOG_LINK' AND reseller_id = $5`
+                : `assigned_by <> 'CATALOG_LINK'`
+            }`,
         [
           command.customerId,
           itemsKey,
           new Date(now.getTime() - command.idempotencyWindowMs),
-          now
+          now,
+          ...(owner ? [owner.id] : [])
         ]
       )
       const code = await this.uniqueCode(manager)
@@ -218,9 +228,11 @@ export class OrderTypeOrmRepository implements OrderRepository {
           randomUUID(),
           code,
           command.customerId,
-          choice?.candidate.id ?? null,
+          owner?.id ?? choice?.candidate.id ?? null,
           itemsKey,
-          choice?.assignedBy ?? OrderAssignedBy.FALLBACK_ADMIN,
+          owner
+            ? OrderAssignedBy.CATALOG_LINK
+            : (choice?.assignedBy ?? OrderAssignedBy.FALLBACK_ADMIN),
           choice ? choice.candidate.distanceKm.toFixed(2) : null,
           now
         ]
@@ -271,7 +283,7 @@ export class OrderTypeOrmRepository implements OrderRepository {
           await this.loadAppliedRules(manager, orderId)
         ),
         reused: false,
-        resellerPhone: choice?.candidate.phone ?? null
+        resellerPhone: owner?.phone ?? choice?.candidate.phone ?? null
       }
     })
   }

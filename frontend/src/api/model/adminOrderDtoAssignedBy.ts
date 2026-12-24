@@ -16,4 +16,5 @@ export const AdminOrderDtoAssignedBy = {
   NEAREST: 'NEAREST',
   ROUND_ROBIN: 'ROUND_ROBIN',
   FALLBACK_ADMIN: 'FALLBACK_ADMIN',
+  CATALOG_LINK: 'CATALOG_LINK',
 } as const;

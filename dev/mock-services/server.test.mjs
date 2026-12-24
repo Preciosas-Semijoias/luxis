@@ -47,15 +47,27 @@ test('POST válido continua 204', async () => {
   assert.equal((await post(form)).status, 204)
 })
 
-test('aceita a miniatura <uuid>-thumb.webp, serve como image/webp e apaga', async () => {
-  const key = 'product-models/123e4567-e89b-42d3-a456-426614174000-thumb.webp'
+test('aceita a miniatura <uuid>-thumb.jpg, serve como image/jpeg e apaga', async () => {
+  const key = 'product-models/123e4567-e89b-42d3-a456-426614174000-thumb.jpg'
   const form = new FormData()
   form.set('key', key)
-  form.set('Content-Type', 'image/webp')
-  form.set('file', new Blob(['x'], { type: 'image/webp' }), 'thumb.webp')
+  form.set('Content-Type', 'image/jpeg')
+  form.set('file', new Blob(['x'], { type: 'image/jpeg' }), 'thumb.jpg')
   assert.equal((await post(form)).status, 204)
   const got = await fetch(`${BASE}/media/files/${key}`)
-  assert.equal(got.headers.get('content-type'), 'image/webp')
+  assert.equal(got.headers.get('content-type'), 'image/jpeg')
   assert.equal(await got.text(), 'x')
   assert.equal((await fetch(`${BASE}/media/bucket/${key}`, { method: 'DELETE' })).status, 204)
+})
+
+test('variante ausente devolve 404; as outras chaves ausentes, placeholder', async () => {
+  const id = 'product-models/223e4567-e89b-42d3-a456-426614174000'
+  for (const suffix of ['-medium.jpg', '-thumb.jpg']) {
+    assert.equal((await fetch(`${BASE}/media/files/${id}${suffix}`)).status, 404)
+  }
+  for (const key of [`${id}.jpg`, 'seed/anel']) {
+    const got = await fetch(`${BASE}/media/files/${key}`)
+    assert.equal(got.status, 200)
+    assert.equal(got.headers.get('content-type'), 'image/svg+xml')
+  }
 })

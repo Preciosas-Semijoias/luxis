@@ -1,5 +1,9 @@
 import { UpdateSaleStrategy } from '@/modules/sale/application/use-cases/update/strategies/update-sale.strategy'
 import { Sale } from '@/modules/sale/domain/entities/sale.entity'
+import {
+  keptAppliedPrices,
+  rebuildPendingSale
+} from '@/modules/sale/application/use-cases/update/strategies/rebuild-pending-sale'
 import { SaleRepository } from '@/modules/sale/domain/repositories/sale.repository'
 import { SaleStatus } from '@/modules/sale/domain/enums/sale-status.enum'
 import { ProductRepository } from '@/modules/product/domain/repositories/product.repository'
@@ -32,7 +36,7 @@ export class UpdateSaleAdminStrategy implements UpdateSaleStrategy {
     dto: UpdateSaleDto,
     user: UserPayload
   ): Promise<Sale> {
-    let sale = await this.saleRepository.findById(id)
+    const sale = await this.saleRepository.findById(id)
     if (!sale) {
       throw new NotFoundException('Venda não encontrada.')
     }
@@ -60,33 +64,14 @@ export class UpdateSaleAdminStrategy implements UpdateSaleStrategy {
 
     // Peças que ficam mantêm o preço aplicado; a nova usa o salePrice e a
     // removida perde o dela junto com a linha de sale_products.
-    const appliedPrices = new Map(
-      [...sale.appliedPrices].filter(([productId]) =>
-        dto.productIds.includes(productId)
-      )
-    )
+    const appliedPrices = keptAppliedPrices(sale, dto.productIds)
     const totalAmount = await this.salePriceCalculator.calculateTotal(
       dto.productIds,
       appliedPrices
     )
 
-    sale = new Sale(
-      sale.id,
-      sale.customerId,
-      sale.resellerId,
-      dto.productIds,
-      sale.saleDate,
-      totalAmount,
-      sale.paymentMethod,
-      sale.numberInstallments,
-      sale.status,
-      sale.installmentsInterval,
-      sale.installmentsPaid,
-      sale.getInstallments(),
-      sale.orderId,
-      appliedPrices
+    return this.saleRepository.updateLocked(id, (current) =>
+      rebuildPendingSale(current, dto.productIds, appliedPrices, totalAmount)
     )
-
-    return this.saleRepository.update(sale)
   }
 }

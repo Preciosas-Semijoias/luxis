@@ -74,6 +74,30 @@ describe('Pino: redação de dados pessoais e credenciais', () => {
     expect(out).toContain('[Redacted]')
   })
 
+  it('segredo do proxy e IP do cliente não saem, nem no log feito durante a requisição', async () => {
+    const { lines, stream } = capture()
+    const logger = pinoHttp({ redact: LOG_REDACT, level: 'info' }, stream)
+    const server = createServer((req, res) => {
+      logger(req, res)
+      req.log.info('dentro da requisição')
+      res.end('ok')
+    })
+    await new Promise<void>((r) => server.listen(0, r))
+    const { port } = server.address() as AddressInfo
+    await fetch(`http://127.0.0.1:${port}/x`, {
+      headers: {
+        'x-preciosas-proxy-secret': 'segredo-sintetico-do-proxy',
+        'x-preciosas-client-ip': '203.0.113.7'
+      }
+    })
+    await new Promise<void>((r) => server.close(() => r()))
+    const out = lines.join('')
+    expect(out).toContain('dentro da requisição')
+    expect(out).toContain('x-preciosas-proxy-secret')
+    expect(out).not.toContain('segredo-sintetico-do-proxy')
+    expect(out).not.toContain('203.0.113.7')
+  })
+
   it('campos comuns (url, method, context) continuam visíveis', () => {
     const { lines, stream } = capture()
     const log = pino({ redact: LOG_REDACT }, stream)

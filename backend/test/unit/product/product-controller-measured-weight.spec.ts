@@ -73,10 +73,16 @@ describe('ProductController: peso por peça (staff x revendedora)', () => {
     const dtos = [
       await controller.getOne(p.id, user),
       await controller.update(p.id, {}, user),
-      ...(await controller.getAvailable(user)),
       ...(await controller.getPage(user, {} as never)).items
     ]
     for (const dto of dtos) expect('measuredWeightG' in dto).toBe(false)
     expect(reader.byIds).not.toHaveBeenCalled()
+  })
+
+  it('revendedora não lê o estoque central', async () => {
+    const { controller } = build()
+    await expect(
+      controller.getAvailable(userOf(Role.RESELLER))
+    ).rejects.toThrow('O estoque central é só para a equipe.')
   })
 })

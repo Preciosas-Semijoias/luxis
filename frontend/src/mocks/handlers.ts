@@ -2045,7 +2045,6 @@ async function route(pathname: string, request: Request): Promise<MockResult> {
   }
 
   if (pathname === '/batches') {
-    if (method === 'GET') return result(database.batches.map(batchDto))
     const newBatch: Batch = {
       id: id('batch'),
       supplierId: body.supplierId,
@@ -2392,9 +2391,6 @@ export const handlers = [
     currentUserId = 'user-admin'
     return new HttpResponse(null, { status: 204 })
   }),
-  http.post('/api/auth/forgot-password', async ({ request }) =>
-    toHttpResponse(await route('/auth/forgot-password', request))
-  ),
   http.post('/api/auth/reset-password', async ({ request }) =>
     toHttpResponse(await route('/auth/reset-password', request))
   ),

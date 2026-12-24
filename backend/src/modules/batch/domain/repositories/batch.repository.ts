@@ -4,7 +4,6 @@ import { BatchSummaryDto } from '@/modules/batch/application/dtos/batch-summary.
 import { UUID } from 'crypto'
 
 export abstract class BatchRepository {
-  abstract findAll(): Promise<Batch[]>
   abstract findPage(
     query: BatchPageQueryDto
   ): Promise<{ items: Batch[]; total: number }>

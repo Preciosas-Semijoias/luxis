@@ -326,19 +326,25 @@ describe('Pagar parcela (regra 2 e 6)', () => {
   }
 
   const build = (sale: Sale) => {
+    const saved = jest.fn()
     const repo = {
-      findById: jest.fn().mockResolvedValue(sale),
-      update: jest.fn(async (s: Sale) => s)
+      updateLocked: jest.fn(
+        async (_id: UUID, change: (current: Sale) => Sale) => {
+          const next = change(sale)
+          saved(next)
+          return next
+        }
+      )
     }
     return {
-      repo,
+      saved,
       useCase: new MarkInstallmentPaidUseCase(repo as never)
     }
   }
 
   it('recusa venda ainda pendente', async () => {
     const reseller = { id: randomUUID() } as UserPayload
-    const { useCase, repo } = build(makeSale(reseller, SaleStatus.PENDING))
+    const { useCase, saved } = build(makeSale(reseller, SaleStatus.PENDING))
 
     await expect(
       useCase.execute(randomUUID(), { installmentNumber: 1 }, {
@@ -346,7 +352,7 @@ describe('Pagar parcela (regra 2 e 6)', () => {
         role: 'RESELLER'
       } as UserPayload)
     ).rejects.toThrow('A venda ainda não foi confirmada')
-    expect(repo.update).not.toHaveBeenCalled()
+    expect(saved).not.toHaveBeenCalled()
   })
 
   it('recusa venda cancelada', async () => {
@@ -364,19 +370,19 @@ describe('Pagar parcela (regra 2 e 6)', () => {
   it('revendedora não paga parcela de venda de outra', async () => {
     const owner = { id: randomUUID() } as UserPayload
     const other = { id: randomUUID(), role: 'RESELLER' } as UserPayload
-    const { useCase, repo } = build(
+    const { useCase, saved } = build(
       makeSale(owner, SaleStatus.INSTALLMENTS_PENDING)
     )
 
     await expect(
       useCase.execute(randomUUID(), { installmentNumber: 1 }, other)
     ).rejects.toThrow(ForbiddenException)
-    expect(repo.update).not.toHaveBeenCalled()
+    expect(saved).not.toHaveBeenCalled()
   })
 
   it('registra o pagamento em venda confirmada', async () => {
     const owner = { id: randomUUID(), role: 'RESELLER' } as UserPayload
-    const { useCase, repo } = build(
+    const { useCase, saved } = build(
       makeSale(owner, SaleStatus.INSTALLMENTS_PENDING, 1)
     )
 
@@ -386,7 +392,7 @@ describe('Pagar parcela (regra 2 e 6)', () => {
       owner
     )
 
-    expect(repo.update).toHaveBeenCalled()
+    expect(saved).toHaveBeenCalled()
     expect(sale.status).toBe(SaleStatus.INSTALLMENTS_PAID)
   })
 })

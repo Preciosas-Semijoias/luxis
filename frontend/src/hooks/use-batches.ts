@@ -1,5 +1,4 @@
 import {
-  useGetAllBatches as useGetAllBatchesRaw,
   useGetBatchesPage as useGetBatchesPageRaw,
   useGetBatchesSummary as useGetBatchesSummaryRaw,
   useCreateBatch as useCreateBatchRaw,
@@ -19,7 +18,6 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
 export type GetOneBatchResponse = GetBatchDto
-export type GetAllBatchesResponse = GetBatchDto[]
 /** Lote sem as peças (totais já somados no banco). */
 export type BatchSummary = BatchSummaryDto
 export type CreateBatchDto = OrvalCreateBatchDto
@@ -53,16 +51,6 @@ export function useBatchesSummary(enabled = true) {
   return {
     ...result,
     data: unwrapResponse<BatchSummaryDto[]>(result.data)
-  }
-}
-
-export function useGetBatches() {
-  const result = useGetAllBatchesRaw({
-    query: { queryKey: queryKeys.batches.all(), staleTime: 5 * 60 * 1000 }
-  })
-  return {
-    ...result,
-    data: unwrapResponse<GetBatchDto[]>(result.data)
   }
 }
 

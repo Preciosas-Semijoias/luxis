@@ -30,8 +30,8 @@ export async function setupTestDatabase() {
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s"'`;=\\-]).{10,}$/
     })
 
-    const passwordHash = PasswordHash.generate(
-      new Password(password)
+    const passwordHash = (
+      await PasswordHash.generate(new Password(password))
     ).getValue()
 
     const user = userRepository.create({

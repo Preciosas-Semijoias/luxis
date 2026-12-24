@@ -1,7 +1,7 @@
 import { getImageProps } from 'next/image'
 import type { CSSProperties } from 'react'
 import type { PublicCampaignDto, PublicCampaignImageDto } from '@/api/model'
-import { Button } from '@/components/ui/Button'
+import { ScopedButton } from '@/components/scope/ScopedButton'
 import { Container, Section } from '@/components/ui/Container'
 
 // Imagem de campanha so vale se a chave for `campaigns/<uuid>.<ext>` em http(s):
@@ -133,9 +133,9 @@ function TextBlock({
       </h1>
       {lead && <p className="max-w-prose text-lg">{lead}</p>}
       {campaign.buttonLabel && (
-        <Button href={`/catalogo?campanha=${campaign.slug}`} size="lg">
+        <ScopedButton href={`/catalogo?campanha=${campaign.slug}`} size="lg">
           {campaign.buttonLabel}
-        </Button>
+        </ScopedButton>
       )}
     </div>
   )
@@ -176,9 +176,12 @@ export function CampaignHeader({
         </div>
         {campaign.buttonLabel && (
           <Container className="flex justify-center py-4">
-            <Button href={`/catalogo?campanha=${campaign.slug}`} size="lg">
+            <ScopedButton
+              href={`/catalogo?campanha=${campaign.slug}`}
+              size="lg"
+            >
               {campaign.buttonLabel}
-            </Button>
+            </ScopedButton>
           </Container>
         )}
       </section>

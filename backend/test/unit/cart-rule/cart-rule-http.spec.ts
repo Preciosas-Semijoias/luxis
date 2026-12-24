@@ -35,15 +35,17 @@ import {
   MODEL_2,
   validBody
 } from './cart-rule-admin-fakes'
+import { tokenAccounts } from '../helpers/token-accounts'
 
 describe('cart-rules: HTTP (guards, validação e formato dos erros)', () => {
   let app: NestFastifyApplication
   let jwt: JwtService
   const repo = new FakeCartRuleAdminRepo()
 
+  const accounts = tokenAccounts()
   const token = (role: Role) =>
     jwt.sign({
-      sub: randomUUID(),
+      sub: accounts.add(role),
       email: `${role}@example.com`,
       role,
       status: 'ACTIVE',
@@ -62,6 +64,7 @@ describe('cart-rules: HTTP (guards, validação e formato dos erros)', () => {
       controllers: [CartRuleAdminController],
       providers: [
         JwtStrategy,
+        { provide: 'UserRepository', useValue: accounts },
         { provide: AppConfigService, useValue: config },
         CreateCartRuleUseCase,
         UpdateCartRuleUseCase,

@@ -19,4 +19,9 @@ export interface CreateOrderDto {
      * @maxLength 40
      */
   coupon?: string;
+  /**
+     * Código do link `/r/<código>` por onde a cliente veio: o pedido vai para a dona do link, sem roteamento. Link que não vale mais dá 409 CATALOG_UNAVAILABLE.
+     * @pattern ^[abcdefghjkmnpqrstuvwxyz23456789]{12}$
+     */
+  catalogCode?: string;
 }

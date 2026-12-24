@@ -1,6 +1,9 @@
+import { Optional } from '@nestjs/common'
+import { AccessAuditService } from '@/shared/infra/audit/access-audit.service'
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { randomUUID } from 'crypto'
 import { PasswordResetRequest } from '@/modules/auth/domain/entities/password-reset-request.entity'
+import { PasswordResetRequestStatus } from '@/modules/auth/domain/enums/password-reset-request-status.enum'
 import { PasswordResetRequestRepository } from '@/modules/auth/domain/repositories/password-reset-request.repository'
 import { UserRepository } from '@/modules/user/domain/repositories/user.repository'
 import { Email } from '@/shared/common/value-object/email.vo'
@@ -30,7 +33,8 @@ export class RequestPasswordResetUseCase {
     private readonly passwordResetRequestRepository: PasswordResetRequestRepository,
     @Inject('UserRepository')
     private readonly userRepository: UserRepository,
-    private readonly logger: CustomLogger
+    private readonly logger: CustomLogger,
+    @Optional() private readonly audit?: AccessAuditService
   ) {}
 
   async execute(email: string): Promise<PasswordResetRequest> {
@@ -40,6 +44,20 @@ export class RequestPasswordResetUseCase {
     if (!user) {
       throw new NotFoundException('User not found')
     }
+
+    // Um pedido pendente por conta: a fila de aprovação não se enche à força.
+    const pending = await this.passwordResetRequestRepository.findByStatus(
+      PasswordResetRequestStatus.PENDING
+    )
+    const open = pending.find((r) => r.userId === user.id)
+    if (open) return open
+
+    void this.audit?.record({
+      action: 'auth.reset_requested',
+      actorType: 'ANONYMOUS',
+      actorId: user.id,
+      actorName: `${user.name.getValue()} ${user.surname.getValue()}`
+    })
 
     const token = randomUUID()
 
@@ -63,7 +81,7 @@ export class RequestPasswordResetUseCase {
     const saved = await this.passwordResetRequestRepository.create(request)
 
     this.logger.log(
-      `Password reset request created for user ${user.email.getValue()}`,
+      `Password reset request created for user ${user.id}`,
       'RequestPasswordResetUseCase'
     )
 

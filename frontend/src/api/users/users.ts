@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CatalogLinkResponseDto,
   CreateUserDto,
   GetUsersPageParams,
   OrdersOptInResponseDto,
@@ -1529,3 +1530,322 @@ export function useGetUserProducts<TData = Awaited<ReturnType<typeof getUserProd
 
 
 
+export type getMyCatalogLinkResponse200 = {
+  data: CatalogLinkResponseDto
+  status: 200
+}
+
+export type getMyCatalogLinkResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getMyCatalogLinkResponse403 = {
+  data: void
+  status: 403
+}
+
+export type getMyCatalogLinkResponseSuccess = (getMyCatalogLinkResponse200) & {
+  headers: Headers;
+};
+export type getMyCatalogLinkResponseError = (getMyCatalogLinkResponse401 | getMyCatalogLinkResponse403) & {
+  headers: Headers;
+};
+
+export type getMyCatalogLinkResponse = (getMyCatalogLinkResponseSuccess | getMyCatalogLinkResponseError)
+
+export const getGetMyCatalogLinkUrl = () => {
+
+
+
+
+  return `/users/me/catalog-link`
+}
+
+/**
+ * @summary Get my catalog link code (RESELLER only)
+ */
+export const getMyCatalogLink = async ( options?: Parameters<typeof customInstance>[1]): Promise<getMyCatalogLinkResponse> => {
+
+  return customInstance<getMyCatalogLinkResponse>(getGetMyCatalogLinkUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyCatalogLinkQueryKey = () => {
+    return [
+    `/users/me/catalog-link`
+    ] as const;
+    }
+
+
+export const getGetMyCatalogLinkQueryOptions = <TData = Awaited<ReturnType<typeof getMyCatalogLink>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyCatalogLinkQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyCatalogLink>>> = ({ signal }) => getMyCatalogLink({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyCatalogLinkQueryResult = NonNullable<Awaited<ReturnType<typeof getMyCatalogLink>>>
+export type GetMyCatalogLinkQueryError = ErrorType<void>
+
+
+/** @summary Get my catalog link code (RESELLER only) */
+export function useGetMyCatalogLink<TData = Awaited<ReturnType<typeof getMyCatalogLink>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCatalogLink>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCatalogLink>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get my catalog link code (RESELLER only) */
+export function useGetMyCatalogLink<TData = Awaited<ReturnType<typeof getMyCatalogLink>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCatalogLink>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCatalogLink>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get my catalog link code (RESELLER only) */
+export function useGetMyCatalogLink<TData = Awaited<ReturnType<typeof getMyCatalogLink>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get my catalog link code (RESELLER only) */
+export function useGetMyCatalogLink<TData = Awaited<ReturnType<typeof getMyCatalogLink>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCatalogLink>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyCatalogLinkQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type rotateMyCatalogLinkResponse200 = {
+  data: CatalogLinkResponseDto
+  status: 200
+}
+
+export type rotateMyCatalogLinkResponse401 = {
+  data: void
+  status: 401
+}
+
+export type rotateMyCatalogLinkResponse403 = {
+  data: void
+  status: 403
+}
+
+export type rotateMyCatalogLinkResponse409 = {
+  data: void
+  status: 409
+}
+
+export type rotateMyCatalogLinkResponseSuccess = (rotateMyCatalogLinkResponse200) & {
+  headers: Headers;
+};
+export type rotateMyCatalogLinkResponseError = (rotateMyCatalogLinkResponse401 | rotateMyCatalogLinkResponse403 | rotateMyCatalogLinkResponse409) & {
+  headers: Headers;
+};
+
+export type rotateMyCatalogLinkResponse = (rotateMyCatalogLinkResponseSuccess | rotateMyCatalogLinkResponseError)
+
+export const getRotateMyCatalogLinkUrl = () => {
+
+
+
+
+  return `/users/me/catalog-link`
+}
+
+/**
+ * @summary Generate a new catalog link code; the previous one stops working
+ */
+export const rotateMyCatalogLink = async ( options?: Parameters<typeof customInstance>[1]): Promise<rotateMyCatalogLinkResponse> => {
+
+  return customInstance<rotateMyCatalogLinkResponse>(getRotateMyCatalogLinkUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRotateMyCatalogLinkMutationKey = () => ['rotateMyCatalogLink'] as const;
+
+export const getRotateMyCatalogLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rotateMyCatalogLink>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof rotateMyCatalogLink>>, TError,void, TContext> => {
+
+const mutationKey = getRotateMyCatalogLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rotateMyCatalogLink>>, void> = () => {
+
+
+          return  rotateMyCatalogLink(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RotateMyCatalogLinkMutationResult = NonNullable<Awaited<ReturnType<typeof rotateMyCatalogLink>>>
+
+    export type RotateMyCatalogLinkMutationError = ErrorType<void>
+
+
+    /** @summary Generate a new catalog link code; the previous one stops working */
+export const useRotateMyCatalogLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rotateMyCatalogLink>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rotateMyCatalogLink>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRotateMyCatalogLinkMutationOptions(options), queryClient);
+    }
+    export type disableMyCatalogLinkResponse200 = {
+  data: CatalogLinkResponseDto
+  status: 200
+}
+
+export type disableMyCatalogLinkResponse401 = {
+  data: void
+  status: 401
+}
+
+export type disableMyCatalogLinkResponse403 = {
+  data: void
+  status: 403
+}
+
+export type disableMyCatalogLinkResponseSuccess = (disableMyCatalogLinkResponse200) & {
+  headers: Headers;
+};
+export type disableMyCatalogLinkResponseError = (disableMyCatalogLinkResponse401 | disableMyCatalogLinkResponse403) & {
+  headers: Headers;
+};
+
+export type disableMyCatalogLinkResponse = (disableMyCatalogLinkResponseSuccess | disableMyCatalogLinkResponseError)
+
+export const getDisableMyCatalogLinkUrl = () => {
+
+
+
+
+  return `/users/me/catalog-link`
+}
+
+/**
+ * @summary Disable my catalog link
+ */
+export const disableMyCatalogLink = async ( options?: Parameters<typeof customInstance>[1]): Promise<disableMyCatalogLinkResponse> => {
+
+  return customInstance<disableMyCatalogLinkResponse>(getDisableMyCatalogLinkUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDisableMyCatalogLinkMutationKey = () => ['disableMyCatalogLink'] as const;
+
+export const getDisableMyCatalogLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableMyCatalogLink>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof disableMyCatalogLink>>, TError,void, TContext> => {
+
+const mutationKey = getDisableMyCatalogLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disableMyCatalogLink>>, void> = () => {
+
+
+          return  disableMyCatalogLink(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisableMyCatalogLinkMutationResult = NonNullable<Awaited<ReturnType<typeof disableMyCatalogLink>>>
+
+    export type DisableMyCatalogLinkMutationError = ErrorType<void>
+
+
+    /** @summary Disable my catalog link */
+export const useDisableMyCatalogLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableMyCatalogLink>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disableMyCatalogLink>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDisableMyCatalogLinkMutationOptions(options), queryClient);
+    }

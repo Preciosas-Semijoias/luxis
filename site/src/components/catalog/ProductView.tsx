@@ -7,6 +7,7 @@ import { AddToCartButton } from '../cart/AddToCartButton'
 import { FavoriteButton } from '../favorites/FavoriteButton'
 import { PromoPrice } from './PromoPrice'
 import { RegionStock } from './RegionStock'
+import { ScopedButton } from '../scope/ScopedButton'
 import { buildWhatsappUrl } from '../../app/_lib/whatsapp'
 import {
   buildProductJsonLd,
@@ -21,13 +22,16 @@ type ProductViewProps = {
   instagramUrl: string
   // URL absoluta da pagina (mensagem do WhatsApp e JSON-LD).
   pageUrl: string
+  // Falso nas páginas que ficam fora dos buscadores (link da revendedora).
+  jsonLd?: boolean
 }
 
 export function ProductView({
   item,
   whatsappNumber,
   instagramUrl,
-  pageUrl
+  pageUrl,
+  jsonLd = true
 }: ProductViewProps) {
   const t = useTranslations('Product')
   const whatsappUrl = buildWhatsappUrl(
@@ -43,17 +47,19 @@ export function ProductView({
 
   return (
     <Section className="pt-6 sm:pt-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(buildProductJsonLd(item, pageUrl))
-        }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(buildProductJsonLd(item, pageUrl))
+          }}
+        />
+      )}
       <Container className="flex flex-col gap-6">
         <div>
-          <Button href="/catalogo" variant="ghost" size="sm">
+          <ScopedButton href="/catalogo" variant="ghost" size="sm">
             {t('backToCatalog')}
-          </Button>
+          </ScopedButton>
         </div>
         <div className="grid items-start gap-8 lg:grid-cols-2">
           {images.length > 0 ? (
@@ -96,11 +102,19 @@ export function ProductView({
               <AddToCartButton product={item} />
               {/* Alternativa secundária: conversa direta com a administração. */}
               {whatsappUrl ? (
-                <Button href={whatsappUrl} variant="secondary">
+                <Button
+                  href={whatsappUrl}
+                  variant="secondary"
+                  data-general-only
+                >
                   {t('talkDirect')}
                 </Button>
               ) : (
-                <Button href={instagramUrl} variant="secondary">
+                <Button
+                  href={instagramUrl}
+                  variant="secondary"
+                  data-general-only
+                >
                   {t('buyInstagram')}
                 </Button>
               )}

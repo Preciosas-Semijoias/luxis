@@ -6,28 +6,24 @@ import { AppConfigService } from '@/shared/config/app-config.service'
 import { Logger as PinoLogger } from 'nestjs-pino'
 import { SwaggerModule } from '@nestjs/swagger'
 import { swaggerConfig, swaggerOptions } from '@/shared/config/swagger.config'
-import {
-  FastifyAdapter,
-  NestFastifyApplication
-} from '@nestjs/platform-fastify'
+import { NestFastifyApplication } from '@nestjs/platform-fastify'
 import fastifyCookie from '@fastify/cookie'
-import { resolveTrustProxyHops } from '@/shared/infra/http/client-ip'
+import { registerAuditHook } from '@/shared/infra/audit/audit-request.hook'
+import { ClientIpService } from '@/shared/infra/http/client-ip.service'
+import { createFastifyAdapter } from '@/shared/infra/http/fastify-adapter'
 
 async function bootstrap() {
-  // Saltos de proxy confiáveis (número, nunca `true`: quem chama o ALB direto
-  // forja o X-Forwarded-For). Ver TRUST_PROXY_HOPS em docs/OPERATIONS.md.
-  const trustProxyHops = resolveTrustProxyHops(process.env)
-  const fastifyAdapter = new FastifyAdapter({
-    // O Fastify aceita número (n-ésimo salto), mas o tipo do Nest não o declara.
-    trustProxy: (trustProxyHops > 0 ? trustProxyHops : false) as boolean
-  })
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    fastifyAdapter,
+    createFastifyAdapter(),
     { bufferLogs: true }
   )
 
   await app.register(fastifyCookie)
+  registerAuditHook(
+    app.getHttpAdapter().getInstance(),
+    app.get(ClientIpService)
+  )
 
   const config = app.get(AppConfigService)
   const corsOrigins = config.getCorsOrigins()
@@ -62,6 +58,9 @@ async function bootstrap() {
     )
     SwaggerModule.setup('api/docs', app, document)
   }
+
+  // No SIGTERM do deploy, o histórico grava o que ainda está agregado.
+  app.enableShutdownHooks()
 
   await app.listen(port, '0.0.0.0')
   Logger.log(`App running on http://localhost:${port}`, 'Bootstrap')

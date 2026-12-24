@@ -1,3 +1,4 @@
+import { runAsJob } from '@/shared/infra/audit/audit-context'
 import {
   Inject,
   Injectable,
@@ -72,7 +73,7 @@ export class OrderRetentionService implements OnModuleInit, OnModuleDestroy {
 
   private async safeRun() {
     try {
-      await this.runOnce()
+      await runAsJob('order-retention', () => this.runOnce())
     } catch {
       // Nunca derruba o processo nem registra detalhes
       this.logger.warn('Retenção de pedidos falhou')

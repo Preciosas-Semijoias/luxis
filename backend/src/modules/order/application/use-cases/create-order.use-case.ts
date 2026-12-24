@@ -18,6 +18,10 @@ import {
   buildWaUrl,
   normalizeWhatsapp
 } from '@/modules/order/domain/services/order-whatsapp'
+import {
+  RESELLER_CATALOG_REPOSITORY,
+  type ResellerCatalogRepository
+} from '@/modules/reseller-catalog/domain/reseller-catalog.repository'
 import { SiteSettingsRepository } from '@/modules/site-settings/domain/repositories/site-settings.repository'
 import { CustomerPrincipal } from '@/shared/infra/auth/customer/customer-principal'
 
@@ -76,6 +80,18 @@ export class CouponNotAppliedException extends ConflictException {
   }
 }
 
+/**
+ * 409 `CATALOG_UNAVAILABLE`: o link por onde a cliente veio não vale mais
+ * (desativado, trocado ou de revendedora inelegível). O pedido NÃO é criado nem
+ * roteado para outra pessoa.
+ */
+export class CatalogUnavailableException extends ConflictException {
+  constructor() {
+    super('Este catálogo não está mais disponível. Fale com quem te enviou.')
+    this.name = 'CATALOG_UNAVAILABLE'
+  }
+}
+
 /** Trim + maiúsculas; vazio vira `null`. Os dois lados da comparação passam por aqui. */
 const normalizeCoupon = (code: string | null | undefined): string | null =>
   code?.trim().toUpperCase() || null
@@ -95,18 +111,29 @@ export class CreateOrderUseCase {
     @Inject(ORDER_REPOSITORY)
     private readonly orders: OrderRepository,
     @Inject(PRICING_SERVICE)
-    private readonly pricing: Pick<PricingService, 'quoteCart'>
+    private readonly pricing: Pick<PricingService, 'quoteCart'>,
+    @Inject(RESELLER_CATALOG_REPOSITORY)
+    private readonly catalogs: Pick<
+      ResellerCatalogRepository,
+      'findActiveOwner' | 'findHeldModelIds'
+    >
   ) {}
 
   async execute(
     principal: CustomerPrincipal,
     items: CreateOrderLineInput[],
-    coupon?: string | null
+    coupon?: string | null,
+    catalogCode?: string | null
   ): Promise<PublicOrderDto> {
     const customer = await this.customers.findByCognitoSub(principal.sub)
     if (!customer || customer.status !== CustomerStatus.ACTIVE) {
       throw new ProfileIncompleteException()
     }
+
+    const owner = catalogCode
+      ? await this.catalogs.findActiveOwner(catalogCode)
+      : null
+    if (catalogCode && !owner) throw new CatalogUnavailableException()
 
     const wanted = sumCartItems(items)
 
@@ -115,6 +142,16 @@ export class CreateOrderUseCase {
     const unavailable = new Set<string>(
       [...wanted.keys()].filter((slug) => !bySlug.has(slug))
     )
+    // pelo link só vale peça que está com a dona (a quantidade não é conferida)
+    if (owner) {
+      const held = await this.catalogs.findHeldModelIds(
+        owner.resellerId,
+        models.map((m) => m.modelId)
+      )
+      for (const m of models) {
+        if (!held.has(m.modelId)) unavailable.add(m.slug)
+      }
+    }
     // o preço é sempre o do servidor; modelo fora do catálogo ou sem preço sai em `unavailable`
     // na ordem em que a cliente pediu: a consulta não tem ORDER BY e o texto do WhatsApp lista só os 5 primeiros
     const cartLines: CartLine[] = [...wanted.keys()].flatMap((slug) => {
@@ -125,14 +162,16 @@ export class CreateOrderUseCase {
     })
     const couponCode = normalizeCoupon(coupon)
     // o reenvio do mesmo carrinho reaproveita (ou expira) o pedido aberto da
-    // cliente na janela: a reserva dele não conta contra a nova cotação
+    // cliente na janela e no mesmo canal: a reserva dele não conta contra a nova
+    // cotação
     const quote = await this.pricing.quoteCart({
       lines: cartLines,
       couponCode,
       customerId: customer.id,
       exclude: {
         customerId: customer.id,
-        since: new Date(Date.now() - ORDER_IDEMPOTENCY_WINDOW_MS)
+        since: new Date(Date.now() - ORDER_IDEMPOTENCY_WINDOW_MS),
+        ...(owner ? { catalogResellerId: owner.resellerId } : {})
       }
     })
     const slugOf = new Map(models.map((m) => [m.modelId, m.slug]))
@@ -175,6 +214,9 @@ export class CreateOrderUseCase {
       })),
       couponCode,
       appliedRules: quote.applied,
+      ...(owner
+        ? { catalogOwner: { id: owner.resellerId, phone: owner.phone } }
+        : {}),
       customerCoords: hasCoords
         ? { lat: customer.lat as number, lng: customer.lng as number }
         : null,

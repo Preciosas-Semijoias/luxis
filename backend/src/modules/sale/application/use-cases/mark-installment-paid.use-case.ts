@@ -2,7 +2,6 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
-  NotFoundException,
   BadRequestException
 } from '@nestjs/common'
 import { UUID } from 'crypto'
@@ -32,11 +31,18 @@ export class MarkInstallmentPaidUseCase {
     dto: MarkInstallmentPaidDto,
     user: UserPayload
   ): Promise<Sale> {
-    const sale = await this.saleRepository.findById(saleId)
-    if (!sale) {
-      throw new NotFoundException('Venda não encontrada.')
-    }
+    // Status e parcelas são lidos sob a trava da venda: um cancelamento
+    // concorrente não é desfeito pelo pagamento.
+    return await this.saleRepository.updateLocked(saleId, (sale) =>
+      this.pay(sale, dto, user)
+    )
+  }
 
+  private pay(
+    sale: Sale,
+    dto: MarkInstallmentPaidDto,
+    user: UserPayload
+  ): Sale {
     if (user.role === Role.RESELLER && sale.resellerId !== user.id) {
       throw new ForbiddenException(
         'Você não tem permissão para alterar esta venda.'
@@ -69,6 +75,6 @@ export class MarkInstallmentPaidUseCase {
       sale.markInstallmentAsPaid(new Unit(installmentNumber))
     }
 
-    return await this.saleRepository.update(sale)
+    return sale
   }
 }

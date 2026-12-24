@@ -1,6 +1,6 @@
 # Mídia do catálogo: imagens originais em S3 privado, servidas só pelo CloudFront (OAC).
 # O painel envia direto ao S3 por POST pré-assinado (o backend assina); o recorte 3:4 é feito na exibição.
-# Custo ≈ zero no uso de uma loja pequena (S3 + CloudFront PriceClass_100, dentro do free tier).
+# Custo ≈ zero no uso de uma loja pequena (S3 + CloudFront, dentro do free tier).
 
 data "aws_caller_identity" "current" {}
 
@@ -127,7 +127,7 @@ resource "aws_cloudfront_distribution" "media" {
   #checkov:skip=CKV_AWS_374:catálogo público, sem restrição por país
   enabled         = true
   comment         = "${var.name_prefix} mídia do catálogo"
-  price_class     = "PriceClass_100"
+  price_class     = "PriceClass_All" # as classes menores não incluem a América do Sul
   http_version    = "http2and3"
   is_ipv6_enabled = true
 

@@ -17,7 +17,7 @@ variable "enable_alarms" {
 }
 
 variable "enable_budgets" {
-  description = "Cria os AWS Budgets (US$ 20 e US$ 90 por mês). Nunca cria budget actions."
+  description = "Cria os AWS Budgets (limites em budget_limits_usd). Nunca cria budget actions."
   type        = bool
   default     = false
 }
@@ -25,30 +25,18 @@ variable "enable_budgets" {
 variable "budget_limits_usd" {
   description = "Limites mensais dos orçamentos, em US$."
   type        = list(number)
-  default     = [20, 90]
+  default     = [20, 45, 90]
+}
+
+variable "cost_ceiling_usd" {
+  description = "Teto mensal do projeto, em US$. O orçamento com este limite só avisa em 100% (real e previsto)."
+  type        = number
+  default     = 45
 }
 
 # Dimensões dos alarmes (vazias quando enable_alarms = false).
-variable "alb_arn_suffix" {
-  description = "Sufixo do ARN do ALB."
-  type        = string
-  default     = ""
-}
-
-variable "target_group_arn_suffix" {
-  description = "Sufixo do ARN do target group do backend."
-  type        = string
-  default     = ""
-}
-
-variable "ecs_cluster_name" {
-  description = "Nome do cluster ECS."
-  type        = string
-  default     = ""
-}
-
-variable "ecs_service_name" {
-  description = "Nome do serviço ECS do backend."
+variable "instance_id" {
+  description = "ID da instância EC2 da aplicação."
   type        = string
   default     = ""
 }

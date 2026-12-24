@@ -13,6 +13,10 @@ const coordinateTransformer = {
 @Entity('users')
 @Index('IDX_users_role', ['role'])
 @Index('IDX_users_status', ['status'])
+@Index('IDX_users_catalog_code', ['catalogCode'], {
+  unique: true,
+  where: '"catalog_code" IS NOT NULL'
+})
 export class UserTypeOrmEntity {
   @PrimaryColumn('uuid')
   id: UUID
@@ -65,4 +69,20 @@ export class UserTypeOrmEntity {
 
   @Column('timestamp', { name: 'last_order_at', nullable: true })
   lastOrderAt: Date | null
+
+  /** Só `bumpTokenVersion` grava: o mapper nunca a envia. */
+  @Column('int', { name: 'token_version', default: 0 })
+  tokenVersion: number
+
+  /**
+   * Código do link de catálogo. Fora do domínio e do mapper (nunca sai em
+   * resposta de usuário); só o módulo reseller-catalog lê e grava.
+   */
+  @Column('varchar', {
+    name: 'catalog_code',
+    length: 12,
+    nullable: true,
+    select: false
+  })
+  catalogCode?: string | null
 }

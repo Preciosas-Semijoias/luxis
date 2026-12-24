@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadMessages } from '@/lib/i18n/load-messages'
+import { useAuthStore } from '@/stores/use-auth-store'
 import { parseSettingsSection, SettingsPage } from './settings-page'
 
 let search = new URLSearchParams()
@@ -16,6 +17,12 @@ vi.mock('@/components/settings/security-form', () => ({
 }))
 vi.mock('@/components/settings/appearance-form', () => ({
   AppearanceForm: () => <p>Formulário de tema</p>
+}))
+vi.mock('@/components/settings/orders-opt-in-card', () => ({
+  OrdersOptInCard: () => <p>Contatos do site</p>
+}))
+vi.mock('@/components/settings/history-tab', () => ({
+  HistoryTab: () => <p>Tabela do histórico</p>
 }))
 vi.mock('@/components/onboarding/onboarding-settings', () => ({
   OnboardingSettings: () => <p>Rever o tour</p>
@@ -126,6 +133,19 @@ describe('configurações em abas', () => {
         'true'
       )
     )
+  })
+
+  it.each([
+    ['ADMIN', true],
+    ['ASSISTANT', false],
+    ['RESELLER', false]
+  ])('a aba Histórico para %s: %s', async (role, visible) => {
+    useAuthStore.setState({ user: { role } as never })
+    search = new URLSearchParams('tab=history')
+    await renderPage()
+    expect(!!screen.queryByRole('tab', { name: 'Histórico' })).toBe(visible)
+    expect(!!screen.queryByText('Tabela do histórico')).toBe(visible)
+    useAuthStore.setState({ user: null })
   })
 
   it('aceita só seções conhecidas na URL', () => {

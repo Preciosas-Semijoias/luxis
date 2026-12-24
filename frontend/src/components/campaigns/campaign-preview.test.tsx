@@ -21,7 +21,9 @@ vi.mock('@/api/campaigns/campaigns', () => ({
 vi.mock('@/api/product-models/product-models', () => ({
   createProductModelImageUploadUrl: vi.fn()
 }))
-vi.mock('browser-image-compression', () => ({ default: vi.fn() }))
+vi.mock('@/lib/resize-image', () => ({
+  resizeToJpeg: async () => new File(['j'], 'photo.jpg', { type: 'image/jpeg' })
+}))
 vi.mock('@/hooks/use-campaigns', () => ({
   useCampaignPalettes: () => ({
     data: [
@@ -56,7 +58,9 @@ beforeEach(() => {
       fields: { key: 'k' },
       key: 'k',
       publicUrl: PUBLIC,
-      expiresAt: 1
+      expiresAt: 1,
+      medium: { url: 'https://b.s3.amazonaws.com', fields: {} },
+      thumb: { url: 'https://b.s3.amazonaws.com', fields: {} }
     }
   })
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 204 }))
@@ -192,7 +196,7 @@ describe('CampaignPreview', () => {
     await waitFor(() =>
       expect(onImageDrop).toHaveBeenCalledWith('desktopImageUrl', PUBLIC)
     )
-    expect(createUrl).toHaveBeenCalledWith({ contentType: 'image/webp' })
+    expect(createUrl).toHaveBeenCalledWith({ contentType: 'image/jpeg' })
   })
 
   it('soltar sobre a imagem da home atualiza o campo da home do aparelho', async () => {

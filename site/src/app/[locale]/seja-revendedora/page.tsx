@@ -52,6 +52,7 @@ export default async function ResellerPage({ params }: Props) {
               href={whatsappUrl}
               variant={isExternalUrl(signupUrl) ? 'secondary' : 'primary'}
               size="lg"
+              data-general-only
             >
               {t('whatsappCta')}
             </Button>

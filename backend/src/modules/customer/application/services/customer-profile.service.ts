@@ -47,6 +47,9 @@ import {
 export const PROFILE_CONFLICT_MESSAGE =
   'Não foi possível concluir o cadastro. Verifique os dados ou fale com o suporte.'
 
+export const MSG_EMAIL_NOT_VERIFIED =
+  'Confirme o e-mail da sua conta para concluir o cadastro.'
+
 export const MSG_DELETE_FAILED =
   'Não foi possível concluir a exclusão agora. Tente novamente em instantes.'
 
@@ -152,7 +155,16 @@ export class CustomerProfileService {
     }
 
     const base = target
-    const accountEmail = base?.email ?? account?.email ?? principal.email
+    let accountEmail = base?.email
+    if (!accountEmail) {
+      // E-mail novo só entra no perfil se a conta comprovou a posse dele (dá para
+      // trocá-lo direto no Cognito com o access token da própria cliente).
+      account ??= await this.requireAccount(principal.sub)
+      if (!account.emailVerified) {
+        throw new BadRequestException(MSG_EMAIL_NOT_VERIFIED)
+      }
+      accountEmail = account.email
+    }
     if (!accountEmail) throw new UnauthorizedException('Não autenticado')
 
     // --- CEP e coordenadas grosseiras (falha não bloqueia) ---
@@ -328,7 +340,7 @@ export class CustomerProfileService {
   /**
    * Só vincula uma conta NOVA (sem perfil) a uma linha antiga sem conta
    * (`LEGACY`, sem `cognito_sub` nem e-mail) e com o e-mail da conta VERIFICADO
-   * (`confirmed` no Cognito). Conta que já tem perfil próprio não absorve a
+   * (`confirmed` e `email_verified` no Cognito). Conta que já tem perfil próprio não absorve a
    * linha antiga: o suporte resolve (409 genérico).
    */
   private canLink(
@@ -339,6 +351,7 @@ export class CustomerProfileService {
     return (
       !existing &&
       !!account?.confirmed &&
+      account.emailVerified &&
       holder.status === CustomerStatus.LEGACY &&
       !holder.cognitoSub &&
       !holder.email

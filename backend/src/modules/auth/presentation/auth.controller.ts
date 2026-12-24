@@ -1,11 +1,10 @@
 import {
+  Req,
   Body,
   Controller,
   Post,
   Get,
-  Query,
   Res,
-  UseInterceptors,
   Headers,
   UnauthorizedException,
   NotFoundException,
@@ -23,17 +22,13 @@ import {
   ApiBody,
   ApiResponse,
   ApiTags,
-  ApiQuery,
   ApiBearerAuth,
   ApiHeader
 } from '@nestjs/swagger'
 import { RequestPasswordResetDto } from '@/modules/auth/application/dtos/request-password-reset-dto'
 import { ResetPasswordDto } from '@/modules/auth/application/dtos/reset-password.dto'
-import { readFileSync } from 'fs'
-import { join } from 'path'
-import { FastifyReply } from 'fastify'
+import { FastifyReply, FastifyRequest } from 'fastify'
 import '@fastify/cookie'
-import { ServeStaticInterceptor } from '@/shared/infra/interceptors/serve-static.interceptor'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
 import { VerifyDto } from '@/modules/auth/application/dtos/verify.dto'
 import { ChangePasswordDto } from '@/modules/auth/application/dtos/change-password.dto'
@@ -59,16 +54,6 @@ const authThrottleLimit = () => Number(process.env.AUTH_THROTTLE_LIMIT) || 5
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  private readonly templatesPath = join(
-    process.cwd(),
-    'src',
-    'modules',
-    'auth',
-    'presentation',
-    'templates',
-    'reset-password'
-  )
-
   constructor(
     private readonly authService: AuthService,
     private readonly logger: CustomLogger,
@@ -94,22 +79,23 @@ export class AuthController {
     this.logger.log(`Login request received`, 'AuthController')
     const result = await this.authService.login(dto)
 
-    res.setCookie(this.config.getAuthCookieName(), result.accessToken, {
-      httpOnly: true,
-      sameSite: this.config.isProduction() ? 'none' : 'lax',
-      secure: this.config.isProduction(),
-      path: '/'
-    })
+    this.setAuthCookie(res, result.accessToken)
   }
 
   @ApiOperation({ summary: 'Logout', operationId: 'logout' })
   @ApiResponse({ status: 204, description: 'Logout successful' })
   @HttpCode(204)
   @Post('logout')
-  async logout(@Res({ passthrough: true }) res: FastifyReply): Promise<void> {
+  async logout(
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) res: FastifyReply
+  ): Promise<void> {
+    await this.authService.logout(
+      this.extractAccessToken(req.headers.authorization, req.headers.cookie)
+    )
     res.clearCookie(this.config.getAuthCookieName(), {
       httpOnly: true,
-      sameSite: this.config.isProduction() ? 'none' : 'lax',
+      sameSite: 'lax',
       secure: this.config.isProduction(),
       path: '/'
     })
@@ -236,58 +222,31 @@ export class AuthController {
     type: ChangePasswordDto,
     description: 'Change password request'
   })
-  @ApiResponse({ status: 204, description: 'Password changed successfully' })
-  @ApiResponse({ status: 404, description: 'User not found' })
   @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Invalid current password'
+    status: 204,
+    description:
+      'Password changed. Other sessions end; this one receives a new auth cookie.'
   })
+  @ApiResponse({ status: 400, description: 'Wrong current password' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @HttpCode(204)
+  // Sessão roubada não vira tentativa ilimitada de adivinhar a senha atual.
+  @Throttle({ default: { limit: authThrottleLimit, ttl: 60_000 } })
   @Post('change-password')
   async changePassword(
     @Body() dto: ChangePasswordDto,
-    @CurrentUser() user: UserPayload
-  ) {
-    await this.authService.changePassword(user.id, dto.newPassword)
-  }
-
-  @ApiOperation({
-    summary: 'Reset password page (Development only)',
-    operationId: 'reset-password-page'
-  })
-  @ApiQuery({
-    name: 'token',
-    required: true,
-    description: 'Reset password token'
-  })
-  @Get('reset-password-page')
-  async resetPasswordPage(
-    @Query('token') token: string,
-    @Res() res: FastifyReply
-  ) {
-    const template = readFileSync(
-      join(this.templatesPath, 'template.html'),
-      'utf-8'
+    @CurrentUser() user: UserPayload,
+    @Res({ passthrough: true }) res: FastifyReply
+  ): Promise<void> {
+    const result = await this.authService.changePassword(
+      user.id,
+      dto.currentPassword,
+      dto.newPassword
     )
-    return res.type('text/html').send(template.replace('{{token}}', token))
-  }
-
-  @UseInterceptors(ServeStaticInterceptor)
-  @Get('reset-password-page/styles.css')
-  async getStyles(@Res() res: FastifyReply) {
-    return res
-      .type('text/css')
-      .send(readFileSync(join(this.templatesPath, 'styles.css')))
-  }
-
-  @UseInterceptors(ServeStaticInterceptor)
-  @Get('reset-password-page/script.js')
-  async getScript(@Res() res: FastifyReply) {
-    return res
-      .type('application/javascript')
-      .send(readFileSync(join(this.templatesPath, 'script.js')))
+    this.setAuthCookie(res, result.accessToken)
   }
 
   @ApiOperation({ summary: 'Verify JWT token', operationId: 'verify-token' })
@@ -327,6 +286,15 @@ export class AuthController {
       )
       throw new UnauthorizedException('Sessão inválida. Entre novamente.')
     }
+  }
+
+  private setAuthCookie(res: FastifyReply, token: string): void {
+    res.setCookie(this.config.getAuthCookieName(), token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: this.config.isProduction(),
+      path: '/'
+    })
   }
 
   private extractAccessToken(

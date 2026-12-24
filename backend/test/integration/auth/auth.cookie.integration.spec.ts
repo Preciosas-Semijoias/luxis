@@ -78,6 +78,13 @@ class InMemoryUserRepository extends UserRepository {
     return user
   }
 
+  async bumpTokenVersion(id: UUID): Promise<number> {
+    const user = await this.findById(id)
+    if (!user) throw new Error('User not found')
+    user.tokenVersion += 1
+    return user.tokenVersion
+  }
+
   async updateRole(id: UUID, role: Role, status?: UserStatus): Promise<User> {
     const user = await this.findById(id)
 
@@ -190,6 +197,10 @@ describe('Auth cookie flow (integration)', () => {
         },
         { provide: 'UserRepository', useClass: InMemoryUserRepository },
         {
+          provide: 'PasswordResetRequestRepository',
+          useValue: { closeOpenByUserId: jest.fn() }
+        },
+        {
           provide: 'EmailService',
           useValue: { sendResetPasswordLink: jest.fn() }
         },
@@ -243,7 +254,7 @@ describe('Auth cookie flow (integration)', () => {
         new Name('Admin'),
         new PhoneNumber('12912345678'),
         new Email('auth.admin@preciosas.com'),
-        PasswordHash.generate(new Password(password)),
+        await PasswordHash.generate(new Password(password)),
         Role.ADMIN,
         new Residence(
           new Address(
@@ -383,7 +394,7 @@ describe('Auth cookie flow (integration)', () => {
     const changePasswordResponse = await apiRequest(
       'POST',
       '/auth/change-password',
-      { newPassword: 'NewPassword123!' },
+      { currentPassword: 'Password123!', newPassword: 'NewPassword123!' },
       cookie
     )
 

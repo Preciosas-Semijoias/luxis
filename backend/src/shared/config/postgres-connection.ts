@@ -20,14 +20,14 @@ const presente = (v: string | undefined): v is string =>
 /**
  * Monta a conexão Postgres de PRODUÇÃO a partir do ambiente (função pura, testada).
  *
- * Precedência: DATABASE_URL (Render) > DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD (ECS/RDS).
+ * Precedência: DATABASE_URL > DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD (RDS).
  *
  * SSL (sempre ligado, salvo DB_SSL=false, que existe só para teste local):
  * - DB_SSL_CA_PATH: arquivo PEM com a CA (ex.: bundle global do RDS). Carregado e usado com
  *   rejectUnauthorized=true, ou seja, o certificado do servidor é validado.
  * - DB_SSL_REJECT_UNAUTHORIZED=true|false: sobrepõe o padrão acima.
  * - Sem CA e sem override: rejectUnauthorized=false (criptografa, mas não valida o certificado;
- *   mantém a compatibilidade com o Render e com a imagem atual, que não embute o bundle do RDS).
+ *   a imagem não embute a CA do RDS; na instância, quem a fornece é o setup.sh).
  */
 export function buildPostgresConnection(
   env: Env,

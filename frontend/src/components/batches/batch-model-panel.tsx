@@ -305,8 +305,12 @@ export function BatchModelPanel({
     setError(null)
     try {
       form.setValue('photoUrl', (await upload([file]))[0])
-    } catch {
-      setError(t('uploadImageError'))
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t('uploadImageError')
+      )
     }
   }
 

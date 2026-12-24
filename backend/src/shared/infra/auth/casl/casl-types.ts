@@ -42,6 +42,7 @@ export type Subjects =
   | InferSubjects<typeof User>
   | 'admin-kpi'
   | 'reseller-kpi'
+  | 'audit-log'
   | 'all'
 
 export type AppAbility = Ability<[Actions, Subjects]>

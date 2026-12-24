@@ -117,6 +117,13 @@ export class User {
   })
   public lastOrderAt?: Date | null
 
+  /**
+   * Versão exigida do JWT. Somente leitura no `save`: quem sobe é o
+   * repositório (`bumpTokenVersion`). Fora das respostas: ver `toJSON`.
+   */
+  @ApiHideProperty()
+  public tokenVersion: number
+
   constructor(
     id: UUID,
     name: Name,
@@ -130,7 +137,8 @@ export class User {
     ordersOptIn: boolean = false,
     lat: number | null = null,
     lng: number | null = null,
-    lastOrderAt: Date | null = null
+    lastOrderAt: Date | null = null,
+    tokenVersion: number = 0
   ) {
     this.id = id
     this.name = name
@@ -145,6 +153,7 @@ export class User {
     this.lat = lat
     this.lng = lng
     this.lastOrderAt = lastOrderAt
+    this.tokenVersion = tokenVersion
   }
 
   /** Revendedora só recebe contatos se tiver opt-in E coordenadas. */
@@ -159,7 +168,11 @@ export class User {
 
   /** O hash da senha nunca é serializado (respostas da API, logs). */
   toJSON() {
-    const { passwordHash: _passwordHash, ...safe } = this
+    const {
+      passwordHash: _passwordHash,
+      tokenVersion: _tokenVersion,
+      ...safe
+    } = this
     return safe
   }
 }

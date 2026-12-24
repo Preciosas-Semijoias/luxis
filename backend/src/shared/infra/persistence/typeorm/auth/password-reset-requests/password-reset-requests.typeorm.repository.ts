@@ -3,7 +3,7 @@ import { PasswordResetRequestRepository } from '@/modules/auth/domain/repositori
 import { InjectRepository } from '@nestjs/typeorm'
 import { PasswordResetRequestTypeOrmEntity } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.entity'
 import { PasswordResetRequestStatus } from '@/modules/auth/domain/enums/password-reset-request-status.enum'
-import { Repository } from 'typeorm'
+import { In, Repository } from 'typeorm'
 import { PasswordResetRequest } from '@/modules/auth/domain/entities/password-reset-request.entity'
 import { UUID } from 'crypto'
 import { PasswordResetRequestMapper } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/mappers/password-reset-request.mapper'
@@ -58,5 +58,18 @@ export class PasswordResetRequestTypeOrmRepository
 
   async delete(id: string): Promise<void> {
     await this.repository.delete(id)
+  }
+
+  async closeOpenByUserId(userId: UUID): Promise<void> {
+    await this.repository.update(
+      {
+        userId,
+        status: In([
+          PasswordResetRequestStatus.PENDING,
+          PasswordResetRequestStatus.APPROVED
+        ])
+      },
+      { status: PasswordResetRequestStatus.REJECTED, rejectedAt: new Date() }
+    )
   }
 }

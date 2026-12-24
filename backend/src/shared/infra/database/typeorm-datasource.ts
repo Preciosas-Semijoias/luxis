@@ -43,6 +43,7 @@ import { CustomerPortfolioCustomerTypeOrmEntity } from '@/shared/infra/persisten
 import { CustomerFavoriteTypeOrmEntity } from '@/shared/infra/persistence/typeorm/favorite/customer-favorite.typeorm.entity'
 import { AnonymousFavoriteTypeOrmEntity } from '@/shared/infra/persistence/typeorm/favorite/anonymous-favorite.typeorm.entity'
 import { buildPostgresConnection } from '@/shared/config/postgres-connection'
+import { applyAuditContext } from '@/shared/infra/audit/audit-connection'
 import { migrations } from '@/shared/infra/database/migrations'
 dotenv.config({ path: '.env.development' })
 
@@ -123,7 +124,7 @@ switch (appConfigService.getNodeEnv()) {
   case 'production':
     AppDataSource = new DataSource({
       type: 'postgres',
-      // DATABASE_URL ou DB_* + SSL (a tarefa avulsa de migração do ECS usa DB_*)
+      // DATABASE_URL ou DB_* + SSL (em produção a migração usa DB_*)
       ...buildPostgresConnection(process.env),
       migrationsRun: true,
       ...commonConfig
@@ -133,5 +134,8 @@ switch (appConfigService.getNodeEnv()) {
   default:
     throw new BadRequestException(`Unknown NODE_ENV: ${process.env.NODE_ENV}`)
 }
+
+// Scripts e seeds também passam pelo histórico (como SYSTEM).
+applyAuditContext(AppDataSource)
 
 export { AppDataSource }

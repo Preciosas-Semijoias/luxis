@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl'
 import type { Category, Product, ProductModel } from '@/lib/api-types'
 import { ProductDialog } from '@/components/products/product-dialog'
 import { ProductsTable } from '@/components/products/products-table'
+import { ShareCatalogButton } from '@/components/products/share-catalog-button'
+import { HeaderActions } from '@/components/layout/page-shell'
 import { type UpdateProductDto, useChangeProduct } from '@/hooks/use-products'
 import {
   OpenOccurrenceDialog,
@@ -149,6 +151,11 @@ export function ProductsPage() {
 
   return (
     <>
+      {isReseller && (
+        <HeaderActions>
+          <ShareCatalogButton />
+        </HeaderActions>
+      )}
       {role ? isReseller ? <InventoryKpis /> : <ProductsKpis /> : null}
       <KpiStripBody>
         {!role ? null : isReseller ? (

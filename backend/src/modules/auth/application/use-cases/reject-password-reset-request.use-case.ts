@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common'
+import { AccessAuditService } from '@/shared/infra/audit/access-audit.service'
 import {
   BadRequestException,
   Inject,
@@ -16,7 +18,8 @@ export class RejectPasswordResetRequestUseCase {
     private readonly passwordResetRequestRepository: PasswordResetRequestRepository,
     @Inject('EmailService')
     private readonly emailService: EmailService,
-    private readonly logger: CustomLogger
+    private readonly logger: CustomLogger,
+    @Optional() private readonly audit?: AccessAuditService
   ) {}
 
   /** Devolve se a pessoa foi avisada por e-mail. */
@@ -37,6 +40,7 @@ export class RejectPasswordResetRequestUseCase {
     request.rejectedAt = new Date()
 
     await this.passwordResetRequestRepository.update(request)
+    void this.audit?.record({ action: 'auth.reset_rejected' })
 
     const emailSent = await this.emailService.sendPasswordResetRejected({
       email: request.email.getValue(),

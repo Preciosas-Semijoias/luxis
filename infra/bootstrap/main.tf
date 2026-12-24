@@ -119,13 +119,23 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
+    # Só um job do Environment "production". O GitHub não deve diferenciar maiúsculas nesses nomes (não confirmado), mas
+    # o IAM diferencia, e o repositório da marca já tem um "Production" (criado pela Vercel): as duas grafias.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${var.github_repository}:ref:refs/heads/main",
-        "repo:${var.github_repository}:environment:production",
-      ]
+      values = flatten([
+        for repo in var.github_repositories :
+        [for env in ["production", "Production"] : "repo:${repo}:environment:${env}"]
+      ])
+    }
+
+    # Com environment o sub não traz o ramo. Esta condição mantém "só a main" mesmo que o environment
+    # fique sem regra de ramo no GitHub.
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:ref"
+      values   = ["refs/heads/main"]
     }
   }
 }
@@ -135,21 +145,23 @@ resource "aws_iam_role" "github_actions" {
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 
+# ---------------------------------------------------------------- documento de deploy (SSM)
+# A única coisa que o GitHub consegue mandar a instância rodar: /opt/preciosas/deploy.sh <sha>, com o SHA validado
+# pelo allowedPattern. O AWS-RunShellScript (shell livre como root) fica fora do papel.
+resource "aws_ssm_document" "deploy" {
+  name            = "preciosas-deploy"
+  document_type   = "Command"
+  document_format = "JSON"
+  content         = file("${path.module}/ssm-deploy.json")
+}
+
+# Só o que o .github/workflows/deploy.yml usa. O que sobra a quem assume o papel: enviar imagens novas ao ECR e
+# publicá-las pelo deploy.sh, ou seja, ainda escolhe o código que roda nos contêineres (e o backend lê os
+# segredos da aplicação). Não ganha shell como root na instância. GetCommandInvocation lê a saída de qualquer
+# comando da conta cujo ID se conheça.
 data "aws_iam_policy_document" "github_actions" {
-  #checkov:skip=CKV_AWS_111:ecr:GetAuthorizationToken e ações de ECS não aceitam restrição por recurso útil; PassRole e ECR push são restritos
-  #checkov:skip=CKV_AWS_356:ecr:GetAuthorizationToken exige Resource "*"; ECS ainda sem serviços para referenciar (tarefa 0.4 refina)
-  statement {
-    sid       = "EstadoListar"
-    actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.state.arn]
-  }
-
-  statement {
-    sid       = "EstadoLerEscrever"
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/*"]
-  }
-
+  #checkov:skip=CKV_AWS_111:GetCommandInvocation não aceita restrição por recurso; SendCommand e ECR push são restritos
+  #checkov:skip=CKV_AWS_356:ecr:GetAuthorizationToken, ssm:GetCommandInvocation e ec2:DescribeInstances exigem Resource "*"
   statement {
     sid       = "EcrToken"
     actions   = ["ecr:GetAuthorizationToken"]
@@ -168,44 +180,37 @@ data "aws_iam_policy_document" "github_actions" {
       "ecr:PutImage",
       "ecr:UploadLayerPart",
     ]
-    # Backend e front-ends (perfil standard, modo ecs): os repositórios dos front-ends só existem depois
-    # desse apply, mas a permissão por nome já vale quando forem criados.
+    # Criados pelo módulo base de envs/prod.
     resources = [
       for repo in ["preciosas-backend", "preciosas-admin", "preciosas-site"] :
       "arn:aws:ecr:${var.aws_region}:${data.aws_caller_identity.current.account_id}:repository/${repo}"
     ]
   }
 
-  # As ações de ECS não aceitam restrição por recurso de forma útil antes de existirem os serviços.
+  # Deploy: achar a instância, mandar rodar o deploy.sh e ler o resultado. SendCommand precisa de duas
+  # declarações: o documento e o alvo (só instâncias com a tag Name=preciosas-app).
   statement {
-    sid = "EcsDeploy"
-    actions = [
-      "ecs:DescribeServices",
-      "ecs:DescribeTaskDefinition",
-      "ecs:DescribeTasks",
-      "ecs:RegisterTaskDefinition",
-      "ecs:RunTask",
-      "ecs:UpdateService",
-    ]
-    resources = ["*"]
+    sid       = "ComandoDocumento"
+    actions   = ["ssm:SendCommand"]
+    resources = ["arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:document/${aws_ssm_document.deploy.name}"]
   }
 
   statement {
-    sid       = "PassRoleTarefas"
-    actions   = ["iam:PassRole"]
-    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/preciosas-*"]
+    sid       = "ComandoInstancia"
+    actions   = ["ssm:SendCommand"]
+    resources = ["arn:aws:ec2:${var.aws_region}:${data.aws_caller_identity.current.account_id}:instance/*"]
 
     condition {
       test     = "StringEquals"
-      variable = "iam:PassedToService"
-      values   = ["ecs-tasks.amazonaws.com"]
+      variable = "ssm:resourceTag/Name"
+      values   = ["preciosas-app"]
     }
   }
 
   statement {
-    sid       = "LogsLer"
-    actions   = ["logs:GetLogEvents"]
-    resources = ["arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:/preciosas/*:*"]
+    sid       = "AcompanharComando"
+    actions   = ["ssm:GetCommandInvocation", "ec2:DescribeInstances"]
+    resources = ["*"]
   }
 }
 

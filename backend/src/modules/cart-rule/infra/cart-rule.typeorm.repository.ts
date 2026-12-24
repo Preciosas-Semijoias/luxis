@@ -1,3 +1,4 @@
+import { holdingOrderSql } from '@/shared/infra/persistence/typeorm/usage-limit'
 import { randomUUID } from 'crypto'
 import type { UUID } from 'crypto'
 import { Injectable } from '@nestjs/common'
@@ -58,7 +59,7 @@ const SELECT_RULES = (
               r.min_items, r.params, r.max_uses, r.uses_consumed, r.per_customer_uses,
               (SELECT COUNT(*) FROM order_applied_rules oar
                  JOIN orders o ON o.id = oar.order_id
-                WHERE oar.rule_id = r.id AND o.status IN ('NEW', 'CONTACTED'))::int AS reserved,
+                WHERE oar.rule_id = r.id AND ${holdingOrderSql('now()')})::int AS reserved,
               (SELECT COUNT(*) FROM cart_rule_redemptions rd
                 WHERE rd.rule_id = r.id AND ${customerParam}::uuid IS NOT NULL
                   AND rd.customer_id = ${customerParam}::uuid)::int AS customer_redemptions,

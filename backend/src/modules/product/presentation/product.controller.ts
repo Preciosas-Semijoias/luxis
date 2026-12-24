@@ -25,6 +25,7 @@ import {
   ProductSummaryRowDto
 } from '@/modules/product/application/dtos/product-summary.dto'
 import {
+  ForbiddenException,
   Controller,
   Body,
   Patch,
@@ -174,14 +175,15 @@ export class ProductController {
   @HttpCode(200)
   @Get('available/in-stock')
   async getAvailable(@CurrentUser() user: UserPayload) {
+    if (!isStaff(user)) {
+      throw new ForbiddenException('O estoque central é só para a equipe.')
+    }
     this.logger.log(
       `Getting available products - Requested by user ${user.id}`,
       'ProductController'
     )
     const products = await this.getAvailableProductsUseCase.execute()
-    const weights = isStaff(user)
-      ? await this.measuredWeights.byIds(products.map((p) => p.id))
-      : undefined
+    const weights = await this.measuredWeights.byIds(products.map((p) => p.id))
     return ProductResponseMapper.toDtoList(products, weights)
   }
 

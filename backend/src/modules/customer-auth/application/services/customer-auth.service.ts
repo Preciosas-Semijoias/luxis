@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common'
+import { AccessAuditService } from '@/shared/infra/audit/access-audit.service'
 import {
   BadRequestException,
   HttpException,
@@ -40,7 +42,8 @@ export interface SessionTokens {
 export class CustomerAuthService {
   constructor(
     @Inject(COGNITO_PORT) private readonly cognito: CognitoPort,
-    private readonly config: AppConfigService
+    private readonly config: AppConfigService,
+    @Optional() private readonly audit?: AccessAuditService
   ) {}
 
   /** 202 sempre que o e-mail for aceitável (existindo ou não a conta). */
@@ -105,8 +108,15 @@ export class CustomerAuthService {
 
   async login(email: string, password: string): Promise<SessionTokens> {
     try {
-      return await this.openSession(email, password)
+      const session = await this.openSession(email, password)
+      void this.audit?.record({
+        action: 'customer.login',
+        actorType: 'CUSTOMER',
+        actorId: parseRefresh(session.refreshToken)?.sub
+      })
+      return session
     } catch (error) {
+      void this.audit?.record({ action: 'customer.login_failed' })
       const code = this.codeOf(error)
       if (code === 'TooManyRequests' || code === 'Unknown') {
         throw this.generic(code)
@@ -139,7 +149,17 @@ export class CustomerAuthService {
   async logout(composite: string | undefined): Promise<void> {
     const parsed = parseRefresh(composite)
     if (!parsed) return
+    // O `sub` vem do texto do cookie: só vale no histórico depois que o
+    // Cognito confere que o token é dele (senão qualquer um forjava a saída).
+    const owner = await this.verifiedSub(parsed)
     await this.swallow(() => this.cognito.revokeToken(parsed.token))
+    if (owner) {
+      void this.audit?.record({
+        action: 'customer.logout',
+        actorType: 'CUSTOMER',
+        actorId: owner
+      })
+    }
   }
 
   async resetPassword(
@@ -155,9 +175,23 @@ export class CustomerAuthService {
       }
       throw this.codeFailure(error)
     }
+    void this.audit?.record({ action: 'customer.password_reset' })
   }
 
   // --- internos ---
+
+  private async verifiedSub(parsed: {
+    sub: string
+    token: string
+  }): Promise<string | null> {
+    try {
+      const tokens = await this.cognito.refresh(parsed.token, parsed.sub)
+      const { sub } = await this.cognito.verifyAccessToken(tokens.accessToken)
+      return sub
+    } catch {
+      return null
+    }
+  }
 
   private async openSession(
     email: string,

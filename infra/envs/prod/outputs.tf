@@ -1,11 +1,21 @@
-output "alb_dns_name" {
-  description = "DNS do ALB (vazio no free)."
-  value       = local.is_standard ? module.backend[0].alb_dns_name : ""
+output "app_public_ip" {
+  description = "Elastic IP da instância (vazio no free)."
+  value       = local.is_standard ? module.app_host[0].public_ip : ""
+}
+
+output "app_instance_id" {
+  description = "ID da instância (vazio no free)."
+  value       = local.is_standard ? module.app_host[0].instance_id : ""
+}
+
+output "config_bucket" {
+  description = "Bucket com os arquivos da máquina (vazio no free)."
+  value       = local.is_standard ? module.app_host[0].config_bucket : ""
 }
 
 output "name_servers" {
-  description = "Servidores de nomes da zona Route 53 (vazio sem domínio ou no free)."
-  value       = local.is_standard && local.has_domain ? module.dns[0].name_servers : []
+  description = "Servidores de nomes da zona Route 53 (vazio no free)."
+  value       = local.is_standard ? module.dns[0].name_servers : []
 }
 
 output "deployment_profile" {
@@ -54,16 +64,16 @@ output "place_index_name" {
 }
 
 output "frontend_ecr_repository_urls" {
-  description = "Repositórios ECR dos front-ends no modo ecs (preciosas-admin, preciosas-site); vazio no free ou sem domínio."
-  value       = local.is_standard ? module.frontends[0].ecr_repository_urls : {}
+  description = "Repositórios ECR do painel (preciosas-admin) e do site (preciosas-site)."
+  value       = module.base.frontend_ecr_repository_urls
 }
 
 output "site_proxy_secret_parameter_name" {
   description = "Nome do parâmetro SSM do SITE_PROXY_SECRET (só o nome; o valor nunca sai do SSM). Vazio no free."
-  value       = local.is_standard ? "/preciosas/prod/site-proxy-secret" : ""
+  value       = local.is_standard ? module.app_host[0].site_proxy_secret_parameter_name : ""
 }
 
 output "media_public_base_url" {
-  description = "URL pública base das imagens do catálogo (CloudFront); usar como MEDIA_PUBLIC_BASE_URL no build do site."
+  description = "URL pública base das imagens do catálogo (CloudFront), usada pelo backend."
   value       = module.media.public_base_url
 }

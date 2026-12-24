@@ -378,7 +378,7 @@ export class CartRuleUsageDto {
 
   @ApiProperty({
     type: Number,
-    description: 'Pedidos abertos (NEW/CONTACTED) que carregam a regra'
+    description: 'Pedidos com a regra: CONTACTED e NEW com menos de 48 h'
   })
   reserved: number
 

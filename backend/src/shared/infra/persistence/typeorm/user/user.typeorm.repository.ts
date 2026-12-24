@@ -120,6 +120,13 @@ export class UserTypeOrmRepository implements UserRepository {
     return UserMapper.toDomain(updatedEntity)
   }
 
+  async bumpTokenVersion(id: UUID): Promise<number> {
+    await this.repository.increment({ id }, 'tokenVersion', 1)
+    const entity = await this.repository.findOne({ where: { id } })
+    if (!entity) throw new NotFoundException('User not found')
+    return entity.tokenVersion
+  }
+
   async updateRole(id: UUID, role: Role, status?: UserStatus): Promise<User> {
     if (status) {
       await this.repository.update(id, { role, status })

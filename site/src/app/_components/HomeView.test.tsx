@@ -39,6 +39,60 @@ describe('HomeView', () => {
     expect(screen.getByRole('button', { name: /Adicionar/ })).toBeTruthy()
   })
 
+  it('destaques, favoritar e WhatsApp ficam marcados como só do site geral', () => {
+    renderIntl(
+      <CartProvider>
+        <CartDrawersProvider>
+          <HomeView
+            items={[item]}
+            whatsappUrl="https://wa.me/5500000000000"
+            instagramUrl="https://instagram.com/x"
+            signupUrl="/revendedoras"
+          />
+        </CartDrawersProvider>
+      </CartProvider>
+    )
+    const general = (element: Element) => element.closest('[data-general-only]')
+    expect(
+      general(screen.getByRole('list', { name: 'Peças em destaque' }))
+    ).not.toBeNull()
+    expect(
+      screen
+        .getByRole('button', { name: /Favoritar Anel Teste/ })
+        .hasAttribute('data-general-only')
+    ).toBe(true)
+    const whatsapp = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.includes('wa.me'))
+    expect(whatsapp).toHaveLength(2)
+    for (const link of whatsapp) expect(general(link)).not.toBeNull()
+    expect(
+      general(screen.getByRole('link', { name: 'Seguir no Instagram' }))
+    ).not.toBeNull()
+  })
+
+  it('a frase do WhatsApp do texto de abertura é só do site geral', () => {
+    const { container } = renderIntl(
+      <CartProvider>
+        <CartDrawersProvider>
+          <HomeView
+            items={[]}
+            whatsappUrl={null}
+            instagramUrl="https://instagram.com/x"
+            signupUrl="/revendedoras"
+          />
+        </CartDrawersProvider>
+      </CartProvider>
+    )
+    // numa cópia: o React não desmonta nós removidos à mão
+    const inLink = container.cloneNode(true) as HTMLElement
+    for (const node of inLink.querySelectorAll('[data-general-only]')) {
+      node.remove()
+    }
+    expect(inLink.textContent).toContain('Escolha com calma.')
+    expect(inLink.textContent).not.toMatch(/whatsapp/i)
+  })
+
   describe('bloco da campanha', () => {
     const ID = '3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b'
     const render = (home: object | undefined) =>

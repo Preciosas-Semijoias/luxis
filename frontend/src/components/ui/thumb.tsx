@@ -3,7 +3,7 @@ import { thumbUrl } from '@/lib/photo'
 import { cn } from '@/lib/utils'
 
 /**
- * Miniatura do admin. Mostra a variante pequena (`<uuid>-thumb.webp`, gerada no
+ * Miniatura do admin. Mostra a variante pequena (`<uuid>-thumb.jpg`, gerada no
  * envio) derivada da URL do original; se ela não existir (foto antiga ou
  * falha no envio) cai no original, uma vez só. Carrega sob demanda e
  * decodifica fora da thread principal; `width`/`height` reservam o espaço

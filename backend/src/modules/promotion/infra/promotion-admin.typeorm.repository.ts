@@ -17,6 +17,7 @@ import type {
 } from '@/modules/promotion/domain/repositories/promotion-admin.repository'
 import { assertOfferInsideCampaign } from '@/shared/infra/persistence/typeorm/campaign-link'
 import { likeTerm } from '@/shared/infra/persistence/typeorm/page-helpers'
+import { reservedUnitsSql } from '@/modules/promotion/infra/reserved-units.sql'
 
 interface RawPromotion {
   id: string
@@ -362,7 +363,7 @@ export class PromotionAdminTypeOrmRepository
   }
 
   async findById(id: UUID): Promise<PromotionView | null> {
-    return (await this.load([id]))[0] ?? null
+    return (await this.load([id], new Date()))[0] ?? null
   }
 
   async findPage(
@@ -396,7 +397,10 @@ export class PromotionAdminTypeOrmRepository
       params
     )) as { id: UUID }[]
     return {
-      items: await this.load(ids.map((r) => r.id)),
+      items: await this.load(
+        ids.map((r) => r.id),
+        now
+      ),
       total: total[0]?.n ?? 0
     }
   }
@@ -433,7 +437,7 @@ export class PromotionAdminTypeOrmRepository
   }
 
   /** Promoções pelos ids, na ordem recebida, com os alvos (e reservas) numa consulta só. */
-  private async load(ids: UUID[]): Promise<PromotionView[]> {
+  private async load(ids: UUID[], now: Date): Promise<PromotionView[]> {
     if (ids.length === 0) return []
     const promos = (await this.dataSource.query(
       `SELECT p.id, p.name, p.kind, p.starts_at, p.ends_at, p.ended_at, p.created_by, p.created_at,
@@ -447,19 +451,13 @@ export class PromotionAdminTypeOrmRepository
               ROUND(pm.suggested_price, 2)::text AS base_price,
               t.category_id, c.name AS category_name,
               t.value::text AS value, t.unit_limit, t.units_consumed,
-              COALESCE((
-                SELECT SUM(oi.quantity - oi.retired_quantity)
-                  FROM order_items oi
-                  JOIN orders o ON o.id = oi.order_id
-                 WHERE oi.promotion_target_id = t.id
-                   AND o.status IN ('NEW', 'CONTACTED')
-              ), 0)::int AS reserved
+              ${reservedUnitsSql('$2')} AS reserved
          FROM promotion_targets t
          LEFT JOIN product_models pm ON pm.id = t.product_model_id
          LEFT JOIN categories c ON c.id = t.category_id
         WHERE t.promotion_id = ANY($1::uuid[])
         ORDER BY pm.name NULLS LAST, c.name NULLS LAST, t.id`,
-      [ids]
+      [ids, now]
     )) as RawTarget[]
     const byPromotion = new Map<string, PromotionTargetView[]>()
     for (const t of targets) {

@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common'
+import { AccessAuditService } from '@/shared/infra/audit/access-audit.service'
 import {
   ExceptionFilter,
   Catch,
@@ -8,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import { AppConfigService } from '@/shared/config/app-config.service'
+import { redactCatalogCode } from '@/shared/infra/logging/redact.config'
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -15,7 +18,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   constructor(
     private readonly appConfigService: AppConfigService,
-    private readonly httpAdapterHost: HttpAdapterHost
+    private readonly httpAdapterHost: HttpAdapterHost,
+    @Optional() private readonly audit?: AccessAuditService
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
@@ -87,16 +91,48 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       exception instanceof Error && !(exception instanceof HttpException)
         ? exception.message
         : message
-    const logMessage = `Error: ${logged} - Path: ${path} - Status: ${status}`
+    // A mensagem e a stack também podem citar a URL (ex.: "Cannot GET ...").
+    const logMessage = redactCatalogCode(
+      `Error: ${logged} - Path: ${path} - Status: ${status}`
+    )
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
         logMessage,
-        exception instanceof Error ? exception.stack : undefined
+        exception instanceof Error && exception.stack
+          ? redactCatalogCode(exception.stack)
+          : undefined
       )
     } else {
       this.logger.warn(logMessage)
     }
 
+    this.recordRefusal(status, request)
+
     httpAdapter.reply(response, responseBody, status)
+  }
+
+  /** 403 e 429 entram no histórico, com quem foi barrado quando se sabe. */
+  private recordRefusal(
+    status: number,
+    request: {
+      user?: { id: string; name?: string; role?: string }
+      customer?: { sub: string }
+    }
+  ) {
+    if (status !== 403 && status !== 429) return
+    const { user, customer } = request ?? {}
+    void this.audit?.record({
+      action: status === 403 ? 'access.denied' : 'access.rate_limited',
+      ...(user
+        ? {
+            actorType: 'USER',
+            actorId: user.id,
+            actorName: user.name,
+            actorRole: user.role
+          }
+        : customer
+          ? { actorType: 'CUSTOMER', actorId: customer.sub }
+          : {})
+    })
   }
 }

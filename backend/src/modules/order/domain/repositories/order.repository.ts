@@ -32,6 +32,11 @@ export interface RouteOrderCommand {
     /** Desconto total da regra, com 2 casas. */
     discount: string
   }[]
+  /**
+   * Dona do link por onde o pedido veio: ele é dela, sem roteamento. Cada link
+   * é um canal próprio, separado do catálogo geral (ausente ou null).
+   */
+  catalogOwner?: { id: UUID; phone: string } | null
   /** Coordenadas (grosseiras) da cliente; null = sem CEP, vai para a administração. */
   customerCoords: { lat: number; lng: number } | null
   radiusKm: number
@@ -134,7 +139,8 @@ export abstract class OrderRepository {
    * devolve o pedido recente da mesma cliente/carrinho, ou escolhe a revendedora
    * por cobertura do carrinho, trava a linha dela, grava o pedido com os itens,
    * move `last_order_at` e expira os NEW sem wa_opened_at de outro carrinho da
-   * mesma cliente na janela.
+   * mesma cliente e do mesmo canal na janela. Com `catalogOwner`, o pedido vai
+   * para a dona, sem candidatas e sem mover `last_order_at`.
    */
   abstract routeAndCreate(command: RouteOrderCommand): Promise<RoutedOrder>
   /** Modelos pelos slugs (slug sem modelo simplesmente não volta). */

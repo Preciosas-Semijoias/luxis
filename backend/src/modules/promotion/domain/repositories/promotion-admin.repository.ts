@@ -16,7 +16,7 @@ export interface PromotionTargetView {
   value: string
   unitLimit: number | null
   unitsConsumed: number
-  /** Unidades de pedidos NEW/CONTACTED (menos retiradas) com este alvo. */
+  /** Unidades (menos retiradas) de pedidos CONTACTED e de NEW com menos de 48 horas. */
   reserved: number
 }
 

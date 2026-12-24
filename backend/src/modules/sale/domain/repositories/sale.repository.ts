@@ -78,6 +78,18 @@ export abstract class SaleRepository {
     scopeResellerId?: UUID
   ): Promise<SalePage>
   abstract create(sale: Sale): Promise<Sale>
-  abstract update(sale: Sale): Promise<Sale>
-  abstract delete(id: UUID): Promise<void>
+  /**
+   * Trava a venda, relê e grava o que `change` devolver, na mesma transação.
+   * `change` é síncrono de propósito: consultar o banco com a trava na mão
+   * pediria uma segunda conexão do pool.
+   */
+  abstract updateLocked(
+    id: UUID,
+    change: (current: Sale) => Sale
+  ): Promise<Sale>
+  /** Trava a venda, relê e só apaga se `assertCanDelete` não lançar erro. */
+  abstract delete(
+    id: UUID,
+    assertCanDelete: (current: Sale) => void
+  ): Promise<void>
 }

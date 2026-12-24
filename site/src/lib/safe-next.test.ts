@@ -6,6 +6,7 @@ describe('safeNext (open redirect)', () => {
     ['/conta', '/conta'],
     ['/catalogo/colar-aurora', '/catalogo/colar-aurora'],
     ['/catalogo/x?a=1#topo', '/catalogo/x?a=1#topo'],
+    ['/r/abcdefgh2345/carrinho', '/r/abcdefgh2345/carrinho'],
     [
       '/conta/criar?etapa=perfil&next=%2Fconta',
       '/conta/criar?etapa=perfil&next=%2Fconta'

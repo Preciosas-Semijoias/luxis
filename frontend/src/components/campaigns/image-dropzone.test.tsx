@@ -12,10 +12,8 @@ vi.mock('@/api/campaigns/campaigns', () => ({
 vi.mock('@/api/product-models/product-models', () => ({
   createProductModelImageUploadUrl: (...a: unknown[]) => createModelUrl(...a)
 }))
-vi.mock('browser-image-compression', () => ({
-  default: vi
-    .fn()
-    .mockResolvedValue(new File(['t'], 't.webp', { type: 'image/webp' }))
+vi.mock('@/lib/resize-image', () => ({
+  resizeToJpeg: async () => new File(['j'], 'photo.jpg', { type: 'image/jpeg' })
 }))
 const readSize = vi.fn()
 vi.mock('@/lib/photo', async (orig) => ({
@@ -36,7 +34,9 @@ beforeEach(() => {
       fields: { key: 'campaigns/a.webp' },
       key: 'campaigns/a.webp',
       publicUrl: PUBLIC,
-      expiresAt: 1
+      expiresAt: 1,
+      medium: { url: 'https://bucket.s3.amazonaws.com', fields: {} },
+      thumb: { url: 'https://bucket.s3.amazonaws.com', fields: {} }
     }
   })
   createModelUrl.mockReset()
@@ -82,7 +82,7 @@ describe('ImageDropzone', () => {
       })
     )
     expect(createCampaignUrl).toHaveBeenCalledWith({
-      contentType: 'image/webp'
+      contentType: 'image/jpeg'
     })
     expect(createModelUrl).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalled()
@@ -115,14 +115,14 @@ describe('ImageDropzone', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('arquivo acima de 10 MB: erro e nenhuma chamada de rede', async () => {
+  it('arquivo acima de 50 MB: erro e nenhuma chamada de rede', async () => {
     setup()
     await act(async () => {
       fireEvent.drop(screen.getByTestId('dropzone'), {
-        dataTransfer: { files: [file('image/webp', 10 * 1024 * 1024 + 1)] }
+        dataTransfer: { files: [file('image/webp', 50 * 1024 * 1024 + 1)] }
       })
     })
-    expect(await screen.findByRole('alert')).toHaveTextContent(/10 MB/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/50 MB/)
     expect(createCampaignUrl).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -137,6 +137,14 @@ describe('ImageDropzone', () => {
     })
     await waitFor(() => expect(onChange).toHaveBeenCalled())
     expect(await screen.findByRole('status')).toHaveTextContent(/2400/)
+  })
+
+  it('a prévia usa a miniatura da campanha e cai no original se faltar', () => {
+    setup({ value: { url: PUBLIC, focusX: 20, focusY: 80 } })
+    const img = screen.getByAltText('Imagem desktop') as HTMLImageElement
+    expect(img.getAttribute('src')).toBe(PUBLIC.replace('.webp', '-thumb.jpg'))
+    fireEvent.error(img)
+    expect(img.getAttribute('src')).toBe(PUBLIC)
   })
 
   it('com imagem mostra substituir, foco e remover; remover devolve null', () => {

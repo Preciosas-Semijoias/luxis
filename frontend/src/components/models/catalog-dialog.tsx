@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import imageCompression from 'browser-image-compression'
 import { Clock, Hash } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -23,6 +22,7 @@ import {
   type GalleryImage
 } from '@/components/models/catalog-gallery'
 import { useMediaUpload } from '@/hooks/use-media-upload'
+import { BatchUploadError } from '@/lib/upload-error'
 import {
   catalogErrorMessage,
   useSaveProductModelCatalog
@@ -162,14 +162,6 @@ export function publicationChange(
   return !before.published || wasPending ? { published: true } : {}
 }
 
-async function compressImage(file: File): Promise<File> {
-  return imageCompression(file, {
-    maxWidthOrHeight: 2400,
-    initialQuality: 0.85,
-    useWebWorker: true
-  })
-}
-
 /**
  * Catálogo de um modelo (só admin): publicação, destaque, ordem, galeria e
  * prévia do slug (somente leitura; o backend gera).
@@ -212,11 +204,13 @@ export function CatalogDialog({ model, isOpen, onClose }: CatalogDialogProps) {
   async function uploadFiles(files: File[]) {
     setError(null)
     try {
-      const compressed = await Promise.all(files.map(compressImage))
-      return await upload(compressed)
-    } catch {
-      setError(t('uploadError'))
-      return []
+      return await upload(files)
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message ? err.message : t('uploadError')
+      )
+      // Lote parcial: o que subiu entra na galeria mesmo assim.
+      return err instanceof BatchUploadError ? err.urls : []
     }
   }
 

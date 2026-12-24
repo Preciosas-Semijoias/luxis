@@ -184,7 +184,8 @@ describe('CreateOrderUseCase', () => {
       customers as never,
       siteSettings as never,
       orders as never,
-      pricing as never
+      pricing as never,
+      {} as never
     )
     return { useCase, customers, orders, pricing, siteSettings }
   }

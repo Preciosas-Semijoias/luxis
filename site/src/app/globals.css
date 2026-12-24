@@ -70,3 +70,14 @@
     }
   }
 }
+
+/* No link da revendedora somem os contatos da administração, os destaques,
+   os favoritos e o estoque por região. */
+[data-catalog-scope] [data-general-only] {
+  display: none !important;
+}
+
+/* E o contrário: texto que só faz sentido dentro do link. */
+html:not([data-catalog-scope]) [data-link-only] {
+  display: none !important;
+}

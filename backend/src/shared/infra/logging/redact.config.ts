@@ -6,6 +6,9 @@ const SENSITIVE_KEYS = [
   'authorization',
   'cookie',
   'set-cookie',
+  // cabeçalhos dos proxies (site e painel): o segredo e o IP real do cliente
+  'x-preciosas-proxy-secret',
+  'x-preciosas-client-ip',
   'password',
   'newPassword',
   'code',
@@ -50,4 +53,22 @@ export const LOG_REDACT_PATHS: string[] = [
 export const LOG_REDACT = {
   paths: LOG_REDACT_PATHS,
   censor: '[Redacted]'
+}
+
+// O código do link de catálogo vem no caminho e é a credencial do link.
+export const redactCatalogCode = (text: string): string =>
+  text.replace(/(reseller-catalogs\/+)[^/?#\s"'\\]+/gi, '$1[Redacted]')
+
+/**
+ * Opções de redação do `pinoHttp`. O serializer recebe o `req` já serializado
+ * pelo pino-std-serializers, que no Fastify (request cru) não tem `params`.
+ */
+export const LOG_REDACTION = {
+  redact: LOG_REDACT,
+  serializers: {
+    req: (req: { url?: string }) => ({
+      ...req,
+      ...(req.url ? { url: redactCatalogCode(req.url) } : {})
+    })
+  }
 }

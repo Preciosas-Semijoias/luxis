@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { useEffect } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { AdminOrderDto } from '@/api/model'
+import en from '@/messages/en.json'
+import pt from '@/messages/pt.json'
 import { AdminOrdersTable } from './admin-orders-table'
 
 let locale = 'pt'
@@ -158,6 +160,11 @@ describe('AdminOrdersTable', () => {
     expect(
       container.querySelector('[data-col="distanceKm"]')?.textContent
     ).toBe('—')
+  })
+
+  it('pedido pelo link tem rótulo de atribuição nos dois idiomas', () => {
+    expect(pt.AdminOrders.assignedBy.CATALOG_LINK).toBe('Link da revendedora')
+    expect(en.AdminOrders.assignedBy.CATALOG_LINK).toBe('Reseller link')
   })
 
   it('placeholder da busca é o texto de busca (sem texto provisório)', () => {

@@ -5,7 +5,6 @@ import { BatchSummaryDto } from '@/modules/batch/application/dtos/batch-summary.
 import { GetBatchPageUseCase } from '@/modules/batch/application/use-cases/get-batch-page.use-case'
 import { BatchPageQueryDto } from '@/modules/batch/application/dtos/batch-page-query.dto'
 import { BatchPageResponseDto } from '@/modules/batch/application/dtos/batch-page-response.dto'
-import { GetAllBatchUseCase } from '@/modules/batch/application/use-cases/get-all-batch.use-case'
 import { GetOneBatchUseCase } from '@/modules/batch/application/use-cases/get-one-batch.use-case'
 import { CreateBatchDto } from '@/modules/batch/application/dtos/create-batch.dto'
 import { CheckPolicies } from '@/shared/infra/auth/decorators/check-policies.decorator'
@@ -51,29 +50,9 @@ export class BatchController {
     private readonly deleteBatchUseCase: DeleteBatchUseCase,
     private readonly getBatchPageUseCase: GetBatchPageUseCase,
     private readonly getBatchSummaryUseCase: GetBatchSummaryUseCase,
-    private readonly getAllBatchUseCase: GetAllBatchUseCase,
     private readonly getOneBatchUseCase: GetOneBatchUseCase,
     private readonly logger: CustomLogger
   ) {}
-
-  @ApiOperation({ summary: 'Get all batches', operationId: 'getAllBatches' })
-  @ApiResponse({
-    status: 200,
-    description: 'List of batches returned successfully',
-    type: [GetBatchDto]
-  })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Access denied' })
-  @CheckPolicies(new ReadBatchPolicy())
-  @HttpCode(200)
-  @Get()
-  async getAll(@CurrentUser() user: UserPayload) {
-    this.logger.log(
-      `Getting all batches - Requested by user ${user.id}`,
-      'BatchController'
-    )
-    return this.getAllBatchUseCase.execute()
-  }
 
   @ApiOperation({
     summary:

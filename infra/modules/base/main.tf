@@ -1,23 +1,7 @@
 # Base (perfil free): ECR, grupos de log e parâmetros SSM Standard (gratuitos).
 
-resource "aws_ecr_repository" "backend" {
-  #checkov:skip=CKV_AWS_136:criptografia AES256 (sem KMS próprio no perfil free, custo)
-  name                 = "${var.name_prefix}-backend"
-  image_tag_mutability = "IMMUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  encryption_configuration {
-    encryption_type = "AES256"
-  }
-}
-
-resource "aws_ecr_lifecycle_policy" "backend" {
-  repository = aws_ecr_repository.backend.name
-
-  policy = jsonencode({
+locals {
+  ecr_lifecycle_policy = jsonencode({
     rules = [
       {
         rulePriority = 1
@@ -42,6 +26,50 @@ resource "aws_ecr_lifecycle_policy" "backend" {
       },
     ]
   })
+}
+
+resource "aws_ecr_repository" "backend" {
+  #checkov:skip=CKV_AWS_136:criptografia AES256 (sem KMS próprio no perfil free, custo)
+  name                 = "${var.name_prefix}-backend"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  encryption_configuration {
+    encryption_type = "AES256"
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "backend" {
+  repository = aws_ecr_repository.backend.name
+
+  policy = local.ecr_lifecycle_policy
+}
+
+# Painel e site. O do backend fica em recurso próprio porque já está aplicado no perfil free.
+resource "aws_ecr_repository" "frontends" {
+  #checkov:skip=CKV_AWS_136:criptografia AES256 (sem KMS próprio no perfil free, custo)
+  for_each = toset(["admin", "site"])
+
+  name                 = "${var.name_prefix}-${each.key}"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  encryption_configuration {
+    encryption_type = "AES256"
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "frontends" {
+  for_each = aws_ecr_repository.frontends
+
+  repository = each.value.name
+  policy     = local.ecr_lifecycle_policy
 }
 
 resource "aws_cloudwatch_log_group" "backend" {

@@ -10,8 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderIntl } from '../test-utils'
 import { CartProvider } from './CartProvider'
 import { CartView } from './CartView'
+import { CatalogScopeProvider } from '../scope/CatalogScopeProvider'
 
+const nav = vi.hoisted(() => ({ pathname: '/' }))
 vi.mock('next/navigation', () => ({
+  usePathname: () => nav.pathname,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() })
 }))
 
@@ -300,5 +303,132 @@ describe('CartView com a promoção dividindo a linha da cotação', () => {
     renderView()
     const line = await screen.findByText(/Total da peça: R\$\s*250,00/)
     expect(line.textContent).toMatch(/desconto de R\$\s*10,00/)
+  })
+})
+
+describe('carrinho do link', () => {
+  const CODE = 'abcdefgh2345'
+  const linkCart = `preciosas-cart:v1:r:${CODE}`
+  const linkCoupon = `preciosas-cart-coupon:v1:r:${CODE}`
+  const tree = () => (
+    <CatalogScopeProvider>
+      <CartProvider>
+        <CartView />
+      </CartProvider>
+    </CatalogScopeProvider>
+  )
+
+  beforeEach(() => {
+    window.sessionStorage.clear()
+    seed([{ slug: 'colar-estrela', quantity: 1 }])
+    nav.pathname = `/r/${CODE}/carrinho`
+  })
+  afterEach(() => {
+    nav.pathname = '/'
+    window.sessionStorage.clear()
+  })
+
+  const catalogUrl = `/api/backend/public/v1/reseller-catalogs/${CODE}`
+  const GONE =
+    'Este catálogo não está mais disponível. Fale com quem te enviou.'
+  const linkFetch = (status: number) => async (url: string) => {
+    if (String(url) === catalogUrl) return reply(status, {})
+    if (String(url).endsWith('/cart/quote')) return reply(500)
+    return reply(200, item('anel-lua', 'Anel Lua', '50.00'))
+  }
+  const seedLink = () =>
+    window.localStorage.setItem(
+      linkCart,
+      JSON.stringify([{ slug: 'anel-lua', quantity: 1 }])
+    )
+  const catalogChecks = () =>
+    fetchMock.mock.calls.filter(([url]) => url === catalogUrl)
+
+  it('link desativado: avisa, sem total nem pedido, e guarda o carrinho', async () => {
+    seedLink()
+    fetchMock.mockImplementation(linkFetch(404))
+    renderIntl(tree())
+    expect(await screen.findByText(GONE)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Fechar o pedido' })).toBeNull()
+    expect(document.body.textContent).not.toMatch(/R\$|Estimativa|Anel Lua/)
+    expect(window.localStorage.getItem(linkCart)).toContain('anel-lua')
+    expect(catalogChecks()).toHaveLength(1)
+  })
+
+  it.each([200, 429, 500])(
+    'consulta do link com %i: o carrinho segue normal',
+    async (status) => {
+      seedLink()
+      fetchMock.mockImplementation(linkFetch(status))
+      renderIntl(tree())
+      expect(await screen.findByText('Anel Lua')).toBeTruthy()
+      expect(
+        screen.getByRole('button', { name: 'Fechar o pedido' })
+      ).toBeTruthy()
+      expect(screen.queryByText(GONE)).toBeNull()
+      expect(catalogChecks()).toHaveLength(1)
+    }
+  )
+
+  it('não vê o carrinho nem o cupom gerais, e não grava neles', async () => {
+    window.localStorage.setItem('preciosas-cart-coupon:v1', 'GERAL')
+    window.localStorage.setItem(
+      linkCart,
+      JSON.stringify([{ slug: 'anel-lua', quantity: 1 }])
+    )
+    window.localStorage.setItem(linkCoupon, 'DOLINK')
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).endsWith('/cart/quote')
+        ? reply(500)
+        : reply(200, item('anel-lua', 'Anel Lua', '50.00'))
+    )
+    renderIntl(tree())
+    const name = await screen.findByRole('link', { name: 'Anel Lua' })
+    expect(name.getAttribute('href')).toBe(`/r/${CODE}/anel-lua`)
+    expect(screen.queryByText('Colar Estrela')).toBeNull()
+    expect(screen.getByText('Cupom DOLINK')).toBeTruthy()
+    expect(screen.queryByText('Cupom GERAL')).toBeNull()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain(
+      `/api/backend/public/v1/reseller-catalogs/${CODE}/items/anel-lua`
+    )
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover Anel Lua do carrinho' })
+    )
+    expect(window.localStorage.getItem(linkCart)).toBeNull()
+    expect(stored()).toEqual([{ slug: 'colar-estrela', quantity: 1 }])
+  })
+
+  it('o geral não vê o carrinho do link', async () => {
+    nav.pathname = '/'
+    window.localStorage.setItem(
+      linkCart,
+      JSON.stringify([{ slug: 'anel-lua', quantity: 1 }])
+    )
+    renderIntl(tree())
+    expect(await screen.findByText('Colar Estrela')).toBeTruthy()
+    expect(screen.queryByText('Anel Lua')).toBeNull()
+  })
+
+  it('ao mudar de escopo relê o carrinho e busca a peça de novo', async () => {
+    nav.pathname = '/'
+    window.localStorage.setItem(
+      linkCart,
+      JSON.stringify([{ slug: 'colar-estrela', quantity: 1 }])
+    )
+    const { rerender } = renderIntl(tree())
+    await screen.findByText('Colar Estrela')
+
+    nav.pathname = `/r/${CODE}/carrinho`
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes('/items/')) return reply(404)
+      return String(url).includes('/reseller-catalogs/')
+        ? reply(200, { resellerName: 'Ana' })
+        : reply(500)
+    })
+    rerender(tree())
+    // o que foi resolvido no catálogo geral não vale no link
+    expect(await screen.findByText('Peça indisponível')).toBeTruthy()
+    expect(screen.queryByText('Colar Estrela')).toBeNull()
   })
 })

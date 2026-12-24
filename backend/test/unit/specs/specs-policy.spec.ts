@@ -18,6 +18,7 @@ import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factor
 import { QualityCaslRule } from '@/shared/infra/auth/casl/rules/quality.rules'
 import { JwtStrategy } from '@/shared/infra/auth/jwt/jwt.strategy'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
+import { tokenAccounts } from '../helpers/token-accounts'
 
 const SECRET = 'specs-http-spec'
 const controllers = [
@@ -71,6 +72,7 @@ describe('Especificações: HTTP com guards reais (401 sem login, 403 revendedor
       controllers,
       providers: [
         JwtStrategy,
+        { provide: 'UserRepository', useValue: accounts },
         {
           provide: AppConfigService,
           useValue: {
@@ -97,9 +99,10 @@ describe('Especificações: HTTP com guards reais (401 sem login, 403 revendedor
   })
   afterAll(() => app.close())
 
+  const accounts = tokenAccounts()
   const token = (role: Role) =>
     jwt.sign({
-      sub: id(),
+      sub: accounts.add(role),
       email: `${role}@preciosas.dev`,
       role,
       status: 'ACTIVE',

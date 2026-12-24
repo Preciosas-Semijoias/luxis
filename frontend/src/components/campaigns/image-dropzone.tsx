@@ -5,8 +5,9 @@ import { ImagePlus, Loader2, Move, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { FocusPickerDialog } from '@/components/models/focus-picker-dialog'
 import { Button } from '@/components/ui/button'
+import { Thumb } from '@/components/ui/thumb'
 import { useMediaUpload } from '@/hooks/use-media-upload'
-import { photoObjectPosition, readImageSize, thumbUrl } from '@/lib/photo'
+import { photoObjectPosition, readImageSize } from '@/lib/photo'
 import { cn } from '@/lib/utils'
 
 export type DropzoneImage = { url: string; focusX: number; focusY: number }
@@ -117,11 +118,10 @@ export function ImageDropzone({
         )}
       >
         {value ? (
-          // eslint-disable-next-line @next/next/no-img-element -- miniatura de admin
-          <img
-            src={thumbUrl(value.url)}
+          <Thumb
+            src={value.url}
             alt={label}
-            className="size-full object-cover"
+            className="size-full"
             style={{ objectPosition: photoObjectPosition(value) }}
           />
         ) : (

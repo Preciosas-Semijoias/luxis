@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler'
 import { GetUserPageUseCase } from '@/modules/user/application/use-cases/get-user-page.use-case'
 import { UserPageQueryDto } from '@/modules/user/application/dtos/user-page-query.dto'
 import { UserPageResponseDto } from '@/modules/user/application/dtos/user-page-response.dto'
@@ -261,6 +262,13 @@ export class UserController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @Public()
+  // Cadastro público: mesmo limite por IP das rotas de senha.
+  @Throttle({
+    default: {
+      limit: () => Number(process.env.AUTH_THROTTLE_LIMIT) || 5,
+      ttl: 60_000
+    }
+  })
   @HttpCode(201)
   @Post('signup')
   async create(@Body() dto: CreateUserDto) {
@@ -269,6 +277,17 @@ export class UserController {
   }
 
   @ApiOperation({ summary: 'Update a user', operationId: 'updateUser' })
+  // Quem manda a senha atual está provando quem é: mesmo limite das rotas de
+  // senha, para uma sessão roubada não testar senhas por aqui.
+  @Throttle({
+    default: {
+      limit: (context) =>
+        context.switchToHttp().getRequest().body?.currentPassword
+          ? Number(process.env.AUTH_THROTTLE_LIMIT) || 5
+          : Number(process.env.THROTTLE_LIMIT) || 300,
+      ttl: 60_000
+    }
+  })
   @ApiParam({ name: 'id', description: 'User ID' })
   @ApiBody({ type: UpdateUserDto })
   @ApiResponse({

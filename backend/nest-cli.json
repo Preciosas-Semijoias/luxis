@@ -4,20 +4,6 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "tsConfigPath": "./tsconfig.build.json",
-    "deleteOutDir": true,
-    "assets": [
-      {
-        "include": "**/*.html",
-        "watchAssets": true
-      },
-      {
-        "include": "**/*.css",
-        "watchAssets": true
-      },
-      {
-        "include": "**/*.js",
-        "watchAssets": true
-      }
-    ]
+    "deleteOutDir": true
   }
 }

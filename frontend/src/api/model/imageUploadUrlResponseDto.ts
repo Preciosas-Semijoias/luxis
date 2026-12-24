@@ -5,8 +5,8 @@
  * System API for Preciosas Semijoias
  * OpenAPI spec version: 1.0
  */
-import type { ImageThumbUploadDto } from './imageThumbUploadDto';
 import type { ImageUploadUrlResponseDtoFields } from './imageUploadUrlResponseDtoFields';
+import type { ImageVariantUploadDto } from './imageVariantUploadDto';
 
 export interface ImageUploadUrlResponseDto {
   /** URL to POST the multipart form to */
@@ -19,6 +19,8 @@ export interface ImageUploadUrlResponseDto {
   publicUrl: string;
   /** Policy expiry as Unix seconds */
   expiresAt: number;
-  /** Second pre-signed policy (same uuid) for the small webp thumbnail (image/webp, 1 B-512 KB, 300 s) */
-  thumb: ImageThumbUploadDto;
+  /** Pre-signed policy (same uuid) for the medium JPEG variant (image/jpeg, 1 B-1.5 MB, 300 s) */
+  medium: ImageVariantUploadDto;
+  /** Pre-signed policy (same uuid) for the JPEG thumbnail (image/jpeg, 1 B-512 KB, 300 s) */
+  thumb: ImageVariantUploadDto;
 }

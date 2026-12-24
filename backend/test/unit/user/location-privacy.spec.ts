@@ -17,6 +17,10 @@ import { GetRegionStockUseCase } from '@/modules/catalog/application/use-cases/g
 import { PublicCatalogRegionController } from '@/modules/catalog/presentation/public-catalog-region.controller'
 import { PublicCatalogController } from '@/modules/catalog/presentation/public-catalog.controller'
 import { PublicCategoriesController } from '@/modules/catalog/presentation/public-categories.controller'
+import { PublicResellerCatalogController } from '@/modules/reseller-catalog/presentation/public-reseller-catalog.controller'
+import { InventoryProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/inventory/inventory-product.typeorm.entity'
+import { InventoryTypeOrmEntity } from '@/shared/infra/persistence/typeorm/inventory/inventory.typeorm.entity'
+import { ProductTypeOrmEntity } from '@/shared/infra/persistence/typeorm/product/product.typeorm.entity'
 import { PublicSiteSettingsController } from '@/modules/site-settings/presentation/public-site-settings.controller'
 import { GetCartQuoteUseCase } from '@/modules/cart-rule/application/use-cases/get-cart-quote.use-case'
 import { PublicCartQuoteController } from '@/modules/cart-rule/presentation/public-cart-quote.controller'
@@ -89,9 +93,15 @@ describe('privacidade da localização da revendedora', () => {
     let ds: DataSource
     let catalog: PublicCatalogController
     let categories: PublicCategoriesController
+    let resellerCatalog: PublicResellerCatalogController
+    const CODE = 'abcdefgh2345'
 
     beforeAll(async () => {
-      ds = await makeCatalogDataSource([UserTypeOrmEntity])
+      ds = await makeCatalogDataSource([
+        UserTypeOrmEntity,
+        InventoryTypeOrmEntity,
+        InventoryProductTypeOrmEntity
+      ])
       const repo = new CatalogTypeOrmQueryRepository(ds)
       catalog = new PublicCatalogController(
         new ListCatalogUseCase(repo, noPromotionPricing as never),
@@ -125,6 +135,27 @@ describe('privacidade da localização da revendedora', () => {
         featured: true,
         units: [ProductStatus.IN_STOCK, ProductStatus.ASSIGNED]
       })
+      await ds
+        .getRepository(InventoryTypeOrmEntity)
+        .insert({ resellerId: owner })
+      const held = await ds
+        .getRepository(ProductTypeOrmEntity)
+        .findOneByOrFail({ status: ProductStatus.ASSIGNED })
+      await ds
+        .getRepository(InventoryProductTypeOrmEntity)
+        .insert({ resellerId: owner, productId: held.id })
+      resellerCatalog = new PublicResellerCatalogController(
+        {
+          findActiveOwner: async () => ({
+            resellerId: owner,
+            firstName: 'Revendedora',
+            phone: '11999999999'
+          })
+        } as never,
+        new ListCatalogUseCase(repo, noPromotionPricing as never),
+        new GetCatalogItemUseCase(repo, noPromotionPricing as never),
+        new ListPublicCategoriesUseCase(repo)
+      )
     })
     afterAll(async () => {
       await ds.destroy()
@@ -176,7 +207,8 @@ describe('privacidade da localização da revendedora', () => {
               applied: [],
               hints: []
             })
-          } as never
+          } as never,
+          {} as never
         ),
         {} as never
       )
@@ -288,7 +320,11 @@ describe('privacidade da localização da revendedora', () => {
       order: await orderResponse(),
       cotacao: await quoteResponse(),
       estoqueRegiao: await regionResponse(),
-      campanha: await campaignResponse()
+      campanha: await campaignResponse(),
+      link: await resellerCatalog.get(CODE),
+      linkLista: await resellerCatalog.list(CODE, { page: 1, limit: 12 }),
+      linkDetalhe: await resellerCatalog.getBySlug(CODE, 'brinco-um'),
+      linkCategorias: await resellerCatalog.categories(CODE)
     })
 
     it('nenhuma chave de endereço/localização aparece, em nenhum nível', async () => {
@@ -305,6 +341,18 @@ describe('privacidade da localização da revendedora', () => {
       expect(json).not.toContain(String(SECRET.lat))
       expect(json).not.toContain(String(SECRET.lng))
       expect(json).not.toContain('01001000')
+    })
+
+    it('as respostas do link não levam telefone nem id da revendedora', async () => {
+      const all = await responses()
+      const json = JSON.stringify([
+        all.link,
+        all.linkLista,
+        all.linkDetalhe,
+        all.linkCategorias
+      ])
+      expect(json).not.toContain('11999999999')
+      expect(json).not.toMatch(/reseller(Id)?"\s*:|phone/i)
     })
 
     it('todo controller com prefixo public/v1 está coberto por este teste', () => {
@@ -333,6 +381,7 @@ describe('privacidade da localização da revendedora', () => {
         'public-categories.controller.ts',
         'public-favorites.controller.ts',
         'public-order.controller.ts',
+        'public-reseller-catalog.controller.ts',
         'public-site-settings.controller.ts'
       ])
     })

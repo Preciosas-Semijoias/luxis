@@ -8,6 +8,7 @@ import { Tabs as TabsPrimitive } from 'radix-ui'
 import {
   type LucideIcon,
   MessageCircle,
+  History,
   Palette,
   ShieldCheck,
   Sparkles,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
+import { HistoryTab } from '@/components/settings/history-tab'
 import { AppearanceForm } from '@/components/settings/appearance-form'
 import { ProfileForm } from '@/components/settings/profile-form'
 import { SecurityForm } from '@/components/settings/security-form'
@@ -28,6 +30,7 @@ export type SettingsSectionId =
   | 'security'
   | 'appearance'
   | 'tour'
+  | 'history'
 
 type Section = {
   id: SettingsSectionId
@@ -35,6 +38,8 @@ type Section = {
   content: ReactNode
   /** Seção só para revendedoras (ex.: receber contatos do site). */
   resellerOnly?: boolean
+  /** Seção só para a administração. */
+  adminOnly?: boolean
 }
 
 const SECTIONS: Section[] = [
@@ -47,7 +52,8 @@ const SECTIONS: Section[] = [
   },
   { id: 'security', icon: ShieldCheck, content: <SecurityForm /> },
   { id: 'appearance', icon: Palette, content: <AppearanceForm /> },
-  { id: 'tour', icon: Sparkles, content: <OnboardingSettings /> }
+  { id: 'tour', icon: Sparkles, content: <OnboardingSettings /> },
+  { id: 'history', icon: History, content: <HistoryTab />, adminOnly: true }
 ]
 
 /** Parâmetro da URL que guarda a seção aberta (`?tab=security`). */
@@ -86,7 +92,10 @@ function SettingsTabs() {
   const t = useTranslations('Settings')
   const isMobile = useIsMobile()
   const isReseller = useAuthStore((state) => state.user?.role === 'RESELLER')
-  const sections = SECTIONS.filter((s) => !s.resellerOnly || isReseller)
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN')
+  const sections = SECTIONS.filter(
+    (s) => (!s.resellerOnly || isReseller) && (!s.adminOnly || isAdmin)
+  )
   const tabParam = useSearchParams().get(SETTINGS_TAB_PARAM)
   // Seção restrita pedida por quem não pode vê-la cai no perfil
   const parseVisible = (value: string | null | undefined) => {
@@ -103,7 +112,7 @@ function SettingsTabs() {
   // Link externo para outra aba (ex.: busca do Ctrl+K) com a página aberta
   useEffect(() => {
     setActive(parseVisible(tabParam))
-  }, [tabParam, isReseller])
+  }, [tabParam, isReseller, isAdmin])
 
   // Celular: mantém a aba ativa visível na faixa rolável. Rola só a faixa,
   // nunca os ancestrais (scrollIntoView rolaria a página inteira).
@@ -184,7 +193,8 @@ function SettingsTabs() {
                 {t(`sections.${id}`)}
               </p>
             </div>
-            {content}
+            {/* O histórico só consulta a API quando a aba é aberta */}
+            {id === 'history' && active !== id ? null : content}
           </TabsPrimitive.Content>
         ))}
       </div>

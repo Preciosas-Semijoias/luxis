@@ -30,6 +30,7 @@ import {
   ORDER_SORTS,
   OrderSort
 } from '@/modules/order/domain/services/order-search'
+import { CATALOG_CODE_PATTERN } from '@/modules/reseller-catalog/domain/catalog-code'
 
 /** Limites do carrinho: itens distintos e quantidade por item. */
 export const MAX_ORDER_ITEMS = 20
@@ -94,6 +95,16 @@ export class CreateOrderDto {
   @IsString()
   @MaxLength(COUPON_MAX_LENGTH)
   coupon?: string
+
+  @ApiPropertyOptional({
+    pattern: CATALOG_CODE_PATTERN.source,
+    description:
+      'Código do link `/r/<código>` por onde a cliente veio: o pedido vai para a dona do link, sem roteamento. Link que não vale mais dá 409 CATALOG_UNAVAILABLE.'
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(CATALOG_CODE_PATTERN, { message: 'catalogCode inválido' })
+  catalogCode?: string
 }
 
 /** Resposta pública do pedido: NADA além disto (o número só vai dentro do waUrl). */

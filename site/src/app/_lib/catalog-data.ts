@@ -9,14 +9,7 @@ import type {
   PublicCatalogPageDto
 } from '@/api/model'
 import { CATALOG_PAGE_SIZE, type CatalogParams } from './catalog-params'
-
-// Mesmo criterio do site-data: cache de 60 s (ISR) e espera maxima de 5 s, para
-// o backend fora do ar nao quebrar nem travar a pagina ou o build.
-const FETCH_OPTIONS = () =>
-  ({
-    next: { revalidate: 60 },
-    signal: AbortSignal.timeout(5000)
-  }) as RequestInit
+import { serverFetchOptions } from './server-fetch'
 
 const MAX_SLUG_LENGTH = 200
 const SITEMAP_PAGE_SIZE = 48
@@ -39,7 +32,7 @@ export async function getCatalogPage(
         page: params.page,
         limit: CATALOG_PAGE_SIZE
       },
-      FETCH_OPTIONS()
+      serverFetchOptions()
     )
     if (res.status !== 200 || !Array.isArray(res.data?.items)) {
       return { ok: false }
@@ -53,7 +46,7 @@ export async function getCatalogPage(
 // Categorias com peca publicada; vazio em falha (a listagem funciona sem os chips).
 export async function getCategories(): Promise<PublicCatalogCategoryDto[]> {
   try {
-    const res = await listPublicCategories(FETCH_OPTIONS())
+    const res = await listPublicCategories(serverFetchOptions())
     if (res.status !== 200 || !Array.isArray(res.data)) return []
     return res.data
   } catch {
@@ -73,7 +66,7 @@ export async function getCatalogItem(slug: string): Promise<CatalogItemResult> {
   try {
     const res = await getPublicCatalogItem(
       encodeURIComponent(slug),
-      FETCH_OPTIONS()
+      serverFetchOptions()
     )
     if (res.status === 200 && res.data?.slug) {
       return { state: 'found', item: res.data }
@@ -93,7 +86,7 @@ export async function listAllCatalogSlugs(): Promise<string[]> {
     for (let page = 1; page <= SITEMAP_MAX_PAGES; page++) {
       const res = await listPublicCatalog(
         { page, limit: SITEMAP_PAGE_SIZE },
-        FETCH_OPTIONS()
+        serverFetchOptions()
       )
       if (res.status !== 200 || !Array.isArray(res.data?.items)) return []
       slugs.push(...res.data.items.map((i) => i.slug))

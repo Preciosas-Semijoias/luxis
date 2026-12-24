@@ -7,6 +7,7 @@ import type { PublicOrderDto } from '@/api/model'
 import { checkSession, createOrder } from '@/lib/account-api'
 import { useSession } from '../account/SessionProvider'
 import { FormMessage } from '../account/fields'
+import { useCatalogScope } from '../scope/CatalogScopeProvider'
 import { isCouponDead } from '@/lib/cart'
 import { Button } from '../ui/Button'
 import { useCouponHintText } from './CouponField'
@@ -18,8 +19,6 @@ type Phase =
   | { name: 'loading' }
   | { name: 'done'; order: PublicOrderDto }
   | { name: 'error'; message: string }
-
-const CART_PATH = '/carrinho'
 
 // Fechar o carrinho: cria o pedido (só slug e quantidade vão no corpo; o
 // servidor cota o preço) e leva ao WhatsApp. A página do carrinho consulta a
@@ -40,6 +39,9 @@ export function CheckoutButton({
   onOutcome?: (outcome: 'placed' | 'notice') => void
 }) {
   const t = useTranslations('Cart.checkout')
+  const tc = useTranslations('Catalog')
+  const { code, href } = useCatalogScope()
+  const cartPath = href('/carrinho')
   const router = useRouter()
   const { status, setStatus } = useSession()
   const { items, removeMany, clear, coupon, setCoupon } = useCart()
@@ -47,7 +49,7 @@ export function CheckoutButton({
   const [phase, setPhase] = useState<Phase>({ name: 'idle' })
 
   const toLogin = () =>
-    router.push(`/conta/entrar?next=${encodeURIComponent(CART_PATH)}`)
+    router.push(`/conta/entrar?next=${encodeURIComponent(cartPath)}`)
 
   const click = async () => {
     if (items.length === 0) return
@@ -66,7 +68,8 @@ export function CheckoutButton({
 
     const result = await createOrder({
       items: items.map(({ slug, quantity }) => ({ slug, quantity })),
-      ...(coupon ? { coupon } : {})
+      ...(coupon ? { coupon } : {}),
+      ...(code ? { catalogCode: code } : {})
     })
     if (result.ok && result.data) {
       clear()
@@ -81,8 +84,12 @@ export function CheckoutButton({
     if (result.status === 409 && result.error === 'PROFILE_INCOMPLETE') {
       setPhase({ name: 'idle' })
       return router.push(
-        `/conta/criar?etapa=perfil&next=${encodeURIComponent(CART_PATH)}`
+        `/conta/criar?etapa=perfil&next=${encodeURIComponent(cartPath)}`
       )
+    }
+    if (result.status === 409 && result.error === 'CATALOG_UNAVAILABLE') {
+      // O link deixou de valer: nenhum pedido criado e o carrinho fica.
+      return setPhase({ name: 'error', message: tc('unavailable') })
     }
     if (result.status === 409 && result.error === 'ITEMS_UNAVAILABLE') {
       const listed = (result.data as { unavailableSlugs?: unknown } | null)

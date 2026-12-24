@@ -55,15 +55,19 @@ export function normalizeCatalogParams(raw: RawSearchParams): CatalogParams {
   }
 }
 
-// Link interno do catalogo; omite o que for padrao.
-export function catalogHref(params: Partial<CatalogParams>): string {
+// Link interno do catalogo; omite o que for padrao. `base` e a listagem do link
+// da revendedora (`/r/<codigo>`).
+export function catalogHref(
+  params: Partial<CatalogParams>,
+  base = '/catalogo'
+): string {
   const search = new URLSearchParams()
   if (params.category) search.set('category', params.category)
   if (params.campanha) search.set('campanha', params.campanha)
   if (params.q) search.set('q', params.q)
   if (params.page && params.page > 1) search.set('page', String(params.page))
   const query = search.toString()
-  return query ? `/catalogo?${query}` : '/catalogo'
+  return query ? `${base}?${query}` : base
 }
 
 export const totalPages = (total: number, limit = CATALOG_PAGE_SIZE) =>

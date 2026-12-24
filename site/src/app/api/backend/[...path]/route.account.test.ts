@@ -247,3 +247,24 @@ describe('proxy /api/backend: cache', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
+
+describe('proxy: catálogo da revendedora', () => {
+  it('não é cacheado', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response('{}', {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      )
+    )
+    const path = ['public', 'v1', 'reseller-catalogs', 'abcdefgh2345', 'items']
+    const res = await GET(
+      new NextRequest(`http://site.test/api/backend/${path.join('/')}/anel`),
+      { params: Promise.resolve({ path: [...path, 'anel'] }) }
+    )
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    vi.unstubAllGlobals()
+  })
+})

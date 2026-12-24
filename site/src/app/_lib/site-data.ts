@@ -2,14 +2,7 @@ import { getPublicSiteSettings, listPublicCatalogFeatured } from '@/api'
 import type { PublicCatalogItemDto } from '@/api/model'
 import { brand } from '@/config/brand'
 import { buildWhatsappUrl } from './whatsapp'
-
-// Cache de 60 s (ISR) e limite de espera: com o backend fora do ar o site
-// continua renderizando (e o build nao quebra nem trava).
-const FETCH_OPTIONS = () =>
-  ({
-    next: { revalidate: 60 },
-    signal: AbortSignal.timeout(5000)
-  }) as RequestInit
+import { serverFetchOptions } from './server-fetch'
 
 export type SiteSettings = {
   // Numero cru do backend (para montar links com mensagem); null se invalido/ausente.
@@ -28,7 +21,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
 // Configuracoes publicas do site; qualquer falha cai no fallback (brand.ts, sem WhatsApp).
 export async function getSiteSettings(): Promise<SiteSettings> {
   try {
-    const res = await getPublicSiteSettings(FETCH_OPTIONS())
+    const res = await getPublicSiteSettings(serverFetchOptions())
     if (res.status !== 200) return FALLBACK_SETTINGS
     const { adminWhatsapp, instagramUrl } = res.data
     const whatsappUrl = buildWhatsappUrl(adminWhatsapp)
@@ -49,7 +42,7 @@ export async function getFeaturedItems(
   limit = 4
 ): Promise<PublicCatalogItemDto[]> {
   try {
-    const res = await listPublicCatalogFeatured({ limit }, FETCH_OPTIONS())
+    const res = await listPublicCatalogFeatured({ limit }, serverFetchOptions())
     if (res.status !== 200 || !Array.isArray(res.data)) return []
     return res.data
   } catch {

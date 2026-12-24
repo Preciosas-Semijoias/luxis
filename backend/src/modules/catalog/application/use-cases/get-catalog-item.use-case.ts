@@ -1,4 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
+import type { UUID } from 'crypto'
 import type { PublicCatalogItemDto } from '@/modules/catalog/application/dtos/public-catalog.dto'
 import { resolveCatalogPromotions } from '@/modules/catalog/application/services/resolve-catalog-promotions'
 import { toPublicCatalogItem } from '@/modules/catalog/application/mappers/public-catalog.mapper'
@@ -19,8 +20,11 @@ export class GetCatalogItemUseCase {
   ) {}
 
   /** 404 igual para inexistente, não publicado ou indisponível (não revela qual). */
-  async execute(slug: string): Promise<PublicCatalogItemDto> {
-    const row = await this.repository.findBySlug(slug)
+  async execute(
+    slug: string,
+    resellerId?: UUID
+  ): Promise<PublicCatalogItemDto> {
+    const row = await this.repository.findBySlug(slug, resellerId)
     if (!row) throw new NotFoundException('Product not found')
     const promotions = await resolveCatalogPromotions(this.pricing, [row])
     return toPublicCatalogItem(row, promotions.get(row.modelId))

@@ -10,6 +10,7 @@ import { cn } from '../ui/cn'
 import { Container } from '../ui/Container'
 import { CartLink } from '../cart/CartLink'
 import { FavoritesLink } from '../favorites/FavoritesLink'
+import { useCatalogScope } from '../scope/CatalogScopeProvider'
 import { AccountNavLink } from './AccountNavLink'
 import { navItems } from './navItems'
 
@@ -31,8 +32,23 @@ export function Header() {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href)
+  const { code, invalidLink, href: scoped } = useCatalogScope()
+  const items = invalidLink
+    ? navItems.filter((item) => item.href !== '/catalogo')
+    : navItems
+
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/'
+    // No link, o catálogo é a raiz `/r/<código>`, que também contém o carrinho.
+    if (code && href === '/catalogo') {
+      const base = scoped(href)
+      return (
+        pathname === base ||
+        (pathname.startsWith(`${base}/`) && pathname !== scoped('/carrinho'))
+      )
+    }
+    return pathname.startsWith(scoped(href))
+  }
 
   const close = (restoreFocus = true) => {
     setOpen(false)
@@ -83,87 +99,95 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          aria-label={t('Header.homeLabel')}
-          className="inline-flex min-h-11 items-center gap-3 rounded-md"
-        >
-          <Image
-            src="/brand/avatar.webp"
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 rounded-full"
-          />
-          <span className="font-heading text-xl font-semibold text-primary sm:text-2xl">
-            {brand.name}
-          </span>
-        </Link>
-
-        <nav aria-label={t('Nav.label')} className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {navItems.map((item) => (
-              <li key={item.key}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={linkClasses(isActive(item.href))}
-                >
-                  {t(`Nav.${item.key}`)}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <AccountNavLink className={linkClasses(false)} />
-            </li>
-            <li>
-              <FavoritesLink
-                className={cn(linkClasses(isActive('/favoritos')), 'gap-0')}
-              />
-            </li>
-            <li>
-              <CartLink
-                className={cn(linkClasses(isActive('/carrinho')), 'gap-0')}
-              />
-            </li>
-          </ul>
-        </nav>
-
-        {/* Celular: o carrinho fica fora da gaveta para a contagem estar sempre visível. */}
-        <div className="ml-auto flex items-center gap-1 md:hidden">
-          <FavoritesLink className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-text hover:bg-secondary/60" />
-          <CartLink className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-text hover:bg-secondary/60" />
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-expanded={open}
-            aria-controls={drawerId}
-            aria-label={open ? t('Header.closeMenu') : t('Header.openMenu')}
-            onClick={() => (open ? close() : setOpen(true))}
-            className="inline-flex size-11 items-center justify-center rounded-md text-text hover:bg-secondary/60"
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+        <Container className="flex h-16 items-center justify-between gap-4">
+          <Link
+            href={scoped('/')}
+            aria-label={t('Header.homeLabel')}
+            className="inline-flex min-h-11 items-center gap-3 rounded-md"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              {open ? (
-                <path d="M6 6l12 12M18 6L6 18" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-      </Container>
+            <Image
+              src="/brand/avatar.webp"
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 rounded-full"
+            />
+            <span className="font-heading text-xl font-semibold text-primary sm:text-2xl">
+              {brand.name}
+            </span>
+          </Link>
 
-      {/* Gaveta mobile: sempre no DOM (aria-controls valido), `hidden` quando fechada. */}
+          <nav aria-label={t('Nav.label')} className="hidden md:block">
+            <ul className="flex items-center gap-1">
+              {items.map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href={scoped(item.href)}
+                    aria-current={isActive(item.href) ? 'page' : undefined}
+                    className={linkClasses(isActive(item.href))}
+                  >
+                    {t(`Nav.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <AccountNavLink className={linkClasses(false)} />
+              </li>
+              <li>
+                <FavoritesLink
+                  className={cn(linkClasses(isActive('/favoritos')), 'gap-0')}
+                />
+              </li>
+              {!invalidLink && (
+                <li>
+                  <CartLink
+                    className={cn(linkClasses(isActive('/carrinho')), 'gap-0')}
+                  />
+                </li>
+              )}
+            </ul>
+          </nav>
+
+          {/* Celular: o carrinho fica fora da gaveta para a contagem estar sempre visível. */}
+          <div className="ml-auto flex items-center gap-1 md:hidden">
+            <FavoritesLink className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-text hover:bg-secondary/60" />
+            {!invalidLink && (
+              <CartLink className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-text hover:bg-secondary/60" />
+            )}
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls={drawerId}
+              aria-label={open ? t('Header.closeMenu') : t('Header.openMenu')}
+              onClick={() => (open ? close() : setOpen(true))}
+              className="inline-flex size-11 items-center justify-center rounded-md text-text hover:bg-secondary/60"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                {open ? (
+                  <path d="M6 6l12 12M18 6L6 18" />
+                ) : (
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                )}
+              </svg>
+            </button>
+          </div>
+        </Container>
+      </header>
+
+      {/* Gaveta mobile: sempre no DOM (aria-controls valido), `hidden` quando
+          fechada. Fora do <header>: o backdrop-blur dele viraria o bloco de
+          referência dos filhos `fixed`. */}
       <div hidden={!open} className="md:hidden">
         <button
           type="button"
@@ -183,10 +207,10 @@ export function Header() {
         >
           <nav aria-label={t('Nav.label')}>
             <ul className="flex flex-col gap-1">
-              {navItems.map((item) => (
+              {items.map((item) => (
                 <li key={item.key}>
                   <Link
-                    href={item.href}
+                    href={scoped(item.href)}
                     aria-current={isActive(item.href) ? 'page' : undefined}
                     className={cn(
                       linkClasses(isActive(item.href)),
@@ -206,6 +230,6 @@ export function Header() {
           </nav>
         </div>
       </div>
-    </header>
+    </>
   )
 }

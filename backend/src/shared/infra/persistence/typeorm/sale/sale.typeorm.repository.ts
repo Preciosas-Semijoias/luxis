@@ -1,6 +1,12 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { DataSource, Repository, SelectQueryBuilder } from 'typeorm'
+import {
+  DataSource,
+  EntityManager,
+  Repository,
+  SelectQueryBuilder,
+  In
+} from 'typeorm'
 import { Sale } from '@/modules/sale/domain/entities/sale.entity'
 import {
   CustomerPurchaseFacts,
@@ -143,24 +149,28 @@ export class SaleTypeOrmRepository implements SaleRepository {
     }
   }
 
-  async update(sale: Sale): Promise<Sale> {
-    const updatedEntity = await this.persistWithProducts(sale)
-    return SaleMapper.toDomain(
-      updatedEntity,
-      sale.productIds,
-      sale.appliedPrices
-    )
+  async updateLocked(id: UUID, change: (current: Sale) => Sale): Promise<Sale> {
+    return await this.dataSource.transaction(async (manager) => {
+      const sale = change(await this.lockById(manager, id))
+      const entity = await this.persistWithProducts(manager, sale)
+      return SaleMapper.toDomain(entity, sale.productIds, sale.appliedPrices)
+    })
   }
 
   async create(sale: Sale): Promise<Sale> {
-    const savedEntity = await this.persistWithProducts(sale)
+    const savedEntity = await this.dataSource.transaction((manager) =>
+      this.persistWithProducts(manager, sale)
+    )
     return SaleMapper.toDomain(savedEntity, sale.productIds, sale.appliedPrices)
   }
 
   async findById(id: UUID): Promise<Sale | null> {
     const entity = await this.repository.findOne({ where: { id } })
     if (!entity) return null
-    const lines = await this.findLinesBySaleId(entity.id)
+    const lines = await this.findLinesBySaleId(
+      this.dataSource.manager,
+      entity.id
+    )
     return SaleMapper.toDomain(entity, lines.productIds, lines.appliedPrices)
   }
 
@@ -259,40 +269,86 @@ export class SaleTypeOrmRepository implements SaleRepository {
     return qb
   }
 
-  async delete(id: UUID): Promise<void> {
+  async delete(
+    id: UUID,
+    assertCanDelete: (current: Sale) => void
+  ): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
+      assertCanDelete(await this.lockById(manager, id))
       await manager.delete(SaleProductTypeOrmEntity, { saleId: id })
       await manager.delete(SaleTypeOrmEntity, { id })
     })
   }
 
-  private async persistWithProducts(sale: Sale): Promise<SaleTypeOrmEntity> {
-    return await this.dataSource.transaction(async (manager) => {
-      const entity = await manager.save(
-        SaleTypeOrmEntity,
-        SaleMapper.toTypeOrm(sale)
-      )
-      await manager.delete(SaleProductTypeOrmEntity, { saleId: sale.id })
-      await manager.save(
-        SaleProductTypeOrmEntity,
-        sale.productIds.map((productId, index) => ({
+  /** Lê a venda travando a linha até o fim da transação. */
+  private async lockById(manager: EntityManager, id: UUID): Promise<Sale> {
+    const entity = await manager.findOne(SaleTypeOrmEntity, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' }
+    })
+    if (!entity) throw new NotFoundException('Venda não encontrada.')
+    const lines = await this.findLinesBySaleId(manager, id)
+    return SaleMapper.toDomain(entity, lines.productIds, lines.appliedPrices)
+  }
+
+  private async persistWithProducts(
+    manager: EntityManager,
+    sale: Sale
+  ): Promise<SaleTypeOrmEntity> {
+    const entity = await manager.save(
+      SaleTypeOrmEntity,
+      SaleMapper.toTypeOrm(sale)
+    )
+    await this.syncLines(manager, sale)
+    return entity
+  }
+
+  /** Grava só as linhas que mudaram (o histórico registra cada uma). */
+  private async syncLines(manager: EntityManager, sale: Sale): Promise<void> {
+    const current = await manager.find(SaleProductTypeOrmEntity, {
+      where: { saleId: sale.id }
+    })
+    const before = new Map(current.map((line) => [line.productId, line]))
+    const wanted = new Set(sale.productIds)
+    const removed = current
+      .map((line) => line.productId)
+      .filter((id) => !wanted.has(id))
+    if (removed.length > 0) {
+      await manager.delete(SaleProductTypeOrmEntity, {
+        saleId: sale.id,
+        productId: In(removed)
+      })
+    }
+    const price = (value: string | null) =>
+      value === null ? null : Number(value)
+    for (const [position, productId] of sale.productIds.entries()) {
+      const appliedPrice = sale.appliedPrices.get(productId) ?? null
+      const line = before.get(productId)
+      if (!line) {
+        await manager.insert(SaleProductTypeOrmEntity, {
           saleId: sale.id,
           productId,
-          position: index,
-          appliedPrice: sale.appliedPrices.get(productId) ?? null
-        }))
-      )
-      return entity
-    })
+          position,
+          appliedPrice
+        })
+      } else if (
+        line.position !== position ||
+        price(line.appliedPrice) !== price(appliedPrice)
+      ) {
+        await manager.update(
+          SaleProductTypeOrmEntity,
+          { saleId: sale.id, productId },
+          { position, appliedPrice }
+        )
+      }
+    }
   }
 
   private async findLinesBySaleId(
+    manager: EntityManager,
     saleId: UUID
   ): Promise<{ productIds: UUID[]; appliedPrices: Map<UUID, string> }> {
-    const saleProductRepository = this.dataSource.getRepository(
-      SaleProductTypeOrmEntity
-    )
-    const saleProducts = await saleProductRepository.find({
+    const saleProducts = await manager.find(SaleProductTypeOrmEntity, {
       where: { saleId },
       order: { position: 'ASC' }
     })

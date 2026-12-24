@@ -30,10 +30,18 @@ export default async function ContactPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader title={t('title')} lead={placeholders.contact.lead} />
+      <PageHeader title={t('title')}>
+        <p className="max-w-prose text-lg" data-general-only>
+          {placeholders.contact.lead}
+        </p>
+        {/* Dentro do link não há canal da administração para escolher. */}
+        <p className="max-w-prose text-lg" data-link-only>
+          {t('linkText')}
+        </p>
+      </PageHeader>
       <Section>
         <Container className="grid gap-4 md:grid-cols-2">
-          <Card>
+          <Card data-general-only>
             <CardBody className="items-start gap-3">
               <h2 className="text-2xl font-semibold">{t('whatsappTitle')}</h2>
               <p>{t('whatsappText')}</p>
@@ -44,7 +52,7 @@ export default async function ContactPage({ params }: Props) {
               )}
             </CardBody>
           </Card>
-          <Card>
+          <Card data-general-only>
             <CardBody className="items-start gap-3">
               <h2 className="text-2xl font-semibold">{t('instagramTitle')}</h2>
               <p>{t('instagramText')}</p>

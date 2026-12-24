@@ -2,20 +2,22 @@
 
 ## Visao geral
 
-O sistema e um monorepo npm com dois workspaces:
+O sistema e um monorepo npm com tres workspaces:
 
 - `backend`: API NestJS, dominio, persistencia, autenticacao e jobs de suporte.
-- `frontend`: aplicacao Next.js com App Router, internacionalizacao e cliente React Query.
+- `frontend`: painel em Next.js com App Router, internacionalizacao e cliente React Query.
+- `site`: site institucional e catalogo publico, em Next.js.
 
 A comunicacao principal e HTTP/JSON. A sessao do navegador usa cookie JWT httpOnly; clientes nao-browser podem usar Bearer token conforme o contrato de autenticacao.
 
 ```mermaid
 flowchart LR
-  Browser[Frontend Next.js] -->|HTTP JSON + cookie| API[Backend NestJS]
+  Painel[Painel Next.js] -->|HTTP JSON + cookie| API[Backend NestJS]
+  Site[Site Next.js] -->|HTTP JSON| API
   API --> DB[(PostgreSQL)]
   API --> Cache[Cache Manager]
   API --> S3[S3 + CloudFront]
-  API --> MailerSend[MailerSend]
+  API --> Email[SES em producao, MailerSend simulado em dev]
   API --> OpenAPI[Swagger / OpenAPI]
 ```
 
@@ -121,6 +123,10 @@ A validacao definitiva da sessao permanece no backend. O middleware nao substitu
 
 ## Decisoes de infraestrutura
 
+- Producao e uma instancia EC2 unica com Docker Compose: o Caddy recebe 80/443 e repassa a `backend` (`api.`), `admin` (`app.`) e `site` (dominio e `www.`). O banco e um RDS privado; as fotos saem direto do CloudFront. Infraestrutura em `infra/`, operacao em [OPERATIONS.md](OPERATIONS.md#aws-runbook).
+- Painel e site falam com o backend pela rede interna do Compose (`BACKEND_URL`) e informam o IP do cliente com o `SITE_PROXY_SECRET`.
+- So o backend alcanca as credenciais AWS da maquina.
+- As imagens sao construidas no repositorio da marca; o deploy e manual e roda a migracao antes de trocar os conteineres.
 - PostgreSQL e o banco de producao.
 - SQLite e usado em cenarios de teste locais.
 - TypeORM permanece na linha `0.3.x`, pois a linha `1.x` altera APIs de driver, relacoes e selecoes usadas pelo projeto.

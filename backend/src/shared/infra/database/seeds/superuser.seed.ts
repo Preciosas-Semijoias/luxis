@@ -37,7 +37,7 @@ export class SuperuserSeed {
 
     const superuserEmail = new Email(this.appConfigService.getSuperuserEmail()!)
     const password = new Password(this.appConfigService.getSuperuserPassword()!)
-    const passwordHash = PasswordHash.generate(password)
+    const passwordHash = await PasswordHash.generate(password)
     const defaultAddress = new Address(
       'Rua do Sistema',
       1,
@@ -65,6 +65,7 @@ export class SuperuserSeed {
       existingUser.residence = new Residence(defaultAddress)
 
       const updatedUser = await this.userRepository.update(existingUser)
+      await this.userRepository.bumpTokenVersion(existingUser.id)
 
       return { id: updatedUser.id, email: updatedUser.email.getValue() }
     }

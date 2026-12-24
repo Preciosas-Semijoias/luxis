@@ -78,31 +78,54 @@ describe('MediaService.createUploadPolicy', () => {
     expect(exp).toBeLessThanOrEqual(before + 302)
   })
 
-  it('devolve segunda política para a miniatura (mesmo uuid, webp, 512 KB, 300 s)', async () => {
+  it('assina original, média e miniatura com o mesmo uuid e cache imutável', async () => {
     const { service } = build()
-    const before = Math.floor(Date.now() / 1000)
-    const out = await service.createUploadPolicy('image/png')
-    const uuid = out.key.slice('product-models/'.length, -'.png'.length)
-    expect(out.thumb.key).toBe(`product-models/${uuid}-thumb.webp`)
-    expect(out.thumb.publicUrl).toBe(`${BASE}/${out.thumb.key}`)
-    expect(out.thumb.publicUrl).toBe(thumbUrlFor(out.publicUrl))
-    expect(out.thumb.fields.key).toBe(out.thumb.key)
-    expect(out.thumb.fields['Content-Type']).toBe('image/webp')
-    expect(out.thumb.url).toContain('preciosas-media-test')
-    const policy = decodePolicy(out.thumb.fields)
-    expect(policy.conditions).toEqual(
-      expect.arrayContaining([
-        { bucket: 'preciosas-media-test' },
-        ['content-length-range', 1, 512 * 1024],
-        { 'Content-Type': 'image/webp' },
-        expect.objectContaining({ key: out.thumb.key })
-      ])
-    )
-    const exp = Math.floor(new Date(policy.expiration).getTime() / 1000)
-    expect(exp).toBeLessThanOrEqual(before + 302)
-    expect(exp).toBeGreaterThanOrEqual(before + 299)
-    expect(JSON.stringify(out.thumb)).not.toContain('segredo-de-teste')
+    const p = await service.createUploadPolicy('image/jpeg')
+    const id = p.key.replace('product-models/', '').replace('.jpg', '')
+    expect(p.medium.key).toBe(`product-models/${id}-medium.jpg`)
+    expect(p.thumb.key).toBe(`product-models/${id}-thumb.jpg`)
+    for (const part of [p, p.medium, p.thumb]) {
+      expect(part.fields['Cache-Control']).toBe(
+        'public, max-age=31536000, immutable'
+      )
+      expect(decodePolicy(part.fields).conditions).toEqual(
+        expect.arrayContaining([
+          { 'Cache-Control': 'public, max-age=31536000, immutable' }
+        ])
+      )
+    }
+    expect(p.medium.fields['Content-Type']).toBe('image/jpeg')
   })
+
+  it.each([
+    ['medium', 1536 * 1024],
+    ['thumb', 512 * 1024]
+  ] as const)(
+    'a política da variante %s limita jpeg, tamanho (%d bytes) e validade (300 s)',
+    async (variant, maxBytes) => {
+      const { service } = build()
+      const before = Math.floor(Date.now() / 1000)
+      const out = await service.createUploadPolicy('image/png')
+      const part = out[variant]
+      expect(part.publicUrl).toBe(`${BASE}/${part.key}`)
+      expect(part.fields.key).toBe(part.key)
+      expect(part.fields['Content-Type']).toBe('image/jpeg')
+      expect(part.url).toContain('preciosas-media-test')
+      const policy = decodePolicy(part.fields)
+      expect(policy.conditions).toEqual(
+        expect.arrayContaining([
+          { bucket: 'preciosas-media-test' },
+          ['content-length-range', 1, maxBytes],
+          { 'Content-Type': 'image/jpeg' },
+          expect.objectContaining({ key: part.key })
+        ])
+      )
+      const exp = Math.floor(new Date(policy.expiration).getTime() / 1000)
+      expect(exp).toBeLessThanOrEqual(before + 302)
+      expect(exp).toBeGreaterThanOrEqual(before + 299)
+      expect(JSON.stringify(part)).not.toContain('segredo-de-teste')
+    }
+  )
 
   it('nunca devolve a chave secreta', async () => {
     const { service } = build()
@@ -149,24 +172,25 @@ describe('MediaService.deleteByPublicUrl', () => {
     })
   })
 
-  it('apaga também a miniatura derivada (<uuid>-thumb.webp)', async () => {
+  it('apaga também a média e a miniatura derivadas', async () => {
     const { service, send } = build()
     await service.deleteByPublicUrl(`${BASE}/product-models/${UUID}.png`)
     const keys = send.mock.calls.map((c) => c[0].input.Key)
     expect(keys).toEqual([
       `product-models/${UUID}.png`,
-      `product-models/${UUID}-thumb.webp`
+      `product-models/${UUID}-medium.jpg`,
+      `product-models/${UUID}-thumb.jpg`
     ])
   })
 
-  it('erro ao apagar o original não impede apagar a miniatura (só log)', async () => {
+  it('erro ao apagar o original não impede apagar as variantes (só log)', async () => {
     const { service, send } = build()
     send.mockRejectedValueOnce(new Error('S3 fora'))
     await service.deleteByPublicUrl(`${BASE}/product-models/${UUID}.jpg`)
-    expect(send).toHaveBeenCalledTimes(2)
+    expect(send).toHaveBeenCalledTimes(3)
   })
 
-  it('URL legada (fora do padrão uuid) não gera apagamento de miniatura', async () => {
+  it('URL legada (fora do padrão uuid) não gera apagamento de variante', async () => {
     const { service, send } = build()
     await service.deleteByPublicUrl(`${BASE}/product-models/abc.jpg`)
     expect(send).toHaveBeenCalledTimes(1)
@@ -203,29 +227,30 @@ describe('MediaService.deleteByPublicUrl', () => {
 })
 
 describe('thumbUrlFor', () => {
-  it('converte <uuid>.<ext> em <uuid>-thumb.webp', () => {
+  it('converte <uuid>.<ext> em <uuid>-thumb.jpg', () => {
     for (const ext of ['jpg', 'png', 'webp']) {
       expect(thumbUrlFor(`${BASE}/product-models/${UUID}.${ext}`)).toBe(
-        `${BASE}/product-models/${UUID}-thumb.webp`
+        `${BASE}/product-models/${UUID}-thumb.jpg`
       )
     }
   })
   it('URL fora da convenção volta intacta', () => {
     expect(thumbUrlFor('https://x/legado.jpg')).toBe('https://x/legado.jpg')
-    expect(thumbUrlFor(`${BASE}/product-models/${UUID}-thumb.webp`)).toBe(
-      `${BASE}/product-models/${UUID}-thumb.webp`
-    )
+    for (const variant of ['medium', 'thumb']) {
+      const url = `${BASE}/product-models/${UUID}-${variant}.jpg`
+      expect(thumbUrlFor(url)).toBe(url)
+    }
   })
 })
 
 describe('MediaService.assertOwnUrl', () => {
-  it.each([`${BASE}/product-models/${UUID}-thumb.webp`])(
-    'a miniatura nunca é aceita como URL de entrada: %p',
-    (url) => {
-      const { service } = build()
-      expect(() => service.assertOwnUrl(url)).toThrow(BadRequestException)
-    }
-  )
+  it.each([
+    `${BASE}/product-models/${UUID}-medium.jpg`,
+    `${BASE}/product-models/${UUID}-thumb.jpg`
+  ])('a variante nunca é aceita como URL de entrada: %p', (url) => {
+    const { service } = build()
+    expect(() => service.assertOwnUrl(url)).toThrow(BadRequestException)
+  })
 
   it('aceita URL do base URL e recusa as de fora com 400', () => {
     const { service } = build()
@@ -292,13 +317,13 @@ describe('MediaService: endpoints em dev (Docker)', () => {
 })
 
 describe('MediaService: pasta de campanhas', () => {
-  it('createUploadPolicy(tipo, "campaigns") gera campaigns/<uuid>.<ext> e a miniatura na mesma pasta', async () => {
+  it('createUploadPolicy(tipo, "campaigns") gera campaigns/<uuid>.<ext> e as variantes na mesma pasta', async () => {
     const { service } = build()
     const out = await service.createUploadPolicy('image/webp', 'campaigns')
     expect(out.key).toMatch(/^campaigns\/[0-9a-f-]{36}\.webp$/)
     expect(out.publicUrl).toBe(`${BASE}/${out.key}`)
-    expect(out.thumb.key).toBe(out.key.replace(/\.webp$/, '-thumb.webp'))
-    expect(out.thumb.key.startsWith('campaigns/')).toBe(true)
+    expect(out.medium.key).toBe(out.key.replace(/\.webp$/, '-medium.jpg'))
+    expect(out.thumb.key).toBe(out.key.replace(/\.webp$/, '-thumb.jpg'))
     expect(out.fields.key).toBe(out.key)
   })
 
@@ -326,7 +351,7 @@ describe('MediaService: pasta de campanhas', () => {
       service.assertOwnUrl(`${BASE}/product-models/${UUID}.jpg`, 'campaigns')
     ).toThrow(BadRequestException)
     expect(() =>
-      service.assertOwnUrl(`${BASE}/campaigns/${UUID}-thumb.webp`, 'campaigns')
+      service.assertOwnUrl(`${BASE}/campaigns/${UUID}-thumb.jpg`, 'campaigns')
     ).toThrow(BadRequestException)
   })
 
@@ -337,19 +362,20 @@ describe('MediaService: pasta de campanhas', () => {
     )
   })
 
-  it('deleteByPublicUrl apaga o original e a miniatura de campaigns/', async () => {
+  it('deleteByPublicUrl apaga os três objetos de campaigns/', async () => {
     const { service, send } = build()
-    await service.deleteByPublicUrl(`${BASE}/campaigns/${UUID}.png`)
+    await service.deleteByPublicUrl(`${BASE}/campaigns/${UUID}.jpg`)
     const keys = send.mock.calls.map((c) => c[0].input.Key)
     expect(keys).toEqual([
-      `campaigns/${UUID}.png`,
-      `campaigns/${UUID}-thumb.webp`
+      `campaigns/${UUID}.jpg`,
+      `campaigns/${UUID}-medium.jpg`,
+      `campaigns/${UUID}-thumb.jpg`
     ])
   })
 
   it('thumbUrlFor converte também campaigns/<uuid>.<ext>', () => {
     expect(thumbUrlFor(`${BASE}/campaigns/${UUID}.jpg`)).toBe(
-      `${BASE}/campaigns/${UUID}-thumb.webp`
+      `${BASE}/campaigns/${UUID}-thumb.jpg`
     )
   })
 })

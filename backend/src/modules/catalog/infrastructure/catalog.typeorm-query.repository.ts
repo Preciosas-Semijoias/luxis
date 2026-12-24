@@ -79,31 +79,41 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
    * unidade disponível usam IN (semi-join) em vez de EXISTS correlacionado:
    * o plano no Postgres é o mesmo e roda também no pg-mem dos testes.
    */
-  private visibleModels(): SelectQueryBuilder<ProductModelTypeOrmEntity> {
-    return (
-      this.dataSource
-        .createQueryBuilder()
-        .from(ProductModelTypeOrmEntity, 'pm')
-        .innerJoin(CategoryTypeOrmEntity, 'c', 'c.id = pm.category_id')
-        // NULL <= :now é NULL (falso): o IS NOT NULL é implícito e o Postgres ainda
-        // casa o índice parcial IDX_product_models_published_at.
-        .where('pm.published_at <= :now', { now: new Date() })
-        // USED = modelo que já recebeu peças (o estado normal de quem tem estoque);
-        // só ARCHIVED sai do catálogo.
-        .andWhere('pm.status IN (:...modelStatuses)', {
-          modelStatuses: CATALOG_VISIBLE_MODEL_STATUSES
-        })
-        .andWhere('c.status = :categoryStatus', {
-          categoryStatus: CategoryStatus.ACTIVE
-        })
-        .andWhere(
-          'pm.id IN (SELECT i.product_model_id FROM product_model_images i)'
-        )
-        .andWhere(
-          'pm.id IN (SELECT p.model_id FROM products p WHERE p.status IN (:...availableStatuses))',
-          { availableStatuses: CATALOG_AVAILABLE_STATUSES }
-        )
-    )
+  private visibleModels(
+    resellerId?: UUID
+  ): SelectQueryBuilder<ProductModelTypeOrmEntity> {
+    const qb = this.dataSource
+      .createQueryBuilder()
+      .from(ProductModelTypeOrmEntity, 'pm')
+      .innerJoin(CategoryTypeOrmEntity, 'c', 'c.id = pm.category_id')
+      // NULL <= :now é NULL (falso): o IS NOT NULL é implícito e o Postgres ainda
+      // casa o índice parcial IDX_product_models_published_at.
+      .where('pm.published_at <= :now', { now: new Date() })
+      // USED = modelo que já recebeu peças (o estado normal de quem tem estoque);
+      // só ARCHIVED sai do catálogo.
+      .andWhere('pm.status IN (:...modelStatuses)', {
+        modelStatuses: CATALOG_VISIBLE_MODEL_STATUSES
+      })
+      .andWhere('c.status = :categoryStatus', {
+        categoryStatus: CategoryStatus.ACTIVE
+      })
+      .andWhere(
+        'pm.id IN (SELECT i.product_model_id FROM product_model_images i)'
+      )
+      .andWhere(
+        'pm.id IN (SELECT p.model_id FROM products p WHERE p.status IN (:...availableStatuses))',
+        { availableStatuses: CATALOG_AVAILABLE_STATUSES }
+      )
+    // Link da revendedora: além da regra geral, uma unidade com ela.
+    if (resellerId) {
+      qb.andWhere(
+        `pm.id IN (SELECT rp.model_id FROM inventory_products ip
+           JOIN products rp ON rp.id = ip.product_id
+          WHERE ip.reseller_id = :resellerId AND rp.status = :assigned)`,
+        { resellerId, assigned: ProductStatus.ASSIGNED }
+      )
+    }
+    return qb
   }
 
   private selectItem(qb: SelectQueryBuilder<ProductModelTypeOrmEntity>) {
@@ -171,7 +181,7 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
   async list(
     filter: CatalogListFilter
   ): Promise<{ items: CatalogItemRow[]; total: number }> {
-    const qb = this.visibleModels()
+    const qb = this.visibleModels(filter.resellerId)
     if (filter.categoryId) {
       qb.andWhere('pm.category_id = :categoryId', {
         categoryId: filter.categoryId
@@ -223,8 +233,13 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
     return this.hydrate(rows)
   }
 
-  async findBySlug(slug: string): Promise<CatalogItemRow | null> {
-    const bySlug = await this.findVisibleBy('pm.slug = :slug', { slug })
+  async findBySlug(
+    slug: string,
+    resellerId?: UUID
+  ): Promise<CatalogItemRow | null> {
+    const visible = (condition: string, params: Record<string, unknown>) =>
+      this.findVisibleBy(condition, params, resellerId)
+    const bySlug = await visible('pm.slug = :slug', { slug })
     if (bySlug) return bySlug
     // Link antigo de um modelo unido a outro: resolve para o que sobrou (o item
     // traz o slug canônico, e o site redireciona). Só vale se o sobrevivente
@@ -233,14 +248,14 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
       .getRepository(ProductModelMergeTypeOrmEntity)
       .findOne({ where: { oldSlug: slug }, order: { mergedAt: 'DESC' } })
     if (merge) {
-      return this.findVisibleBy('pm.id = :keptId', { keptId: merge.keptId })
+      return visible('pm.id = :keptId', { keptId: merge.keptId })
     }
     // Slug que o admin trocou depois de publicar: o alias leva ao modelo.
     const renamed = await this.dataSource
       .getRepository(ProductModelSlugHistoryTypeOrmEntity)
       .findOne({ where: { slug } })
     if (!renamed) return null
-    return this.findVisibleBy('pm.id = :modelId', {
+    return visible('pm.id = :modelId', {
       modelId: renamed.productModelId
     })
   }
@@ -289,10 +304,11 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
 
   private async findVisibleBy(
     condition: string,
-    params: Record<string, unknown>
+    params: Record<string, unknown>,
+    resellerId?: UUID
   ): Promise<CatalogItemRow | null> {
     const rows = await this.selectItem(
-      this.visibleModels().andWhere(condition, params)
+      this.visibleModels(resellerId).andWhere(condition, params)
     )
       .limit(1)
       .getRawMany<RawItem>()
@@ -358,8 +374,8 @@ export class CatalogTypeOrmQueryRepository implements CatalogQueryRepository {
     }))
   }
 
-  async listCategories(): Promise<CatalogCategoryRow[]> {
-    const rows = await this.visibleModels()
+  async listCategories(resellerId?: UUID): Promise<CatalogCategoryRow[]> {
+    const rows = await this.visibleModels(resellerId)
       .select('c.id', 'id')
       .addSelect('c.name', 'name')
       .groupBy('c.id')

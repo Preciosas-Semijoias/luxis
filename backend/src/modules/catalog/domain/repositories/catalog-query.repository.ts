@@ -36,6 +36,8 @@ export interface CatalogListFilter {
   /** Slug da campanha: só peças com promoção vigente ligada a ela (vazio se não estiver ativa em `campaignNow`). */
   campaignSlug?: string
   campaignNow?: Date
+  /** Escopo do link: só peças com unidade ASSIGNED no estoque desta revendedora. */
+  resellerId?: UUID
   page: number
   limit: number
 }
@@ -46,7 +48,7 @@ export interface CatalogQueryRepository {
     filter: CatalogListFilter
   ): Promise<{ items: CatalogItemRow[]; total: number }>
   featured(limit: number): Promise<CatalogItemRow[]>
-  findBySlug(slug: string): Promise<CatalogItemRow | null>
+  findBySlug(slug: string, resellerId?: UUID): Promise<CatalogItemRow | null>
   /** Itens visíveis com esses slugs vivos (sem seguir slug antigo), na ordem pedida. */
   findBySlugs(slugs: string[]): Promise<CatalogItemRow[]>
   /**
@@ -56,7 +58,7 @@ export interface CatalogQueryRepository {
   findByFormerSlugs(
     slugs: string[]
   ): Promise<{ formerSlug: string; row: CatalogItemRow }[]>
-  listCategories(): Promise<CatalogCategoryRow[]>
+  listCategories(resellerId?: UUID): Promise<CatalogCategoryRow[]>
   /** Preço dos modelos hoje visíveis no site (mesma regra de visibilidade do catálogo). */
   findVisibleByModelIds(ids: UUID[]): Promise<ModelPriceRow[]>
   /** Preço dos modelos pelos ids, sem olhar visibilidade (ex.: arquivados). */

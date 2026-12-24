@@ -1,3 +1,5 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import type { PublicCatalogItemDto } from '@/api/model'
@@ -5,6 +7,7 @@ import { ProductPhoto } from '@/components/ui/ProductPhoto'
 import { photoObjectPosition } from '@/lib/photo'
 import { CardAddButton } from '../cart/CardAddButton'
 import { FavoriteButton } from '../favorites/FavoriteButton'
+import { useCatalogScope } from '../scope/CatalogScopeProvider'
 import { PromoPrice } from './PromoPrice'
 
 // Cartão da listagem: foto, nome e preço levam à peça (link); o botão de
@@ -18,7 +21,8 @@ export function ProductCard({
   priority?: boolean
 }) {
   const [image, hoverImage] = item.images
-  const href = `/catalogo/${encodeURIComponent(item.slug)}`
+  const scope = useCatalogScope()
+  const href = scope.href(`/catalogo/${encodeURIComponent(item.slug)}`)
   const sizes = '(min-width: 1024px) 25vw, 50vw'
 
   return (

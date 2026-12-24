@@ -7,6 +7,15 @@ export const COUPON_MAX_LENGTH = 40
 export const CART_MAX_ITEMS = 20
 export const CART_MAX_QUANTITY = 20
 
+// No link da revendedora, carrinho e cupom são separados dos gerais.
+export function cartStorageKeys(code: string | null) {
+  const suffix = code ? `:r:${code}` : ''
+  return {
+    cart: `${CART_STORAGE_KEY}${suffix}`,
+    coupon: `${COUPON_STORAGE_KEY}${suffix}`
+  }
+}
+
 export type CartItem = { slug: string; quantity: number }
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/

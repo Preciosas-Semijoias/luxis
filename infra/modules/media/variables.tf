@@ -5,7 +5,7 @@ variable "name_prefix" {
 }
 
 variable "task_role_name" {
-  description = "Nome do papel IAM da tarefa do backend (recebe PutObject/DeleteObject em product-models/* e campaigns/*). Vazio (perfil free, sem backend) não cria política nem anexo."
+  description = "Nome do papel IAM da instância, usado pelo backend (recebe PutObject/DeleteObject em product-models/* e campaigns/*). Vazio (perfil free, sem backend) não cria política nem anexo."
   type        = string
   default     = ""
 }

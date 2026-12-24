@@ -153,7 +153,7 @@ export class AppConfigService {
     })
   }
 
-  /** Segredo do proxy do site; sem ele o `x-preciosas-client-ip` é sempre ignorado. */
+  /** Segredo dos proxies do site e do painel; sem ele o `x-preciosas-client-ip` é sempre ignorado. */
   getSiteProxySecret(): string | undefined {
     return this.config.get<string>('SITE_PROXY_SECRET') || undefined
   }

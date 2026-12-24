@@ -14,7 +14,7 @@ output "public_base_url" {
 }
 
 output "task_policy_arn" {
-  description = "ARN da política IAM anexada ao papel da tarefa (vazio sem backend)."
+  description = "ARN da política IAM anexada ao papel da instância (vazio sem backend)."
   value       = local.attach ? aws_iam_policy.task[0].arn : ""
 }
 
@@ -55,7 +55,7 @@ output "task_policy_count" {
 }
 
 output "task_policy_attachment_count" {
-  description = "Quantidade de anexos ao papel da tarefa."
+  description = "Quantidade de anexos ao papel da instância."
   value       = length(aws_iam_role_policy_attachment.task)
 }
 
@@ -67,4 +67,9 @@ output "task_policy_json" {
 output "cors_allowed_origins" {
   description = "Origens do CORS do bucket."
   value       = one(aws_s3_bucket_cors_configuration.media.cors_rule).allowed_origins
+}
+
+output "price_class" {
+  description = "Classe de preço do CloudFront (define os pontos de presença)."
+  value       = aws_cloudfront_distribution.media.price_class
 }

@@ -13,6 +13,8 @@ import { GetUserProductsUseCase } from '@/modules/user/application/use-cases/get
 import { UserTypeOrmRepository } from '@/shared/infra/persistence/typeorm/user/user.typeorm.repository'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { UserTypeOrmEntity } from '@/shared/infra/persistence/typeorm/user/user.typeorm.entity'
+import { PasswordResetRequestTypeOrmRepository } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.repository'
+import { PasswordResetRequestTypeOrmEntity } from '@/shared/infra/persistence/typeorm/auth/password-reset-requests/password-reset-requests.typeorm.entity'
 import { AppModule } from '@/app.module'
 import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factory'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -36,7 +38,8 @@ import { GetAllPendingUserUseCase } from '@/modules/user/application/use-cases/g
       UserTypeOrmEntity,
       InventoryTypeOrmEntity,
       ProductTypeOrmEntity,
-      ProductModelTypeOrmEntity
+      ProductModelTypeOrmEntity,
+      PasswordResetRequestTypeOrmEntity
     ]),
     forwardRef(() => AppModule),
     GeocodingModule
@@ -60,6 +63,10 @@ import { GetAllPendingUserUseCase } from '@/modules/user/application/use-cases/g
     UpdateOrdersOptInUseCase,
     UserLocationService,
     { provide: 'UserRepository', useClass: UserTypeOrmRepository },
+    {
+      provide: 'PasswordResetRequestRepository',
+      useClass: PasswordResetRequestTypeOrmRepository
+    },
     { provide: 'InventoryService', useClass: InventoryService },
     { provide: 'InventoryRepository', useClass: InventoryTypeOrmRepository },
     { provide: 'ProductRepository', useClass: ProductTypeOrmRepository },

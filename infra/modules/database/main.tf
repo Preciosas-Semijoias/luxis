@@ -1,4 +1,5 @@
-# RDS PostgreSQL 16 do perfil standard. Senha gerenciada pelo RDS (Secrets Manager).
+# RDS PostgreSQL 16 do perfil standard. Senha gerada pelo Terraform e guardada no SSM:
+# a gerenciada pelo RDS gira a cada 7 dias e o backend só a lê ao subir.
 # prevent_destroy: voltar ao perfil free (count 1 -> 0) NÃO destrói o banco; exige ação manual consciente.
 
 resource "aws_db_subnet_group" "main" {
@@ -33,6 +34,27 @@ resource "aws_db_parameter_group" "main" {
   }
 }
 
+resource "random_password" "db" {
+  length  = 48
+  special = false
+}
+
+resource "aws_ssm_parameter" "db_password" {
+  #checkov:skip=CKV_AWS_337:usa a chave gerenciada alias/aws/ssm (gratuita), sem CMK propria
+  name  = "/${var.name_prefix}/prod/db-password"
+  type  = "SecureString"
+  tier  = "Standard"
+  value = random_password.db.result
+}
+
+# Criado antes da instância: se o RDS criar o grupo sozinho, ele fica sem retenção.
+resource "aws_cloudwatch_log_group" "postgresql" {
+  #checkov:skip=CKV_AWS_158:sem KMS proprio (custo)
+  #checkov:skip=CKV_AWS_338:retencao de 30 dias por custo (nao 1 ano)
+  name              = "/aws/rds/instance/${var.name_prefix}-db/postgresql"
+  retention_in_days = 30
+}
+
 resource "aws_db_instance" "main" {
   #checkov:skip=CKV_AWS_157:Multi-AZ desligado por custo (decisao registrada na spec 4.1/4.2); backup de 7 dias cobre a recuperacao
   #checkov:skip=CKV_AWS_118:Enhanced Monitoring desligado por custo; metricas padrao do CloudWatch e alarmes bastam
@@ -41,6 +63,10 @@ resource "aws_db_instance" "main" {
   identifier     = "${var.name_prefix}-db"
   engine         = "postgres"
   engine_version = "16"
+  # O padrão da AWS inscreve o banco no suporte estendido, que passa a ser cobrado sozinho (US$ 146/mês ou
+  # mais nesta classe) em 2029-03-01, fim do suporte padrão do 16. Desligado, a AWS atualiza a versão maior.
+  engine_lifecycle_support = "open-source-rds-extended-support-disabled"
+
   instance_class = var.instance_class
 
   allocated_storage = var.allocated_storage
@@ -53,8 +79,8 @@ resource "aws_db_instance" "main" {
   username = var.master_username
   port     = 5432
 
-  # Senha gerada e guardada pelo RDS no Secrets Manager (nunca passa pelo Terraform nem pelo estado).
-  manage_master_user_password = true
+  # Fica no estado remoto (cifrado); os consumidores leem do SSM.
+  password = random_password.db.result
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [var.security_group_id]
@@ -73,7 +99,23 @@ resource "aws_db_instance" "main" {
   performance_insights_enabled    = false
   enabled_cloudwatch_logs_exports = ["postgresql"]
 
+  depends_on = [aws_cloudwatch_log_group.postgresql]
+
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Senha do usuário da aplicação (sem posse das tabelas). Quem cria o usuário é a migração.
+resource "random_password" "db_app" {
+  length  = 48
+  special = false
+}
+
+resource "aws_ssm_parameter" "db_app_password" {
+  #checkov:skip=CKV_AWS_337:usa a chave gerenciada alias/aws/ssm (gratuita), sem CMK propria
+  name  = "/${var.name_prefix}/prod/db-app-password"
+  type  = "SecureString"
+  tier  = "Standard"
+  value = random_password.db_app.result
 }

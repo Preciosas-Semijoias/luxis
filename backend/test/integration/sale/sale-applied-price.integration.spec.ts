@@ -190,7 +190,7 @@ d('venda com preço aplicado (Postgres real)', () => {
 
     sale.productIds = [b, c]
     sale.appliedPrices = new Map()
-    await repo.update(sale)
+    await repo.updateLocked(sale.id, () => sale)
     expect((await repo.findById(sale.id))?.appliedPrices.size).toBe(0)
     const rows = await ds.query(
       `SELECT product_id FROM sale_products WHERE sale_id = $1 AND applied_price IS NOT NULL`,
@@ -212,7 +212,7 @@ d('venda com preço aplicado (Postgres real)', () => {
     await repo.create(sale)
 
     sale.productIds = [a, c]
-    await repo.update(sale)
+    await repo.updateLocked(sale.id, () => sale)
 
     const read = await repo.findById(sale.id)
     expect(read?.productIds).toEqual([a, c])

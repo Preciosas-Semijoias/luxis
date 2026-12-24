@@ -76,7 +76,8 @@ export function createCognitoPort(settings: CognitoSettings): CognitoPort {
       clientId,
       clientSecret: settings.clientSecret,
       userPoolId,
-      verifier
+      verifier,
+      assumeVerifiedWhenAbsent: true
     })
   }
 
@@ -84,7 +85,7 @@ export function createCognitoPort(settings: CognitoSettings): CognitoPort {
     settings.issuer ??
     `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`
   return new AwsCognitoAdapter({
-    // Credenciais pela cadeia padrão (papel da tarefa ECS na AWS).
+    // Credenciais pela cadeia padrão (papel da instância na AWS).
     client: new CognitoIdentityProviderClient({ region }),
     clientId,
     clientSecret: settings.clientSecret,

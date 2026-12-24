@@ -244,6 +244,7 @@ export class FakeCognitoAdapter implements CognitoPort {
     return {
       sub: user.sub,
       email: user.email,
+      emailVerified: user.confirmed,
       confirmed: user.confirmed,
       createdAt: user.createdAt
     }

@@ -76,226 +76,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getAllBatchesResponse200 = {
-  data: GetBatchDto[]
-  status: 200
-}
-
-export type getAllBatchesResponse401 = {
-  data: void
-  status: 401
-}
-
-export type getAllBatchesResponse403 = {
-  data: void
-  status: 403
-}
-
-export type getAllBatchesResponseSuccess = (getAllBatchesResponse200) & {
-  headers: Headers;
-};
-export type getAllBatchesResponseError = (getAllBatchesResponse401 | getAllBatchesResponse403) & {
-  headers: Headers;
-};
-
-export type getAllBatchesResponse = (getAllBatchesResponseSuccess | getAllBatchesResponseError)
-
-export const getGetAllBatchesUrl = () => {
-
-
-
-
-  return `/batches`
-}
-
-/**
- * @summary Get all batches
- */
-export const getAllBatches = async ( options?: Parameters<typeof customInstance>[1]): Promise<getAllBatchesResponse> => {
-
-  return customInstance<getAllBatchesResponse>(getGetAllBatchesUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetAllBatchesQueryKey = () => {
-    return [
-    `/batches`
-    ] as const;
-    }
-
-
-export const getGetAllBatchesQueryOptions = <TData = Awaited<ReturnType<typeof getAllBatches>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetAllBatchesQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllBatches>>> = ({ signal }) => getAllBatches({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetAllBatchesQueryResult = NonNullable<Awaited<ReturnType<typeof getAllBatches>>>
-export type GetAllBatchesQueryError = ErrorType<void>
-
-
-/** @summary Get all batches */
-export function useGetAllBatches<TData = Awaited<ReturnType<typeof getAllBatches>>, TError = ErrorType<void>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getAllBatches>>,
-          TError,
-          Awaited<ReturnType<typeof getAllBatches>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Get all batches */
-export function useGetAllBatches<TData = Awaited<ReturnType<typeof getAllBatches>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getAllBatches>>,
-          TError,
-          Awaited<ReturnType<typeof getAllBatches>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Get all batches */
-export function useGetAllBatches<TData = Awaited<ReturnType<typeof getAllBatches>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Get all batches */
-export function useGetAllBatches<TData = Awaited<ReturnType<typeof getAllBatches>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetAllBatchesQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export type createBatchResponse201 = {
-  data: Batch
-  status: 201
-}
-
-export type createBatchResponse401 = {
-  data: void
-  status: 401
-}
-
-export type createBatchResponse403 = {
-  data: void
-  status: 403
-}
-
-export type createBatchResponseSuccess = (createBatchResponse201) & {
-  headers: Headers;
-};
-export type createBatchResponseError = (createBatchResponse401 | createBatchResponse403) & {
-  headers: Headers;
-};
-
-export type createBatchResponse = (createBatchResponseSuccess | createBatchResponseError)
-
-export const getCreateBatchUrl = () => {
-
-
-
-
-  return `/batches`
-}
-
-/**
- * @summary Create a new batch
- */
-export const createBatch = async (createBatchDto: CreateBatchDto, options?: Parameters<typeof customInstance>[1]): Promise<createBatchResponse> => {
-
-  return customInstance<createBatchResponse>(getCreateBatchUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createBatchDto)
-  }
-);}
-
-
-
-
-
-export const getCreateBatchMutationKey = () => ['createBatch'] as const;
-
-export const getCreateBatchMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext> => {
-
-const mutationKey = getCreateBatchMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBatch>>, CreateBatchMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createBatch(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateBatchMutationResult = NonNullable<Awaited<ReturnType<typeof createBatch>>>
-    export type CreateBatchMutationBody = CreateBatchDto
-    export type CreateBatchMutationError = ErrorType<void>
-    export type CreateBatchMutationVariables = {data: CreateBatchDto}
-
-    /** @summary Create a new batch */
-export const useCreateBatch = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createBatch>>,
-        TError,
-        CreateBatchMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateBatchMutationOptions(options), queryClient);
-    }
-    export type getBatchesPageResponse200 = {
+export type getBatchesPageResponse200 = {
   data: BatchPageResponseDto
   status: 200
 }
@@ -773,4 +554,99 @@ export const useDeleteBatch = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteBatchMutationOptions(options), queryClient);
+    }
+    export type createBatchResponse201 = {
+  data: Batch
+  status: 201
+}
+
+export type createBatchResponse401 = {
+  data: void
+  status: 401
+}
+
+export type createBatchResponse403 = {
+  data: void
+  status: 403
+}
+
+export type createBatchResponseSuccess = (createBatchResponse201) & {
+  headers: Headers;
+};
+export type createBatchResponseError = (createBatchResponse401 | createBatchResponse403) & {
+  headers: Headers;
+};
+
+export type createBatchResponse = (createBatchResponseSuccess | createBatchResponseError)
+
+export const getCreateBatchUrl = () => {
+
+
+
+
+  return `/batches`
+}
+
+/**
+ * @summary Create a new batch
+ */
+export const createBatch = async (createBatchDto: CreateBatchDto, options?: Parameters<typeof customInstance>[1]): Promise<createBatchResponse> => {
+
+  return customInstance<createBatchResponse>(getCreateBatchUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createBatchDto)
+  }
+);}
+
+
+
+
+
+export const getCreateBatchMutationKey = () => ['createBatch'] as const;
+
+export const getCreateBatchMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext> => {
+
+const mutationKey = getCreateBatchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBatch>>, CreateBatchMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBatchMutationResult = NonNullable<Awaited<ReturnType<typeof createBatch>>>
+    export type CreateBatchMutationBody = CreateBatchDto
+    export type CreateBatchMutationError = ErrorType<void>
+    export type CreateBatchMutationVariables = {data: CreateBatchDto}
+
+    /** @summary Create a new batch */
+export const useCreateBatch = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatch>>, TError,CreateBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createBatch>>,
+        TError,
+        CreateBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateBatchMutationOptions(options), queryClient);
     }

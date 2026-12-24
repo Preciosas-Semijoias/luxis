@@ -106,7 +106,7 @@ export class CampaignController {
     summary:
       'Pre-signed POST to upload a campaign image straight to the media bucket',
     description:
-      'Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + miniatura `-thumb.webp`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.',
+      'Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + variantes `-medium.jpg` e `-thumb.jpg`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.',
     operationId: 'createCampaignImageUploadUrl'
   })
   @ApiBody({ type: CreateImageUploadUrlDto })

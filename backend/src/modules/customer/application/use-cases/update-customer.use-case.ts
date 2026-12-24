@@ -1,4 +1,10 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException
+} from '@nestjs/common'
+import { Role } from '@/modules/user/domain/enums/user-role.enum'
 import { CustomerRepository } from '@/modules/customer/domain/repositories/customer.repository'
 import { UpdateCustomerDto } from '@/modules/customer/application/dtos/update-customer.dto'
 import { Customer } from '@/modules/customer/domain/entities/customer.entity'
@@ -37,6 +43,14 @@ export class UpdateCustomerUseCase {
     const existingCustomer = await this.customerRepository.findById(id)
     if (!existingCustomer) {
       throw new NotFoundException('Customer not found')
+    }
+
+    // Cadastro único entre revendedoras: quem tem conta no site cuida dos
+    // próprios dados.
+    if (user.role === Role.RESELLER && existingCustomer.cognitoSub) {
+      throw new ForbiddenException(
+        'Esta cliente tem conta no site: só ela altera os próprios dados.'
+      )
     }
 
     // withContact preserva os dados de conta (e-mail, CPF protegido, etc.)

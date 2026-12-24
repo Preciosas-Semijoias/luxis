@@ -16,6 +16,13 @@ export function publicationState(
 
 const DEFAULT_SITE_URL = 'http://localhost:3002'
 
+function siteBase(rawBase: string | undefined): string {
+  const raw = rawBase?.trim()
+  return raw && /^https?:\/\//.test(raw)
+    ? raw.replace(/\/+$/, '')
+    : DEFAULT_SITE_URL
+}
+
 /**
  * Endereço público do modelo no site (`/catalogo/<slug>`). Mesma convenção do
  * `site/`: `NEXT_PUBLIC_SITE_URL` (http/https) ou o padrão local, sem barra
@@ -26,8 +33,13 @@ export function siteCatalogUrl(
   rawBase: string | undefined = process.env.NEXT_PUBLIC_SITE_URL
 ): string | null {
   if (!slug) return null
-  const raw = rawBase?.trim()
-  const base =
-    raw && /^https?:\/\//.test(raw) ? raw.replace(/\/+$/, '') : DEFAULT_SITE_URL
-  return `${base}/catalogo/${encodeURIComponent(slug)}`
+  return `${siteBase(rawBase)}/catalogo/${encodeURIComponent(slug)}`
+}
+
+/** Endereço do catálogo da revendedora no site (`/r/<código>`). */
+export function siteResellerCatalogUrl(
+  code: string,
+  rawBase: string | undefined = process.env.NEXT_PUBLIC_SITE_URL
+): string {
+  return `${siteBase(rawBase)}/r/${encodeURIComponent(code)}`
 }

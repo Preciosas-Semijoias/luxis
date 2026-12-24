@@ -141,6 +141,8 @@ export type DataTableProps<TData extends RowData> = {
   storageKey?: string
   isLoading?: boolean
   searchPlaceholder?: string
+  /** Esconde a busca (consultas que o servidor não faz por texto). */
+  hideSearch?: boolean
   /** Nome base do .xlsx exportado. */
   exportFileName: string
   initialSorting?: SortingState
@@ -250,6 +252,7 @@ export function DataTable<TData extends RowData>({
   storageKey,
   isLoading,
   searchPlaceholder,
+  hideSearch,
   exportFileName,
   initialSorting,
   initialColumnVisibility,
@@ -1179,16 +1182,18 @@ export function DataTable<TData extends RowData>({
               )}
             >
               {view.label}
-              <span
-                className={cn(
-                  'rounded-full px-1.5 text-[10px] tabular',
-                  viewId === view.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted'
-                )}
-              >
-                {viewCounts[view.id]}
-              </span>
+              {viewCounts[view.id] !== undefined && (
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 text-[10px] tabular',
+                    viewId === view.id
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted'
+                  )}
+                >
+                  {viewCounts[view.id]}
+                </span>
+              )}
               {viewId === view.id && (
                 <motion.span
                   layoutId={`view-underline-${storageKey ?? exportFileName}`}
@@ -1204,6 +1209,7 @@ export function DataTable<TData extends RowData>({
         <DataTableToolbar
           table={table}
           searchPlaceholder={searchPlaceholder}
+          hideSearch={hideSearch}
           density={prefs.density}
           onDensityChange={setPref('density')}
           layout={layout}

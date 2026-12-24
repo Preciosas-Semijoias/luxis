@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderIntl } from '../test-utils'
 import { CartProvider, useCart } from './CartProvider'
 import { CheckoutButton } from './CheckoutButton'
+import { CatalogScopeProvider } from '../scope/CatalogScopeProvider'
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }))
+const route = vi.hoisted(() => ({ pathname: '/' }))
 vi.mock('next/navigation', () => ({
+  usePathname: () => route.pathname,
   useRouter: () => ({ push: nav.push, replace: vi.fn() })
 }))
 
@@ -321,5 +324,76 @@ describe('CheckoutButton com cupom', () => {
     expect(await screen.findByText('Cupom não encontrado.')).toBeTruthy()
     expect(window.localStorage.getItem('preciosas-cart-coupon:v1')).toBeNull()
     expect(stored()).toHaveLength(3)
+  })
+})
+
+describe('CheckoutButton no link da revendedora', () => {
+  const CODE = 'abcdefgh2345'
+  const key = `preciosas-cart:v1:r:${CODE}`
+  const NEXT = `%2Fr%2F${CODE}%2Fcarrinho`
+  const linkStored = () => JSON.parse(window.localStorage.getItem(key) ?? '[]')
+  const renderLink = () => {
+    window.localStorage.setItem(key, JSON.stringify(CART))
+    return renderIntl(
+      <CatalogScopeProvider>
+        <CartProvider>
+          <CheckoutButton />
+        </CartProvider>
+      </CatalogScopeProvider>
+    )
+  }
+  beforeEach(() => {
+    window.sessionStorage.clear()
+    route.pathname = `/r/${CODE}/carrinho`
+  })
+  afterEach(() => {
+    route.pathname = '/'
+    window.sessionStorage.clear()
+  })
+
+  it('envia catalogCode e limpa só o carrinho do link', async () => {
+    window.localStorage.setItem('preciosas-cart:v1', JSON.stringify(CART))
+    api.createOrder.mockResolvedValue(
+      res(201, { code: 'ABC123', waUrl: WA, assignedTo: {} })
+    )
+    renderLink()
+    closeOrder()
+    await screen.findByRole('link', { name: 'Abrir o WhatsApp' })
+    expect(api.createOrder).toHaveBeenCalledWith({
+      items: CART,
+      catalogCode: CODE
+    })
+    expect(linkStored()).toEqual([])
+    expect(stored()).toHaveLength(3)
+  })
+
+  it('sem sessão manda para next=/r/<code>/carrinho', async () => {
+    session.status = 'anonymous'
+    renderLink()
+    closeOrder()
+    await waitFor(() =>
+      expect(nav.push).toHaveBeenCalledWith(`/conta/entrar?next=${NEXT}`)
+    )
+  })
+
+  it('perfil incompleto também volta ao carrinho do link', async () => {
+    api.createOrder.mockResolvedValue(res(409, null, 'PROFILE_INCOMPLETE'))
+    renderLink()
+    closeOrder()
+    await waitFor(() =>
+      expect(nav.push).toHaveBeenCalledWith(
+        `/conta/criar?etapa=perfil&next=${NEXT}`
+      )
+    )
+  })
+
+  it('CATALOG_UNAVAILABLE mostra o aviso e mantém o carrinho', async () => {
+    api.createOrder.mockResolvedValue(res(409, null, 'CATALOG_UNAVAILABLE'))
+    renderLink()
+    closeOrder()
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Este catálogo não está mais disponível. Fale com quem te enviou.'
+    )
+    expect(linkStored()).toHaveLength(3)
   })
 })

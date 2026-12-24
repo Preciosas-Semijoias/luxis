@@ -23,6 +23,7 @@ import type {
   ListPublicCatalogBySlugsParams,
   ListPublicCatalogFeaturedParams,
   ListPublicCatalogParams,
+  ListPublicResellerCatalogItemsParams,
   MeExportDto,
   MeProfileDto,
   MeUpdateDto,
@@ -34,6 +35,7 @@ import type {
   PublicCatalogPageDto,
   PublicOrderDto,
   PublicRegionStockDto,
+  PublicResellerCatalogDto,
   PublicSiteSettingsDto
 } from '../model';
 
@@ -1428,7 +1430,7 @@ export const getCreatePublicOrderUrl = () => {
 }
 
 /**
- * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).
+ * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE). Com `catalogCode`, o pedido vai para a dona do link e a idempotência vale só dentro dele.
  * @summary Request contact about a catalog item (creates the order and routes it)
  */
 export const createPublicOrder = async (createOrderDto: CreateOrderDto, options?: RequestInit): Promise<createPublicOrderResponse> => {
@@ -1595,6 +1597,213 @@ export const getActiveCampaign = async ( options?: RequestInit): Promise<getActi
 
   const data: getActiveCampaignResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getActiveCampaignResponse
+}
+
+
+export type getPublicResellerCatalogResponse200 = {
+  data: PublicResellerCatalogDto
+  status: 200
+}
+
+export type getPublicResellerCatalogResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPublicResellerCatalogResponseSuccess = (getPublicResellerCatalogResponse200) & {
+  headers: Headers;
+};
+export type getPublicResellerCatalogResponseError = (getPublicResellerCatalogResponse404) & {
+  headers: Headers;
+};
+
+export type getPublicResellerCatalogResponse = (getPublicResellerCatalogResponseSuccess | getPublicResellerCatalogResponseError)
+
+export const getGetPublicResellerCatalogUrl = (code: string,) => {
+
+
+
+
+  return `${process.env.BACKEND_URL ?? 'http://localhost:3000'}/public/v1/reseller-catalogs/${code}`
+}
+
+/**
+ * @summary Get a reseller catalog link
+ */
+export const getPublicResellerCatalog = async (code: string, options?: RequestInit): Promise<getPublicResellerCatalogResponse> => {
+
+  const res = await fetch(getGetPublicResellerCatalogUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPublicResellerCatalogResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPublicResellerCatalogResponse
+}
+
+
+export type listPublicResellerCatalogItemsResponse200 = {
+  data: PublicCatalogPageDto
+  status: 200
+}
+
+export type listPublicResellerCatalogItemsResponse404 = {
+  data: void
+  status: 404
+}
+
+export type listPublicResellerCatalogItemsResponseSuccess = (listPublicResellerCatalogItemsResponse200) & {
+  headers: Headers;
+};
+export type listPublicResellerCatalogItemsResponseError = (listPublicResellerCatalogItemsResponse404) & {
+  headers: Headers;
+};
+
+export type listPublicResellerCatalogItemsResponse = (listPublicResellerCatalogItemsResponseSuccess | listPublicResellerCatalogItemsResponseError)
+
+export const getListPublicResellerCatalogItemsUrl = (code: string,
+    params?: ListPublicResellerCatalogItemsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${process.env.BACKEND_URL ?? 'http://localhost:3000'}/public/v1/reseller-catalogs/${code}/items?${stringifiedParams}` : `${process.env.BACKEND_URL ?? 'http://localhost:3000'}/public/v1/reseller-catalogs/${code}/items`
+}
+
+/**
+ * @summary List the reseller's available items (paginated)
+ */
+export const listPublicResellerCatalogItems = async (code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: RequestInit): Promise<listPublicResellerCatalogItemsResponse> => {
+
+  const res = await fetch(getListPublicResellerCatalogItemsUrl(code,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPublicResellerCatalogItemsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listPublicResellerCatalogItemsResponse
+}
+
+
+export type getPublicResellerCatalogItemResponse200 = {
+  data: PublicCatalogItemDto
+  status: 200
+}
+
+export type getPublicResellerCatalogItemResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPublicResellerCatalogItemResponseSuccess = (getPublicResellerCatalogItemResponse200) & {
+  headers: Headers;
+};
+export type getPublicResellerCatalogItemResponseError = (getPublicResellerCatalogItemResponse404) & {
+  headers: Headers;
+};
+
+export type getPublicResellerCatalogItemResponse = (getPublicResellerCatalogItemResponseSuccess | getPublicResellerCatalogItemResponseError)
+
+export const getGetPublicResellerCatalogItemUrl = (code: string,
+    slug: string,) => {
+
+
+
+
+  return `${process.env.BACKEND_URL ?? 'http://localhost:3000'}/public/v1/reseller-catalogs/${code}/items/${slug}`
+}
+
+/**
+ * @summary Get one of the reseller's available items by slug
+ */
+export const getPublicResellerCatalogItem = async (code: string,
+    slug: string, options?: RequestInit): Promise<getPublicResellerCatalogItemResponse> => {
+
+  const res = await fetch(getGetPublicResellerCatalogItemUrl(code,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPublicResellerCatalogItemResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPublicResellerCatalogItemResponse
+}
+
+
+export type listPublicResellerCatalogCategoriesResponse200 = {
+  data: PublicCatalogCategoryDto[]
+  status: 200
+}
+
+export type listPublicResellerCatalogCategoriesResponse404 = {
+  data: void
+  status: 404
+}
+
+export type listPublicResellerCatalogCategoriesResponseSuccess = (listPublicResellerCatalogCategoriesResponse200) & {
+  headers: Headers;
+};
+export type listPublicResellerCatalogCategoriesResponseError = (listPublicResellerCatalogCategoriesResponse404) & {
+  headers: Headers;
+};
+
+export type listPublicResellerCatalogCategoriesResponse = (listPublicResellerCatalogCategoriesResponseSuccess | listPublicResellerCatalogCategoriesResponseError)
+
+export const getListPublicResellerCatalogCategoriesUrl = (code: string,) => {
+
+
+
+
+  return `${process.env.BACKEND_URL ?? 'http://localhost:3000'}/public/v1/reseller-catalogs/${code}/categories`
+}
+
+/**
+ * @summary List categories of the reseller's available items
+ */
+export const listPublicResellerCatalogCategories = async (code: string, options?: RequestInit): Promise<listPublicResellerCatalogCategoriesResponse> => {
+
+  const res = await fetch(getListPublicResellerCatalogCategoriesUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPublicResellerCatalogCategoriesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listPublicResellerCatalogCategoriesResponse
 }
 
 

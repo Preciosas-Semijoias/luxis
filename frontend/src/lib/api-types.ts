@@ -18,7 +18,6 @@ export type ParamsWithMandatoryPeriodDto =
 
 export type BatchProductDto = components['schemas']['GetBatchProductDto']
 export type Batch = components['schemas']['Batch']
-export type GetAllBatches = paths['/batches']['get']
 export type GetOneBatch = paths['/batches/{id}']['get']
 export type PostBatch = paths['/batches']['post']
 export type GetBatch = paths['/batches/{id}']['get']

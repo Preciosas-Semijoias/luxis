@@ -8,7 +8,7 @@ output "name_servers" {
   value       = aws_route53_zone.main.name_servers
 }
 
-output "certificate_arn" {
-  description = "ARN do certificado ACM já validado (usado pelo listener 443 do ALB)."
-  value       = aws_acm_certificate_validation.main.certificate_arn
+output "app_record_names" {
+  description = "Nomes que apontam para a instância."
+  value       = [for r in aws_route53_record.app : r.name]
 }

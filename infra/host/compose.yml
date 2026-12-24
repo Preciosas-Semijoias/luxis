@@ -1,0 +1,133 @@
+# Pilha da instância única: Caddy (TLS), backend, painel e site. Quem roda isto é o deploy.sh, a partir
+# de /opt/preciosas; o .env ao lado (escrito por ele, sem segredo) guarda as variáveis da versão no ar.
+# Segredos: /run/preciosas/*.env (tmpfs, 0600), escritos pelo render-env.sh.
+name: preciosas
+
+x-comum: &comum
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# Quem envia é o daemon, com o papel da instância. Sem bloquear o contêiner se o CloudWatch atrasar.
+x-awslogs: &awslogs
+  awslogs-region: ${AWS_REGION:?}
+  mode: non-blocking
+  max-buffer-size: 4m
+
+services:
+  caddy:
+    <<: *comum
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["80:80", "443:443"]
+    environment:
+      PRECIOSAS_DOMAIN: ${PRECIOSAS_DOMAIN:?}
+      # Vazio em produção (HTTPS automático); o ensaio local usa "http://".
+      PRECIOSAS_ESQUEMA: ${PRECIOSAS_ESQUEMA:-}
+      # Só para o Compose recriar o contêiner quando o Caddyfile mudar.
+      CADDYFILE_SHA: ${CADDYFILE_SHA:-}
+    volumes:
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: { create_host_path: false }
+      # Certificados e conta do Let's Encrypt.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # Painel e site falam com o backend direto (BACKEND_URL). O alias faz o endereço público da API
+        # resolver para o Caddy também aqui dentro, sem sair pela internet.
+        aliases: ["api.${PRECIOSAS_DOMAIN:?}"]
+    logging:
+      driver: awslogs
+      options:
+        <<: *awslogs
+        awslogs-group: /preciosas/caddy
+
+  backend:
+    <<: *comum
+    image: ${PRECIOSAS_BACKEND_IMAGE:?}
+    env_file: &env_backend
+      # raw: sem interpretar $, aspas nem # dentro dos segredos.
+      - path: ${PRECIOSAS_RUN:-/run/preciosas}/backend.env
+        format: raw
+    volumes: &ca_do_banco
+      - type: bind
+        source: ./rds-ca.pem
+        target: /etc/preciosas/rds-ca.pem
+        read_only: true
+        bind: { create_host_path: false }
+    networks:
+      default:
+        # Único endereço que alcança os metadados da instância (imds-block.sh).
+        ipv4_address: 172.28.0.10
+    logging:
+      driver: awslogs
+      options:
+        <<: *awslogs
+        awslogs-group: /preciosas/backend
+
+  admin:
+    <<: *comum
+    image: ${PRECIOSAS_ADMIN_IMAGE:?}
+    env_file:
+      - path: ${PRECIOSAS_RUN:-/run/preciosas}/admin.env
+        format: raw
+    networks:
+      default:
+        ipv4_address: 172.28.0.11
+    logging:
+      driver: awslogs
+      options:
+        <<: *awslogs
+        awslogs-group: /preciosas/admin
+
+  site:
+    <<: *comum
+    image: ${PRECIOSAS_SITE_IMAGE:?}
+    env_file:
+      - path: ${PRECIOSAS_RUN:-/run/preciosas}/site.env
+        format: raw
+    networks:
+      default:
+        ipv4_address: 172.28.0.12
+    logging:
+      driver: awslogs
+      options:
+        <<: *awslogs
+        awslogs-group: /preciosas/site
+
+  # Tarefa avulsa (não sobe com a pilha). Serviço à parte porque `compose run backend` pediria o IP fixo do
+  # backend que está no ar e falharia com "Address already in use". Sem IP fixo, não alcança os metadados.
+  migracao:
+    <<: *comum
+    image: ${PRECIOSAS_BACKEND_IMAGE:?}
+    profiles: [tarefas]
+    restart: "no"
+    command: npm run prod:migration:run
+    # Administrador do banco: só esta tarefa recebe.
+    env_file:
+      - path: ${PRECIOSAS_RUN:-/run/preciosas}/migracao.env
+        format: raw
+    volumes: *ca_do_banco
+    logging:
+      driver: awslogs
+      options:
+        <<: *awslogs
+        awslogs-group: /preciosas/migrations
+
+networks:
+  default:
+    ipam:
+      config:
+        # Os IPs automáticos saem da metade de cima: ninguém recebe por acaso o 172.28.0.10.
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1
+          ip_range: 172.28.0.128/25
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -42,6 +42,7 @@ import type {
   ListPublicCatalogBySlugsParams,
   ListPublicCatalogFeaturedParams,
   ListPublicCatalogParams,
+  ListPublicResellerCatalogItemsParams,
   MeExportDto,
   MeProfileDto,
   MeUpdateDto,
@@ -53,6 +54,7 @@ import type {
   PublicCatalogPageDto,
   PublicOrderDto,
   PublicRegionStockDto,
+  PublicResellerCatalogDto,
   PublicSiteSettingsDto
 } from '../model';
 
@@ -2899,7 +2901,7 @@ export const getCreatePublicOrderUrl = () => {
 }
 
 /**
- * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).
+ * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE). Com `catalogCode`, o pedido vai para a dona do link e a idempotência vale só dentro dele.
  * @summary Request contact about a catalog item (creates the order and routes it)
  */
 export const createPublicOrder = async (createOrderDto: CreateOrderDto, options?: Parameters<typeof customInstance>[1]): Promise<createPublicOrderResponse> => {
@@ -2952,7 +2954,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreatePublicOrderMutationVariables = {data: CreateOrderDto}
 
     /**
- * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).
+ * Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE). Com `catalogCode`, o pedido vai para a dona do link e a idempotência vale só dentro dele.
  * @summary Request contact about a catalog item (creates the order and routes it)
  */
 export const useCreatePublicOrder = <TError = ErrorType<void>,
@@ -3273,6 +3275,505 @@ export function useGetActiveCampaign<TData = Awaited<ReturnType<typeof getActive
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetActiveCampaignQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getPublicResellerCatalogResponse200 = {
+  data: PublicResellerCatalogDto
+  status: 200
+}
+
+export type getPublicResellerCatalogResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPublicResellerCatalogResponseSuccess = (getPublicResellerCatalogResponse200) & {
+  headers: Headers;
+};
+export type getPublicResellerCatalogResponseError = (getPublicResellerCatalogResponse404) & {
+  headers: Headers;
+};
+
+export type getPublicResellerCatalogResponse = (getPublicResellerCatalogResponseSuccess | getPublicResellerCatalogResponseError)
+
+export const getGetPublicResellerCatalogUrl = (code: string,) => {
+
+
+
+
+  return `/public/v1/reseller-catalogs/${code}`
+}
+
+/**
+ * @summary Get a reseller catalog link
+ */
+export const getPublicResellerCatalog = async (code: string, options?: Parameters<typeof customInstance>[1]): Promise<getPublicResellerCatalogResponse> => {
+
+  return customInstance<getPublicResellerCatalogResponse>(getGetPublicResellerCatalogUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicResellerCatalogQueryKey = (code: string,) => {
+    return [
+    `/public/v1/reseller-catalogs/${code}`
+    ] as const;
+    }
+
+
+export const getGetPublicResellerCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError = ErrorType<void>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicResellerCatalogQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicResellerCatalog>>> = ({ signal }) => getPublicResellerCatalog(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicResellerCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicResellerCatalog>>>
+export type GetPublicResellerCatalogQueryError = ErrorType<void>
+
+
+/** @summary Get a reseller catalog link */
+export function useGetPublicResellerCatalog<TData = Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError = ErrorType<void>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicResellerCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicResellerCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a reseller catalog link */
+export function useGetPublicResellerCatalog<TData = Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicResellerCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicResellerCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a reseller catalog link */
+export function useGetPublicResellerCatalog<TData = Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a reseller catalog link */
+export function useGetPublicResellerCatalog<TData = Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicResellerCatalogQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listPublicResellerCatalogItemsResponse200 = {
+  data: PublicCatalogPageDto
+  status: 200
+}
+
+export type listPublicResellerCatalogItemsResponse404 = {
+  data: void
+  status: 404
+}
+
+export type listPublicResellerCatalogItemsResponseSuccess = (listPublicResellerCatalogItemsResponse200) & {
+  headers: Headers;
+};
+export type listPublicResellerCatalogItemsResponseError = (listPublicResellerCatalogItemsResponse404) & {
+  headers: Headers;
+};
+
+export type listPublicResellerCatalogItemsResponse = (listPublicResellerCatalogItemsResponseSuccess | listPublicResellerCatalogItemsResponseError)
+
+export const getListPublicResellerCatalogItemsUrl = (code: string,
+    params?: ListPublicResellerCatalogItemsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/public/v1/reseller-catalogs/${code}/items?${stringifiedParams}` : `/public/v1/reseller-catalogs/${code}/items`
+}
+
+/**
+ * @summary List the reseller's available items (paginated)
+ */
+export const listPublicResellerCatalogItems = async (code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: Parameters<typeof customInstance>[1]): Promise<listPublicResellerCatalogItemsResponse> => {
+
+  return customInstance<listPublicResellerCatalogItemsResponse>(getListPublicResellerCatalogItemsUrl(code,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicResellerCatalogItemsQueryKey = (code: string,
+    params?: ListPublicResellerCatalogItemsParams,) => {
+    return [
+    `/public/v1/reseller-catalogs/${code}/items`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPublicResellerCatalogItemsQueryOptions = <TData = Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError = ErrorType<void>>(code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicResellerCatalogItemsQueryKey(code,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>> = ({ signal }) => listPublicResellerCatalogItems(code,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPublicResellerCatalogItemsQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>>
+export type ListPublicResellerCatalogItemsQueryError = ErrorType<void>
+
+
+/** @summary List the reseller's available items (paginated) */
+export function useListPublicResellerCatalogItems<TData = Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError = ErrorType<void>>(
+ code: string,
+    params: undefined |  ListPublicResellerCatalogItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicResellerCatalogItems>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicResellerCatalogItems>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the reseller's available items (paginated) */
+export function useListPublicResellerCatalogItems<TData = Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError = ErrorType<void>>(
+ code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicResellerCatalogItems>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicResellerCatalogItems>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the reseller's available items (paginated) */
+export function useListPublicResellerCatalogItems<TData = Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError = ErrorType<void>>(
+ code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the reseller's available items (paginated) */
+export function useListPublicResellerCatalogItems<TData = Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError = ErrorType<void>>(
+ code: string,
+    params?: ListPublicResellerCatalogItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogItems>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPublicResellerCatalogItemsQueryOptions(code,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getPublicResellerCatalogItemResponse200 = {
+  data: PublicCatalogItemDto
+  status: 200
+}
+
+export type getPublicResellerCatalogItemResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPublicResellerCatalogItemResponseSuccess = (getPublicResellerCatalogItemResponse200) & {
+  headers: Headers;
+};
+export type getPublicResellerCatalogItemResponseError = (getPublicResellerCatalogItemResponse404) & {
+  headers: Headers;
+};
+
+export type getPublicResellerCatalogItemResponse = (getPublicResellerCatalogItemResponseSuccess | getPublicResellerCatalogItemResponseError)
+
+export const getGetPublicResellerCatalogItemUrl = (code: string,
+    slug: string,) => {
+
+
+
+
+  return `/public/v1/reseller-catalogs/${code}/items/${slug}`
+}
+
+/**
+ * @summary Get one of the reseller's available items by slug
+ */
+export const getPublicResellerCatalogItem = async (code: string,
+    slug: string, options?: Parameters<typeof customInstance>[1]): Promise<getPublicResellerCatalogItemResponse> => {
+
+  return customInstance<getPublicResellerCatalogItemResponse>(getGetPublicResellerCatalogItemUrl(code,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicResellerCatalogItemQueryKey = (code: string,
+    slug: string,) => {
+    return [
+    `/public/v1/reseller-catalogs/${code}/items/${slug}`
+    ] as const;
+    }
+
+
+export const getGetPublicResellerCatalogItemQueryOptions = <TData = Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError = ErrorType<void>>(code: string,
+    slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicResellerCatalogItemQueryKey(code,slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>> = ({ signal }) => getPublicResellerCatalogItem(code,slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined && slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicResellerCatalogItemQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>>
+export type GetPublicResellerCatalogItemQueryError = ErrorType<void>
+
+
+/** @summary Get one of the reseller's available items by slug */
+export function useGetPublicResellerCatalogItem<TData = Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError = ErrorType<void>>(
+ code: string,
+    slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicResellerCatalogItem>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicResellerCatalogItem>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get one of the reseller's available items by slug */
+export function useGetPublicResellerCatalogItem<TData = Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError = ErrorType<void>>(
+ code: string,
+    slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicResellerCatalogItem>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicResellerCatalogItem>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get one of the reseller's available items by slug */
+export function useGetPublicResellerCatalogItem<TData = Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError = ErrorType<void>>(
+ code: string,
+    slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get one of the reseller's available items by slug */
+export function useGetPublicResellerCatalogItem<TData = Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError = ErrorType<void>>(
+ code: string,
+    slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicResellerCatalogItem>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicResellerCatalogItemQueryOptions(code,slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listPublicResellerCatalogCategoriesResponse200 = {
+  data: PublicCatalogCategoryDto[]
+  status: 200
+}
+
+export type listPublicResellerCatalogCategoriesResponse404 = {
+  data: void
+  status: 404
+}
+
+export type listPublicResellerCatalogCategoriesResponseSuccess = (listPublicResellerCatalogCategoriesResponse200) & {
+  headers: Headers;
+};
+export type listPublicResellerCatalogCategoriesResponseError = (listPublicResellerCatalogCategoriesResponse404) & {
+  headers: Headers;
+};
+
+export type listPublicResellerCatalogCategoriesResponse = (listPublicResellerCatalogCategoriesResponseSuccess | listPublicResellerCatalogCategoriesResponseError)
+
+export const getListPublicResellerCatalogCategoriesUrl = (code: string,) => {
+
+
+
+
+  return `/public/v1/reseller-catalogs/${code}/categories`
+}
+
+/**
+ * @summary List categories of the reseller's available items
+ */
+export const listPublicResellerCatalogCategories = async (code: string, options?: Parameters<typeof customInstance>[1]): Promise<listPublicResellerCatalogCategoriesResponse> => {
+
+  return customInstance<listPublicResellerCatalogCategoriesResponse>(getListPublicResellerCatalogCategoriesUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicResellerCatalogCategoriesQueryKey = (code: string,) => {
+    return [
+    `/public/v1/reseller-catalogs/${code}/categories`
+    ] as const;
+    }
+
+
+export const getListPublicResellerCatalogCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError = ErrorType<void>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicResellerCatalogCategoriesQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>> = ({ signal }) => listPublicResellerCatalogCategories(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPublicResellerCatalogCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>>
+export type ListPublicResellerCatalogCategoriesQueryError = ErrorType<void>
+
+
+/** @summary List categories of the reseller's available items */
+export function useListPublicResellerCatalogCategories<TData = Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError = ErrorType<void>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List categories of the reseller's available items */
+export function useListPublicResellerCatalogCategories<TData = Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List categories of the reseller's available items */
+export function useListPublicResellerCatalogCategories<TData = Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List categories of the reseller's available items */
+export function useListPublicResellerCatalogCategories<TData = Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicResellerCatalogCategories>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPublicResellerCatalogCategoriesQueryOptions(code,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

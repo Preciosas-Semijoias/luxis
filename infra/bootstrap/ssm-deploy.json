@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Deploy do sistema: roda /opt/preciosas/deploy.sh com o SHA de um commit, e nada mais.",
+  "parameters": {
+    "sha": {
+      "type": "String",
+      "description": "SHA completo (40 hexadecimais) do commit cujas imagens já estão no ECR.",
+      "allowedPattern": "^[0-9a-f]{40}$",
+      "interpolationType": "ENV_VAR"
+    }
+  },
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deploy",
+      "precondition": { "StringEquals": ["platformType", "Linux"] },
+      "inputs": {
+        "timeoutSeconds": "1800",
+        "runCommand": ["/opt/preciosas/deploy.sh \"{{ sha }}\""]
+      }
+    }
+  ]
+}

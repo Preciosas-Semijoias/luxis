@@ -80,6 +80,13 @@ class InMemoryUserRepository extends UserRepository {
     return user
   }
 
+  async bumpTokenVersion(id: UUID): Promise<number> {
+    const user = await this.findById(id)
+    if (!user) throw new Error('User not found')
+    user.tokenVersion += 1
+    return user.tokenVersion
+  }
+
   async updateRole(id: UUID, role: Role, status?: UserStatus): Promise<User> {
     const user = await this.findById(id)
 
@@ -193,6 +200,21 @@ class InMemoryPasswordResetRequestRepository
     this.requests.delete(id)
   }
 
+  async closeOpenByUserId(userId: UUID): Promise<void> {
+    for (const request of this.requests.values()) {
+      if (
+        request.userId === userId &&
+        [
+          PasswordResetRequestStatus.PENDING,
+          PasswordResetRequestStatus.APPROVED
+        ].includes(request.status)
+      ) {
+        request.status = PasswordResetRequestStatus.REJECTED
+        request.rejectedAt = new Date()
+      }
+    }
+  }
+
   clear() {
     this.requests.clear()
   }
@@ -302,7 +324,7 @@ describe('Password reset flow (integration)', () => {
         new Name(params.surname),
         new PhoneNumber('12912345678'),
         new Email(params.email),
-        PasswordHash.generate(new Password(params.password)),
+        await PasswordHash.generate(new Password(params.password)),
         params.role,
         new Residence(
           new Address(

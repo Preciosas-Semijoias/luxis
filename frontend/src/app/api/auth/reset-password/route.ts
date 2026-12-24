@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'
+import { backendUrl, clientIpHeaders } from '@/lib/backend-server'
+import { MAX_AUTH_BODY_BYTES, readWriteBody } from '@/lib/write-guard'
 
 export async function POST(request: NextRequest) {
+  const { body, rejected } = await readWriteBody(request, MAX_AUTH_BODY_BYTES)
+  if (rejected) return rejected
+
   try {
-    const { token, password } = await request.json()
+    const { token, password } = JSON.parse(body)
 
     if (!token || !password) {
       return NextResponse.json(
@@ -13,17 +16,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const response = await fetch(`${API_URL}/api/auth/reset-password`, {
+    const response = await fetch(`${backendUrl()}/auth/reset-password`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...clientIpHeaders(request)
       },
-      body: JSON.stringify({ token, password })
+      body: JSON.stringify({ token, newPassword: password })
     })
 
     if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.message || 'Erro ao redefinir senha')
+      return NextResponse.json(
+        { message: 'Erro ao processar solicitação' },
+        { status: response.status }
+      )
     }
 
     return NextResponse.json(

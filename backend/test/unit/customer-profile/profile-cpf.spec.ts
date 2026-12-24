@@ -175,9 +175,12 @@ describe('CPF no perfil', () => {
     it('exige e-mail verificado na conta (Cognito) para vincular', async () => {
       await seedLegacy(h, CPF_A)
       const { email, sub } = await h.signUp()
-      jest
-        .spyOn(h.cognito, 'adminGetUserBySub')
-        .mockResolvedValue({ sub, email, confirmed: false })
+      jest.spyOn(h.cognito, 'adminGetUserBySub').mockResolvedValue({
+        sub,
+        email,
+        emailVerified: true,
+        confirmed: false
+      })
       const token = h.cognito.issueAccessToken(sub, email)
       const res = await h.patch(`preciosas_session=${token}`, {
         ...BASE_BODY,
@@ -185,6 +188,24 @@ describe('CPF no perfil', () => {
       })
       expect(res.statusCode).toBe(409)
       expect(res.json().message).toBe(GENERIC)
+    })
+
+    it('e-mail trocado no Cognito sem verificação não vincula nem é gravado', async () => {
+      const antiga = await seedLegacy(h, CPF_A)
+      const { sub, cookie } = await h.signUp()
+      jest.spyOn(h.cognito, 'adminGetUserBySub').mockResolvedValue({
+        sub,
+        email: 'vitima@exemplo.test',
+        emailVerified: false,
+        confirmed: true
+      })
+      const vinculo = await h.patch(cookie, { ...BASE_BODY, cpf: CPF_A })
+      expect(vinculo.statusCode).toBe(409)
+      const novo = await h.patch(cookie, BASE_BODY)
+      expect(novo.statusCode).toBe(400)
+      expect(h.repo.store.size).toBe(1)
+      expect(h.repo.store.get(antiga.id)?.email).toBeUndefined()
+      expect(await h.repo.findByEmail('vitima@exemplo.test')).toBeNull()
     })
 
     it('linha antiga que já tem conta não é vinculada de novo', async () => {

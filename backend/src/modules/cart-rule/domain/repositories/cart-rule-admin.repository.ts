@@ -55,7 +55,7 @@ export interface CartRuleView extends CartRuleWrite {
   usesConsumed: number
   createdBy: UUID
   createdAt: Date
-  /** Pedidos NEW/CONTACTED que carregam a regra (só para exibir). */
+  /** Pedidos CONTACTED, ou NEW com menos de 48 h, com a regra (só para exibir). */
   reserved: number
   campaignId: UUID | null
   campaignName: string | null

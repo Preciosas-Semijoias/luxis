@@ -29,6 +29,8 @@ export function RegionStock({ slug }: { slug: string }) {
 
   if (status !== 'authenticated' || units <= 0) return null
   return (
-    <p className="text-sm text-muted">{t('regionStock', { count: units })}</p>
+    <p data-general-only className="text-sm text-muted">
+      {t('regionStock', { count: units })}
+    </p>
   )
 }

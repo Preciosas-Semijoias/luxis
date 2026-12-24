@@ -22,8 +22,9 @@ vi.mock('@/hooks/use-code-suggestion', () => ({
   useCategoryCodeSuggestion: () => undefined,
   useModelCodeSuggestion: () => suggestion.model
 }))
+const upload = vi.hoisted(() => vi.fn())
 vi.mock('@/hooks/use-media-upload', () => ({
-  useMediaUpload: () => ({ upload: vi.fn(), uploading: false })
+  useMediaUpload: () => ({ upload, uploading: false })
 }))
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries })
@@ -116,6 +117,18 @@ describe('BatchModelPanel', () => {
       }
     )
     Element.prototype.scrollIntoView = vi.fn()
+  })
+
+  it.each([
+    [new Error('A imagem passa de 50 MB'), 'A imagem passa de 50 MB'],
+    [new Error(''), 'Não foi possível enviar a foto.']
+  ])('mostra o motivo da falha da foto (%s)', async (cause, shown) => {
+    upload.mockRejectedValueOnce(cause)
+    setup()
+    fireEvent.change(document.querySelector('input[type="file"]') as Element, {
+      target: { files: [new File(['a'], 'a.jpg', { type: 'image/jpeg' })] }
+    })
+    expect(await screen.findByText(shown)).toBeInTheDocument()
   })
 
   it('adiciona modelo novo com quantidade, custo e venda', async () => {

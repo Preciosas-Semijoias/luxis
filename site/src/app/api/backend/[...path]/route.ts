@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { clientIp } from '@/lib/client-ip'
 
 // Lido a cada requisição (não congela no build).
 function backendUrl() {
@@ -12,28 +13,6 @@ const UPSTREAM_TIMEOUT_MS = 15000
 
 // Corpo máximo repassado ao backend (os formulários do site são minúsculos).
 const MAX_BODY_BYTES = 64 * 1024
-
-// Saltos de proxy confiáveis à frente do site (CDN/balanceador): o IP do
-// cliente é o `n`-ésimo contado do fim do X-Forwarded-For (o começo da lista é
-// forjável). Padrão 1.
-function trustedHops() {
-  const raw = process.env.TRUST_PROXY_HOPS
-  return raw && /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : 1
-}
-
-// IP real do cliente para os limites de taxa do backend. Só vale com
-// SITE_PROXY_SECRET configurado (o backend ignora o cabeçalho sem o segredo).
-function clientIp(request: NextRequest): string | null {
-  const forwarded = request.headers.get('x-forwarded-for')
-  if (!forwarded) return null
-  const parts = forwarded
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean)
-  const ip = parts[parts.length - trustedHops()]
-  // Formato simples de IPv4/IPv6; o backend valida de novo.
-  return ip && /^[0-9a-fA-F:.]{2,45}$/.test(ip) ? ip : null
-}
 
 // O site só fala com a API pública: nunca vira proxy do painel.
 const ALLOWED_PREFIX = 'public/v1/'
@@ -50,7 +29,9 @@ const NO_STORE_PREFIXES = [
   'public/v1/auth',
   'public/v1/me',
   'public/v1/orders',
-  'public/v1/cart'
+  'public/v1/cart',
+  // Link da revendedora: desativar ou trocar vale na hora.
+  'public/v1/reseller-catalogs'
 ]
 
 // Só a cotação do carrinho repassa o Cache-Control do backend (`private,

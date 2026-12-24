@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CartProvider } from '../cart/CartProvider'
 import { renderIntl } from '../test-utils'
 import { Header } from './Header'
+import { CatalogScopeProvider } from '../scope/CatalogScopeProvider'
 
 const nav = vi.hoisted(() => ({ pathname: '/' }))
 vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname }))
+
+afterEach(cleanup)
 
 const openButton = () => screen.getByRole('button', { name: 'Abrir menu' })
 
@@ -40,6 +43,14 @@ describe('Header', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(document.getElementById(drawerId)?.parentElement?.hidden).toBe(false)
     expect(document.body.style.overflow).toBe('hidden')
+  })
+
+  // O backdrop-blur do header vira o bloco de referência de filhos `fixed`:
+  // dentro dele a gaveta ficava com a altura do cabeçalho.
+  it('a gaveta fica fora do <header>', () => {
+    renderIntl(<Header />)
+    const id = openButton().getAttribute('aria-controls') as string
+    expect(document.getElementById(id)?.closest('header')).toBeNull()
   })
 
   it('Esc fecha, devolve o foco ao botao e libera a rolagem', () => {
@@ -111,5 +122,59 @@ describe('Header', () => {
         .length
     ).toBeGreaterThan(0)
     window.localStorage.clear()
+  })
+})
+
+describe('Header no link da revendedora', () => {
+  const CODE = 'abcdefgh2345'
+
+  it('link malformado: sem carrinho nem Catálogo no menu', () => {
+    window.sessionStorage.setItem('preciosas-catalog-scope:v1', CODE)
+    nav.pathname = '/r/abc'
+    renderIntl(
+      <CatalogScopeProvider>
+        <Header />
+      </CatalogScopeProvider>
+    )
+    expect(
+      screen.queryAllByRole('button', { name: /Carrinho/, hidden: true })
+    ).toHaveLength(0)
+    expect(
+      screen.queryAllByRole('link', { name: 'Catálogo', hidden: true })
+    ).toHaveLength(0)
+    nav.pathname = '/'
+    window.sessionStorage.clear()
+  })
+
+  it('logo, Início e Catálogo levam a /r/<code>; favoritos fica marcado para sumir', () => {
+    nav.pathname = `/r/${CODE}`
+    renderIntl(
+      <CatalogScopeProvider>
+        <Header />
+      </CatalogScopeProvider>
+    )
+    const hrefs = (name: string) =>
+      screen
+        .getAllByRole('link', { name, hidden: true })
+        .map((link) => link.getAttribute('href'))
+    expect(
+      screen
+        .getByRole('link', { name: 'Ir para o início' })
+        .getAttribute('href')
+    ).toBe(`/r/${CODE}`)
+    expect(new Set(hrefs('Catálogo'))).toEqual(new Set([`/r/${CODE}`]))
+    expect(new Set(hrefs('Início'))).toEqual(new Set([`/r/${CODE}`]))
+    expect(new Set(hrefs('Sobre'))).toEqual(new Set(['/sobre']))
+    const current = screen
+      .getAllByRole('link', { hidden: true })
+      .filter((link) => link.getAttribute('aria-current') === 'page')
+    expect(new Set(current.map((link) => link.textContent))).toEqual(
+      new Set(['Catálogo'])
+    )
+    for (const button of screen.getAllByRole('button', { name: 'Favoritos' })) {
+      expect(button.hasAttribute('data-general-only')).toBe(true)
+    }
+    nav.pathname = '/'
+    window.sessionStorage.clear()
   })
 })

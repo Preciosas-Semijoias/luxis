@@ -36,6 +36,8 @@ export interface AwsCognitoAdapterOptions {
   clientSecret?: string
   /** Necessário só para as operações admin. */
   userPoolId?: string
+  /** Só cognito-local, que não grava `email_verified` ao confirmar o cadastro. */
+  assumeVerifiedWhenAbsent?: boolean
   verifier: Pick<CognitoJwtVerifier, 'verify'>
 }
 
@@ -287,6 +289,10 @@ export class AwsCognitoAdapter implements CognitoPort {
     return {
       sub: get('sub') ?? (username as string),
       email: get('email'),
+      emailVerified:
+        get('email_verified') === undefined
+          ? !!this.options.assumeVerifiedWhenAbsent && status === 'CONFIRMED'
+          : get('email_verified') === 'true',
       confirmed: status === 'CONFIRMED'
     }
   }

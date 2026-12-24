@@ -22,6 +22,7 @@ import { PublicOrderController } from '@/modules/order/presentation/public-order
 import { PromotionModule } from '@/modules/promotion/promotion.module'
 import { SaleModule } from '@/modules/sale/sale.module'
 import { PricingModule } from '@/modules/pricing/pricing.module'
+import { ResellerCatalogModule } from '@/modules/reseller-catalog/reseller-catalog.module'
 import { AppConfigService } from '@/shared/config/app-config.service'
 import { CaslAbilityFactory } from '@/shared/infra/auth/casl/casl-ability.factory'
 import { CustomLogger } from '@/shared/infra/logging/logger.service'
@@ -49,6 +50,8 @@ import { SiteSettingsTypeOrmRepository } from '@/shared/infra/persistence/typeor
     CustomerAuthModule,
     // cotação de preço do carrinho (único ponto que calcula preço)
     PricingModule,
+    // dona do link de catálogo e as peças que estão com ela
+    ResellerCatalogModule,
     // regras de carrinho: consumo e devolução do uso na confirmação
     CartRuleModule,
     // limite de unidades da promoção: consumido na confirmação

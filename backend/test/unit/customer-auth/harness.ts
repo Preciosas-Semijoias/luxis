@@ -27,6 +27,9 @@ import { JwtStrategy } from '@/shared/infra/auth/jwt/jwt.strategy'
 import { COGNITO_PORT } from '@/shared/infra/cognito/cognito.port'
 import { FakeCognitoAdapter } from '@/shared/infra/cognito/fake-cognito.adapter'
 import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.filter'
+import { tokenAccounts } from '../helpers/token-accounts'
+import { UUID } from 'crypto'
+import { Role } from '@/modules/user/domain/enums/user-role.enum'
 
 // O ConfigModule real valida o ambiente ao ser importado (process.exit). Aqui ele
 // é trocado por um módulo que entrega a configuração simulada de cada teste.
@@ -115,6 +118,7 @@ export async function buildApp(opts: TestEnv = {}) {
 
   ;(globalThis as any).__customerAuthTestConfig = config
 
+  const accounts = tokenAccounts()
   const moduleRef = await Test.createTestingModule({
     imports: [
       CustomerAuthModule,
@@ -125,6 +129,7 @@ export async function buildApp(opts: TestEnv = {}) {
     controllers: [InternalProbeController, CustomerProbeController],
     providers: [
       JwtStrategy,
+      { provide: 'UserRepository', useValue: accounts },
       { provide: AppConfigService, useValue: config },
       { provide: APP_GUARD, useClass: ClientIpThrottlerGuard }
     ]
@@ -151,7 +156,7 @@ export async function buildApp(opts: TestEnv = {}) {
   await app.getHttpAdapter().getInstance().ready()
 
   const internalJwt = moduleRef.get(JwtService).sign({
-    sub: 'u1',
+    sub: accounts.add(Role.ADMIN, 'u1' as UUID),
     email: 'admin@x.com',
     role: 'ADMIN',
     status: 'ACTIVE',

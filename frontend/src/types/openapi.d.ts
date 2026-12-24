@@ -4,24 +4,6 @@
  */
 
 export interface paths {
-    "/batches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all batches */
-        get: operations["getAllBatches"];
-        put?: never;
-        /** Create a new batch */
-        post: operations["createBatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/batches/page": {
         parameters: {
             query?: never;
@@ -69,6 +51,23 @@ export interface paths {
         post?: never;
         /** Delete a batch */
         delete: operations["deleteBatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a new batch */
+        post: operations["createBatch"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1440,55 +1439,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/reset-password-page": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reset password page (Development only) */
-        get: operations["reset-password-page"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reset-password-page/styles.css": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["Auth_getStyles"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reset-password-page/script.js": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["Auth_getScript"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/verify": {
         parameters: {
             query?: never;
@@ -2600,7 +2550,7 @@ export interface paths {
         put?: never;
         /**
          * Request contact about a catalog item (creates the order and routes it)
-         * @description Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).
+         * @description Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE). Com `catalogCode`, o pedido vai para a dona do link e a idempotência vale só dentro dele.
          */
         post: operations["createPublicOrder"];
         delete?: never;
@@ -2923,7 +2873,7 @@ export interface paths {
         put?: never;
         /**
          * Pre-signed POST to upload a campaign image straight to the media bucket
-         * @description Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + miniatura `-thumb.webp`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.
+         * @description Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + variantes `-medium.jpg` e `-thumb.jpg`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.
          */
         post: operations["createCampaignImageUploadUrl"];
         delete?: never;
@@ -3371,6 +3321,110 @@ export interface paths {
         };
         /** Compare the suppliers of a model (agreed spec vs what arrived) */
         get: operations["getModelSupplierComparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/catalog-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my catalog link code (RESELLER only) */
+        get: operations["getMyCatalogLink"];
+        put?: never;
+        /** Generate a new catalog link code; the previous one stops working */
+        post: operations["rotateMyCatalogLink"];
+        /** Disable my catalog link */
+        delete: operations["disableMyCatalogLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/reseller-catalogs/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a reseller catalog link */
+        get: operations["getPublicResellerCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/reseller-catalogs/{code}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the reseller's available items (paginated) */
+        get: operations["listPublicResellerCatalogItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/reseller-catalogs/{code}/items/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one of the reseller's available items by slug */
+        get: operations["getPublicResellerCatalogItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/reseller-catalogs/{code}/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List categories of the reseller's available items */
+        get: operations["listPublicResellerCatalogCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Action history (admin) */
+        get: operations["getAuditLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4083,16 +4137,16 @@ export interface components {
              */
             contentType: "image/jpeg" | "image/png" | "image/webp";
         };
-        ImageThumbUploadDto: {
-            /** @description URL to POST the thumbnail multipart form to */
+        ImageVariantUploadDto: {
+            /** @description URL to POST the variant multipart form to */
             url: string;
             /** @description Form fields to send before the file field */
             fields: {
                 [key: string]: string;
             };
-            /** @description Thumbnail object key (product-models/<uuid>-thumb.webp) */
+            /** @description Variant object key (<folder>/<uuid>-medium.jpg or <folder>/<uuid>-thumb.jpg) */
             key: string;
-            /** @description Public URL of the thumbnail (display only; derived by convention, never stored) */
+            /** @description Public URL of the variant (display only; derived by convention, never stored) */
             publicUrl: string;
         };
         ImageUploadUrlResponseDto: {
@@ -4108,8 +4162,10 @@ export interface components {
             publicUrl: string;
             /** @description Policy expiry as Unix seconds */
             expiresAt: number;
-            /** @description Second pre-signed policy (same uuid) for the small webp thumbnail (image/webp, 1 B-512 KB, 300 s) */
-            thumb: components["schemas"]["ImageThumbUploadDto"];
+            /** @description Pre-signed policy (same uuid) for the medium JPEG variant (image/jpeg, 1 B-1.5 MB, 300 s) */
+            medium: components["schemas"]["ImageVariantUploadDto"];
+            /** @description Pre-signed policy (same uuid) for the JPEG thumbnail (image/jpeg, 1 B-512 KB, 300 s) */
+            thumb: components["schemas"]["ImageVariantUploadDto"];
         };
         ImageURL: {
             /**
@@ -5264,6 +5320,8 @@ export interface components {
             country: components["schemas"]["Country"];
         };
         UpdateUserDto: {
+            /** @description Senha atual, obrigatória para trocar o próprio e-mail ou telefone */
+            currentPassword?: string;
             /**
              * @description The new name for the user
              * @example John
@@ -5869,6 +5927,8 @@ export interface components {
             newPassword: string;
         };
         ChangePasswordDto: {
+            /** @description Current password */
+            currentPassword: string;
             /**
              * @description New password (must contain at least 10 characters, one uppercase, one lowercase, one number and one special character)
              * @example NewPassword123!
@@ -6862,6 +6922,8 @@ export interface components {
              * @example XPTO
              */
             coupon?: string;
+            /** @description Código do link `/r/<código>` por onde a cliente veio: o pedido vai para a dona do link, sem roteamento. Link que não vale mais dá 409 CATALOG_UNAVAILABLE. */
+            catalogCode?: string;
         };
         PublicOrderDto: {
             /**
@@ -6959,7 +7021,7 @@ export interface components {
              * @description Como o pedido chegou ao destinatário (dado interno, só admin)
              * @enum {string}
              */
-            assignedBy: "NEAREST" | "ROUND_ROBIN" | "FALLBACK_ADMIN";
+            assignedBy: "NEAREST" | "ROUND_ROBIN" | "FALLBACK_ADMIN" | "CATALOG_LINK";
             /**
              * @description Distância aproximada em km até a revendedora (dado interno, só admin); null sem revendedora
              * @example 12.4
@@ -7290,7 +7352,7 @@ export interface components {
         CartRuleUsageDto: {
             /** @description Usos já consumidos (confirmados) */
             consumed: number;
-            /** @description Pedidos abertos (NEW/CONTACTED) que carregam a regra */
+            /** @description Pedidos com a regra: CONTACTED e NEW com menos de 48 h */
             reserved: number;
             /** @description limite - consumidos - reservados (mínimo 0); null = sem limite */
             remaining: number | null;
@@ -7942,6 +8004,56 @@ export interface components {
             /** @description Ocorrências OUT_OF_SPEC não canceladas */
             outOfSpecOccurrences: number;
         };
+        CatalogLinkResponseDto: {
+            /**
+             * @description Código do link `/r/<código>`; null quando desativado.
+             * @example abcdefgh2345
+             */
+            code: string | null;
+        };
+        PublicResellerCatalogDto: {
+            /**
+             * @description Primeiro nome da revendedora
+             * @example Ana
+             */
+            resellerName: string;
+        };
+        AuditChangeDto: {
+            entity: string;
+            entityId: string;
+            /** @enum {string} */
+            op: "INSERT" | "UPDATE" | "DELETE";
+            before?: {
+                [key: string]: unknown;
+            };
+            after?: {
+                [key: string]: unknown;
+            };
+        };
+        AuditEntryDto: {
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @enum {string} */
+            kind: "CHANGE" | "ACCESS";
+            /** @description Evento de acesso, rota ou job */
+            action: string;
+            route?: Record<string, never>;
+            /** @enum {string} */
+            actorType: "USER" | "CUSTOMER" | "SYSTEM" | "ANONYMOUS";
+            actorId?: Record<string, never>;
+            actorName?: Record<string, never>;
+            actorRole?: Record<string, never>;
+            ip?: Record<string, never>;
+            /** @description Repetições agregadas */
+            count?: Record<string, never>;
+            changes: components["schemas"]["AuditChangeDto"][];
+            changeCount: number;
+        };
+        AuditLogPageDto: {
+            items: components["schemas"]["AuditEntryDto"][];
+            total: number;
+        };
         PromotionTargetDto: {
             /** Format: uuid */
             id: string;
@@ -7957,7 +8069,7 @@ export interface components {
             value: string;
             unitLimit: number | null;
             consumed: number;
-            /** @description Unidades em pedidos abertos (NEW/CONTACTED) */
+            /** @description Unidades reservadas: pedidos CONTACTED e NEW com menos de 48 h */
             reserved: number;
             /** @description limite - consumidas - reservadas (mínimo 0); null = sem limite */
             remaining: number | null;
@@ -8087,78 +8199,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    getAllBatches: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description List of batches returned successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GetBatchDto"][];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    createBatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBatchDto"];
-            };
-        };
-        responses: {
-            /** @description Batch created successfully */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Batch"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     getBatchesPage: {
         parameters: {
             query?: {
@@ -8296,6 +8336,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBatchDto"];
+            };
+        };
+        responses: {
+            /** @description Batch created successfully */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
             };
             /** @description Unauthorized */
             401: {
@@ -12374,14 +12452,21 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Password changed successfully */
+            /** @description Password changed. Other sessions end; this one receives a new auth cookie. */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Unauthorized - Invalid current password */
+            /** @description Wrong current password */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -12390,60 +12475,6 @@ export interface operations {
             };
             /** @description User not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "reset-password-page": {
-        parameters: {
-            query: {
-                /** @description Reset password token */
-                token: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    Auth_getStyles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    Auth_getScript: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15040,7 +15071,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description PROFILE_INCOMPLETE, ITEMS_UNAVAILABLE (unavailableSlugs) ou COUPON_NOT_APPLIED (hint com kind, code e message em pt-BR) */
+            /** @description PROFILE_INCOMPLETE, CATALOG_UNAVAILABLE, ITEMS_UNAVAILABLE (unavailableSlugs) ou COUPON_NOT_APPLIED (hint com kind, code e message em pt-BR) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -16938,6 +16969,276 @@ export interface operations {
             };
             /** @description Model not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyCatalogLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogLinkResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only resellers */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rotateMyCatalogLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogLinkResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only resellers */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PHONE_REQUIRED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    disableMyCatalogLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogLinkResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only resellers */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicResellerCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicResellerCatalogDto"];
+                };
+            };
+            /** @description Unknown or disabled link */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicResellerCatalogItems: {
+        parameters: {
+            query?: {
+                /** @description Id da categoria (as categorias não têm slug) */
+                category?: string;
+                /** @description Slug de uma campanha ativa: só peças com promoção vigente ligada a ela (alvo por peça, categoria ou catálogo todo). Slug desconhecido ou campanha fora da janela = lista vazia */
+                campaign?: string;
+                /** @description Busca por nome ou descrição (máx. 80 caracteres) */
+                q?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogPageDto"];
+                };
+            };
+            /** @description Unknown or disabled link */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicResellerCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogItemDto"];
+                };
+            };
+            /** @description Unknown link or item unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicResellerCatalogCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCatalogCategoryDto"][];
+                };
+            };
+            /** @description Unknown or disabled link */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAuditLog: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                from?: string;
+                to?: string;
+                actorId?: string[];
+                /** @description Tabelas tocadas, ex.: products */
+                entity?: string[];
+                kind?: "CHANGE" | "ACCESS";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogPageDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

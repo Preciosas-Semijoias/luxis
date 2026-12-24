@@ -1,0 +1,13 @@
+#!/bin/bash
+# `aws` de mentira do ensaio (dev/ensaio.sh): só o que o deploy.sh e o render-env.sh chamam.
+set -euo pipefail
+case "$1 $2" in
+  "s3 sync")
+    mkdir -p "$4"
+    cp /ensaio/host/* /ensaio/extra/* "$4"
+    chmod 0644 "$4"/*.sh # o S3 não guarda o bit de execução
+    ;;
+  "ssm get-parameters") cat /ensaio/ssm.json ;;
+  "ecr get-login-password") echo ficticia ;;
+  *) echo "aws inesperado: $*" >&2; exit 99 ;;
+esac

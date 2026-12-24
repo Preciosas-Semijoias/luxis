@@ -666,6 +666,98 @@ d('roteamento de orders (Postgres real)', () => {
     })
   })
 
+  describe('pedido pelo link da revendedora', () => {
+    const link = (id: UUID, phone = '(21) 97777-6666') => ({
+      catalogOwner: { id, phone }
+    })
+    const status = async (id: string) => (await repo.findById(id))?.status
+
+    it('vai direto para a dona: CATALOG_LINK, sem distância, sem candidatas; opt-in e coordenadas não importam', async () => {
+      const modelo = await novoModelo()
+      const maisPerto = await comEstoque(modelo)
+      const dona = await novaRevendedora({ optIn: false, coords: null })
+      const r = await repo.routeAndCreate(
+        cmd(await novaCliente(), modelo, {
+          ...link(dona),
+          customerCoords: null
+        })
+      )
+      expect(r.order.resellerId).toBe(dona)
+      expect(r.order.assignedBy).toBe(OrderAssignedBy.CATALOG_LINK)
+      expect(r.order.distanceKm).toBeNull()
+      expect(r.resellerPhone).toBe('(21) 97777-6666')
+      expect(await lastOrderAt(maisPerto)).toBeNull()
+    })
+
+    it('pedido no link não altera last_order_at', async () => {
+      const modelo = await novoModelo()
+      const antes = new Date('2026-12-01T10:00:00')
+      const dona = await comEstoque(modelo, { lastOrderAt: antes })
+      await repo.routeAndCreate(cmd(await novaCliente(), modelo, link(dona)))
+      expect(await lastOrderAt(dona)).toEqual(antes)
+    })
+
+    it('mesmo carrinho no geral e no link: dois pedidos; reenvio no link reaproveita', async () => {
+      const modelo = await novoModelo()
+      const cliente = await novaCliente()
+      const dona = await comEstoque(modelo)
+      const outra = await novaRevendedora()
+      const geral = await repo.routeAndCreate(cmd(cliente, modelo))
+      const a = await repo.routeAndCreate(cmd(cliente, modelo, link(dona)))
+      const b = await repo.routeAndCreate(cmd(cliente, modelo, link(dona)))
+      expect(a.reused).toBe(false)
+      expect(a.order.id).not.toBe(geral.order.id)
+      expect(b.reused).toBe(true)
+      expect(b.order.id).toBe(a.order.id)
+      expect(b.resellerPhone).toBe('11912345678')
+      // o link de outra dona é outro canal
+      const c = await repo.routeAndCreate(cmd(cliente, modelo, link(outra)))
+      expect(c.reused).toBe(false)
+      expect(c.order.resellerId).toBe(outra)
+      expect(await contaOrders(cliente)).toBe(3)
+    })
+
+    it('pedido no link não expira o NEW do geral, e vice-versa', async () => {
+      const [m1, m2, m3, m4] = [
+        await novoModelo(),
+        await novoModelo(),
+        await novoModelo(),
+        await novoModelo()
+      ]
+      const cliente = await novaCliente()
+      const dona = await comEstoque(m1)
+      const outra = await novaRevendedora()
+      const geral = await repo.routeAndCreate(cmd(cliente, m1))
+      const doLink = await repo.routeAndCreate(cmd(cliente, m2, link(dona)))
+      const daOutra = await repo.routeAndCreate(cmd(cliente, m2, link(outra)))
+      expect(await status(geral.order.id)).toBe(OrderStatus.NEW)
+      expect(await status(doLink.order.id)).toBe(OrderStatus.NEW)
+
+      const geral2 = await repo.routeAndCreate(cmd(cliente, m3))
+      expect(await status(geral.order.id)).toBe(OrderStatus.EXPIRED)
+      expect(await status(doLink.order.id)).toBe(OrderStatus.NEW)
+      expect(await status(daOutra.order.id)).toBe(OrderStatus.NEW)
+
+      // dentro do mesmo link o carrinho alterado continua expirando o anterior
+      await repo.routeAndCreate(cmd(cliente, m4, link(dona)))
+      expect(await status(doLink.order.id)).toBe(OrderStatus.EXPIRED)
+      expect(await status(daOutra.order.id)).toBe(OrderStatus.NEW)
+      expect(await status(geral2.order.id)).toBe(OrderStatus.NEW)
+    })
+
+    it('dois POST simultâneos no link geram um pedido só', async () => {
+      const modelo = await novoModelo()
+      const cliente = await novaCliente()
+      const dona = await comEstoque(modelo)
+      const [a, b] = await Promise.all([
+        repo.routeAndCreate(cmd(cliente, modelo, link(dona))),
+        repo.routeAndCreate(cmd(cliente, modelo, link(dona)))
+      ])
+      expect(a.order.id).toBe(b.order.id)
+      expect(await contaOrders(cliente)).toBe(1)
+    })
+  })
+
   describe('retenção', () => {
     it('expira NEW com mais de 14 dias (só NEW) e apaga com mais de 24 meses', async () => {
       const modelo = await novoModelo()

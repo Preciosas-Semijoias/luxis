@@ -6,7 +6,8 @@ import { createHash } from 'crypto'
  * sem promoção dá md5("id:1"), o mesmo valor que a migração grava nos pedidos
  * antigos; trocar a promoção troca a chave. Cupom informado e regras aplicadas
  * entram no fim do texto (cupom normalizado; ids ordenados); sem os dois a chave
- * é exatamente a de antes.
+ * é exatamente a de antes. Pedido pelo link de uma revendedora acrescenta a
+ * dona, para não se confundir com o mesmo carrinho no catálogo geral.
  */
 export function orderItemsKey(
   lines: {
@@ -14,7 +15,11 @@ export function orderItemsKey(
     quantity: number
     promotionId?: string | null
   }[],
-  rules: { couponCode?: string | null; ruleIds?: string[] } = {}
+  rules: {
+    couponCode?: string | null
+    ruleIds?: string[]
+    catalogResellerId?: string | null
+  } = {}
 ): string {
   const text = lines
     .map((l) =>
@@ -28,7 +33,8 @@ export function orderItemsKey(
   const ruleIds = [...(rules.ruleIds ?? [])].sort()
   const suffix =
     (coupon ? `#c:${coupon}` : '') +
-    (ruleIds.length > 0 ? `#r:${ruleIds.join(',')}` : '')
+    (ruleIds.length > 0 ? `#r:${ruleIds.join(',')}` : '') +
+    (rules.catalogResellerId ? `#l:${rules.catalogResellerId}` : '')
   return createHash('md5')
     .update(text + suffix)
     .digest('hex')

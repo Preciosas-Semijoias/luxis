@@ -1,83 +1,6 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/batches": {
-      "get": {
-        "operationId": "getAllBatches",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "List of batches returned successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GetBatchDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get all batches",
-        "tags": [
-          "Batches"
-        ]
-      },
-      "post": {
-        "operationId": "createBatch",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBatchDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Batch created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Batch"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a new batch",
-        "tags": [
-          "Batches"
-        ]
-      }
-    },
     "/batches/page": {
       "get": {
         "operationId": "getBatchesPage",
@@ -282,6 +205,49 @@
           }
         ],
         "summary": "Delete a batch",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/batches": {
+      "post": {
+        "operationId": "createBatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new batch",
         "tags": [
           "Batches"
         ]
@@ -5409,10 +5375,13 @@
         },
         "responses": {
           "204": {
-            "description": "Password changed successfully"
+            "description": "Password changed. Other sessions end; this one receives a new auth cookie."
+          },
+          "400": {
+            "description": "Wrong current password"
           },
           "401": {
-            "description": "Unauthorized - Invalid current password"
+            "description": "Unauthorized"
           },
           "404": {
             "description": "User not found"
@@ -5424,59 +5393,6 @@
           }
         ],
         "summary": "Change password",
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/auth/reset-password-page": {
-      "get": {
-        "operationId": "reset-password-page",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "query",
-            "description": "Reset password token",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Reset password page (Development only)",
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/auth/reset-password-page/styles.css": {
-      "get": {
-        "operationId": "Auth_getStyles",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/auth/reset-password-page/script.js": {
-      "get": {
-        "operationId": "Auth_getScript",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
         "tags": [
           "Auth"
         ]
@@ -9542,7 +9458,7 @@
     },
     "/public/v1/orders": {
       "post": {
-        "description": "Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE).",
+        "description": "Carrinho com 1 a 20 itens e cupom opcional; o preço e o desconto são sempre os do servidor (as mesmas regras da cotação do carrinho). Idempotente por cliente + carrinho em 10 minutos; carrinho alterado expira o pedido anterior ainda sem WhatsApp aberto. Exige perfil completo (409 PROFILE_INCOMPLETE). Com `catalogCode`, o pedido vai para a dona do link e a idempotência vale só dentro dele.",
         "operationId": "createPublicOrder",
         "parameters": [],
         "requestBody": {
@@ -9579,7 +9495,7 @@
             "description": "Item not published or unavailable"
           },
           "409": {
-            "description": "PROFILE_INCOMPLETE, ITEMS_UNAVAILABLE (unavailableSlugs) ou COUPON_NOT_APPLIED (hint com kind, code e message em pt-BR)"
+            "description": "PROFILE_INCOMPLETE, CATALOG_UNAVAILABLE, ITEMS_UNAVAILABLE (unavailableSlugs) ou COUPON_NOT_APPLIED (hint com kind, code e message em pt-BR)"
           },
           "429": {
             "description": "Too many requests (daily limit)"
@@ -10620,7 +10536,7 @@
     },
     "/campaigns/images/upload-url": {
       "post": {
-        "description": "Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + miniatura `-thumb.webp`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.",
+        "description": "Mesma política das fotos de peça (JPEG/PNG/WebP, até 10 MB, válida por 300 s), mas na pasta `campaigns/` (`campaigns/<uuid>.<ext>` + variantes `-medium.jpg` e `-thumb.jpg`). Envie a URL pública devolvida em `desktopImageUrl`, `mobileImageUrl`, `homeDesktopImageUrl` ou `homeMobileImageUrl`.",
         "operationId": "createCampaignImageUploadUrl",
         "parameters": [],
         "requestBody": {
@@ -11992,6 +11908,409 @@
         "summary": "Compare the suppliers of a model (agreed spec vs what arrived)",
         "tags": [
           "Specs"
+        ]
+      }
+    },
+    "/users/me/catalog-link": {
+      "get": {
+        "operationId": "getMyCatalogLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogLinkResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Only resellers"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get my catalog link code (RESELLER only)",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "operationId": "rotateMyCatalogLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogLinkResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Only resellers"
+          },
+          "409": {
+            "description": "PHONE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a new catalog link code; the previous one stops working",
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "disableMyCatalogLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogLinkResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Only resellers"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disable my catalog link",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/public/v1/reseller-catalogs/{code}": {
+      "get": {
+        "operationId": "getPublicResellerCatalog",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicResellerCatalogDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or disabled link"
+          }
+        },
+        "summary": "Get a reseller catalog link",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/v1/reseller-catalogs/{code}/items": {
+      "get": {
+        "operationId": "listPublicResellerCatalogItems",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Id da categoria (as categorias não têm slug)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaign",
+            "required": false,
+            "in": "query",
+            "description": "Slug de uma campanha ativa: só peças com promoção vigente ligada a ela (alvo por peça, categoria ou catálogo todo). Slug desconhecido ou campanha fora da janela = lista vazia",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Busca por nome ou descrição (máx. 80 caracteres)",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "default": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCatalogPageDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or disabled link"
+          }
+        },
+        "summary": "List the reseller's available items (paginated)",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/v1/reseller-catalogs/{code}/items/{slug}": {
+      "get": {
+        "operationId": "getPublicResellerCatalogItem",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCatalogItemDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown link or item unavailable"
+          }
+        },
+        "summary": "Get one of the reseller's available items by slug",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/v1/reseller-catalogs/{code}/categories": {
+      "get": {
+        "operationId": "listPublicResellerCatalogCategories",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicCatalogCategoryDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or disabled link"
+          }
+        },
+        "summary": "List categories of the reseller's available items",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/audit-log": {
+      "get": {
+        "operationId": "getAuditLog",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "description": "Tabelas tocadas, ex.: products",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CHANGE",
+                "ACCESS"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Action history (admin)",
+        "tags": [
+          "Audit"
         ]
       }
     },
@@ -13558,12 +13877,12 @@
           "contentType"
         ]
       },
-      "ImageThumbUploadDto": {
+      "ImageVariantUploadDto": {
         "type": "object",
         "properties": {
           "url": {
             "type": "string",
-            "description": "URL to POST the thumbnail multipart form to"
+            "description": "URL to POST the variant multipart form to"
           },
           "fields": {
             "type": "object",
@@ -13574,11 +13893,11 @@
           },
           "key": {
             "type": "string",
-            "description": "Thumbnail object key (product-models/<uuid>-thumb.webp)"
+            "description": "Variant object key (<folder>/<uuid>-medium.jpg or <folder>/<uuid>-thumb.jpg)"
           },
           "publicUrl": {
             "type": "string",
-            "description": "Public URL of the thumbnail (display only; derived by convention, never stored)"
+            "description": "Public URL of the variant (display only; derived by convention, never stored)"
           }
         },
         "required": [
@@ -13614,11 +13933,19 @@
             "type": "number",
             "description": "Policy expiry as Unix seconds"
           },
-          "thumb": {
-            "description": "Second pre-signed policy (same uuid) for the small webp thumbnail (image/webp, 1 B-512 KB, 300 s)",
+          "medium": {
+            "description": "Pre-signed policy (same uuid) for the medium JPEG variant (image/jpeg, 1 B-1.5 MB, 300 s)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/ImageThumbUploadDto"
+                "$ref": "#/components/schemas/ImageVariantUploadDto"
+              }
+            ]
+          },
+          "thumb": {
+            "description": "Pre-signed policy (same uuid) for the JPEG thumbnail (image/jpeg, 1 B-512 KB, 300 s)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImageVariantUploadDto"
               }
             ]
           }
@@ -13629,6 +13956,7 @@
           "key",
           "publicUrl",
           "expiresAt",
+          "medium",
           "thumb"
         ]
       },
@@ -15890,6 +16218,10 @@
       "UpdateUserDto": {
         "type": "object",
         "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Senha atual, obrigatória para trocar o próprio e-mail ou telefone"
+          },
           "name": {
             "type": "string",
             "description": "The new name for the user",
@@ -17092,6 +17424,11 @@
       "ChangePasswordDto": {
         "type": "object",
         "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password",
+            "maxLength": 128
+          },
           "newPassword": {
             "type": "string",
             "description": "New password (must contain at least 10 characters, one uppercase, one lowercase, one number and one special character)",
@@ -17100,6 +17437,7 @@
           }
         },
         "required": [
+          "currentPassword",
           "newPassword"
         ]
       },
@@ -18824,6 +19162,11 @@
             "maxLength": 40,
             "example": "XPTO",
             "description": "Cupom (sem diferenciar maiúsculas). Cupom que não vale para o carrinho dá 409 COUPON_NOT_APPLIED com a dica; sem cupom, as regras automáticas continuam valendo."
+          },
+          "catalogCode": {
+            "type": "string",
+            "pattern": "^[abcdefghjkmnpqrstuvwxyz23456789]{12}$",
+            "description": "Código do link `/r/<código>` por onde a cliente veio: o pedido vai para a dona do link, sem roteamento. Link que não vale mais dá 409 CATALOG_UNAVAILABLE."
           }
         },
         "required": [
@@ -19042,7 +19385,8 @@
             "enum": [
               "NEAREST",
               "ROUND_ROBIN",
-              "FALLBACK_ADMIN"
+              "FALLBACK_ADMIN",
+              "CATALOG_LINK"
             ],
             "description": "Como o pedido chegou ao destinatário (dado interno, só admin)"
           },
@@ -19909,7 +20253,7 @@
           },
           "reserved": {
             "type": "number",
-            "description": "Pedidos abertos (NEW/CONTACTED) que carregam a regra"
+            "description": "Pedidos com a regra: CONTACTED e NEW com menos de 48 h"
           },
           "remaining": {
             "type": "number",
@@ -22163,6 +22507,152 @@
           "outOfSpecOccurrences"
         ]
       },
+      "CatalogLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "abcdefgh2345",
+            "description": "Código do link `/r/<código>`; null quando desativado."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "PublicResellerCatalogDto": {
+        "type": "object",
+        "properties": {
+          "resellerName": {
+            "type": "string",
+            "example": "Ana",
+            "description": "Primeiro nome da revendedora"
+          }
+        },
+        "required": [
+          "resellerName"
+        ]
+      },
+      "AuditChangeDto": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "INSERT",
+              "UPDATE",
+              "DELETE"
+            ]
+          },
+          "before": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "after": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "entity",
+          "entityId",
+          "op"
+        ]
+      },
+      "AuditEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHANGE",
+              "ACCESS"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "description": "Evento de acesso, rota ou job"
+          },
+          "route": {
+            "type": "object"
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "CUSTOMER",
+              "SYSTEM",
+              "ANONYMOUS"
+            ]
+          },
+          "actorId": {
+            "type": "object"
+          },
+          "actorName": {
+            "type": "object"
+          },
+          "actorRole": {
+            "type": "object"
+          },
+          "ip": {
+            "type": "object"
+          },
+          "count": {
+            "type": "object",
+            "description": "Repetições agregadas"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeDto"
+            }
+          },
+          "changeCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "kind",
+          "action",
+          "actorType",
+          "changes",
+          "changeCount"
+        ]
+      },
+      "AuditLogPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "PromotionTargetDto": {
         "type": "object",
         "properties": {
@@ -22206,7 +22696,7 @@
           },
           "reserved": {
             "type": "number",
-            "description": "Unidades em pedidos abertos (NEW/CONTACTED)"
+            "description": "Unidades reservadas: pedidos CONTACTED e NEW com menos de 48 h"
           },
           "remaining": {
             "type": "number",

@@ -4,10 +4,15 @@ variable "aws_region" {
   default     = "us-east-2"
 }
 
-variable "github_repository" {
-  description = "Repositório GitHub (dono/nome) autorizado a assumir o papel de CI via OIDC."
-  type        = string
-  default     = "Preciosas-Semijoias/luxis"
+variable "github_repositories" {
+  description = "Repositórios GitHub (dono/nome) autorizados a assumir o papel de deploy via OIDC, só por um job do Environment production na main. Por padrão, só o da marca, que constrói as imagens."
+  type        = list(string)
+  default     = ["Preciosas-Semijoias/luxis"]
+
+  validation {
+    condition     = length(var.github_repositories) > 0
+    error_message = "Informe ao menos um repositório."
+  }
 }
 
 variable "state_bucket_name" {

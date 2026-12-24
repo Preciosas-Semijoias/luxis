@@ -1,28 +1,23 @@
 # syntax=docker/dockerfile:1
 #
-# Imagem de produção do site institucional (Next.js standalone), usada no modo `ecs` do perfil
-# standard do Terraform (infra/modules/frontends). O contexto de build é a RAIZ do monorepo:
+# Imagem de produção do site institucional (Next.js standalone), usada na instância do
+# perfil standard (infra/host/compose.yml). O contexto de build é a RAIZ do monorepo:
 #   docker build -f site/Dockerfile -t preciosas-site:local \
-#     --build-arg NEXT_PUBLIC_SITE_URL=https://<dominio> \
-#     --build-arg MEDIA_PUBLIC_BASE_URL=https://<dominio-cloudfront> .
+#     --build-arg NEXT_PUBLIC_SITE_URL=https://<dominio> .
 #
 # Com BuildKit, `site/Dockerfile.dockerignore` é lido no lugar do `.dockerignore` da raiz.
 #
 # Variáveis NEXT_PUBLIC_* são EMBUTIDAS no bundle durante o build: precisam entrar como --build-arg
-# (a variável de ambiente da tarefa ECS não as altera no navegador). BACKEND_URL, TRUST_PROXY_HOPS e
-# SITE_PROXY_SECRET são lidas em tempo de execução e vêm da task definition (Terraform).
+# (a variável de ambiente do contêiner não as altera no navegador). BACKEND_URL, TRUST_PROXY_HOPS e
+# SITE_PROXY_SECRET são lidas em tempo de execução e vêm do site.env (infra/host/render-env.sh).
 
 # ---------- build ----------
-FROM node:26-bookworm-slim AS build
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 ARG NEXT_PUBLIC_SITE_URL=""
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
-
-# O next.config.ts lê MEDIA_PUBLIC_BASE_URL no build (remotePatterns do next/image): vai como --build-arg.
-ARG MEDIA_PUBLIC_BASE_URL=""
-ENV MEDIA_PUBLIC_BASE_URL=$MEDIA_PUBLIC_BASE_URL
 
 # Manifestos primeiro (cache das dependências). O package-lock.json da raiz descreve os três
 # workspaces, então todos os package.json entram.
@@ -42,7 +37,7 @@ RUN grep -q "reactStrictMode: true," site/next.config.ts \
 RUN npm run build -w site
 
 # ---------- runtime ----------
-FROM node:26-bookworm-slim AS runtime
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

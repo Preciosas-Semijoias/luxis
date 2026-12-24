@@ -9,12 +9,12 @@
 # `.dockerignore` da raiz quando se usa `-f backend/Dockerfile`. Por isso o
 # arquivo de ignore tem esse nome e fica ao lado deste Dockerfile.
 #
-# A mesma imagem serve a API e a tarefa avulsa de migração (ECS RunTask):
+# A mesma imagem serve a API e a tarefa avulsa de migração (serviço migracao do Compose):
 #   API (padrão):  node dist/src/main
 #   Migração:      npm run prod:migration:run     (ver backend/package.json)
 
 # ---------- build ----------
-FROM node:26-bookworm-slim AS build
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /app
 
 # Só os manifestos primeiro, para aproveitar o cache das dependências.
@@ -31,7 +31,7 @@ RUN npm run build -w backend \
   && npm prune --omit=dev -w backend --include-workspace-root
 
 # ---------- runtime ----------
-FROM node:26-bookworm-slim AS runtime
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 

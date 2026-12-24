@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { DataSource, Repository } from 'typeorm'
+import { DataSource, In, Repository } from 'typeorm'
 import { Inventory } from '@/modules/inventory/domain/entities/inventory.entity'
 import { InventoryRepository } from '@/modules/inventory/domain/repositories/inventory.repository'
 import { InventoryMapper } from '@/shared/infra/persistence/typeorm/inventory/mappers/inventory.mapper'
@@ -27,16 +27,27 @@ export class InventoryTypeOrmRepository implements InventoryRepository {
     await this.dataSource.transaction(async (manager) => {
       const entity = InventoryMapper.toTypeOrm(inventory)
       await manager.save(InventoryTypeOrmEntity, entity)
-      await manager.delete(InventoryProductTypeOrmEntity, {
-        resellerId: inventory.resellerId
+      // Só a diferença: apagar e regravar tudo encheria o histórico de ruído.
+      const { resellerId } = inventory
+      const current = await manager.find(InventoryProductTypeOrmEntity, {
+        where: { resellerId }
       })
-      await manager.save(
-        InventoryProductTypeOrmEntity,
-        inventory.products.map((productId) => ({
-          resellerId: inventory.resellerId,
-          productId
-        }))
-      )
+      const had = new Set(current.map((row) => row.productId))
+      const wanted = new Set(inventory.products)
+      const removed = [...had].filter((id) => !wanted.has(id))
+      const added = [...wanted].filter((id) => !had.has(id))
+      if (removed.length > 0) {
+        await manager.delete(InventoryProductTypeOrmEntity, {
+          resellerId,
+          productId: In(removed)
+        })
+      }
+      if (added.length > 0) {
+        await manager.save(
+          InventoryProductTypeOrmEntity,
+          added.map((productId) => ({ resellerId, productId }))
+        )
+      }
     })
   }
 

@@ -31,7 +31,7 @@ describe('Thumb', () => {
     const { container } = render(<Thumb src={ORIGINAL} alt="" />)
     const img = container.querySelector('img') as HTMLImageElement
     expect(img.getAttribute('src')).toBe(
-      `https://cdn.example.test/product-models/${UUID}-thumb.webp`
+      `https://cdn.example.test/product-models/${UUID}-thumb.jpg`
     )
   })
 
@@ -59,6 +59,6 @@ describe('Thumb', () => {
     const img = container.querySelector('img') as HTMLImageElement
     fireEvent.error(img)
     rerender(<Thumb src={other} alt="" />)
-    expect(img.getAttribute('src')).toContain('-thumb.webp')
+    expect(img.getAttribute('src')).toContain('-thumb.jpg')
   })
 })

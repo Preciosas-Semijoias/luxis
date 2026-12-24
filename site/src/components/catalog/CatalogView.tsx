@@ -21,12 +21,17 @@ type CatalogViewProps = {
   instagramUrl: string
   // Campanha ativa (cabecalho proprio); ausente = cabecalho padrao.
   campaign?: PublicCampaignDto | null
+  // Listagem a que filtros, busca e paginação apontam (`/r/<código>` no link).
+  base?: string
+  // Primeiro nome da revendedora dona do link.
+  ownerName?: string
 }
 
 function Filters({
   params,
-  categories
-}: Pick<CatalogViewProps, 'params' | 'categories'>) {
+  categories,
+  base
+}: Pick<CatalogViewProps, 'params' | 'categories'> & { base: string }) {
   const t = useTranslations('Catalog')
   const tc = useTranslations('Category')
   const filtered = !!params.q || !!params.category || !!params.campanha
@@ -37,7 +42,7 @@ function Filters({
     <div className="flex flex-col gap-4 max-sm:contents sm:sticky sm:top-16 sm:z-30 sm:-mx-6 sm:bg-white sm:px-6 sm:py-3 lg:-mx-8 lg:px-8">
       <form
         method="get"
-        action="/catalogo"
+        action={base}
         role="search"
         className="max-sm:sticky max-sm:top-16 max-sm:z-30 max-sm:-mx-4 max-sm:bg-white max-sm:px-4 max-sm:py-2 flex gap-0 sm:gap-2"
       >
@@ -69,7 +74,10 @@ function Filters({
           <ul className="flex flex-wrap gap-2">
             <li>
               <CategoryChip
-                href={catalogHref({ q: params.q, campanha: params.campanha })}
+                href={catalogHref(
+                  { q: params.q, campanha: params.campanha },
+                  base
+                )}
                 active={!params.category}
               >
                 {t('allCategories')}
@@ -78,11 +86,14 @@ function Filters({
             {categories.map((category) => (
               <li key={category.id}>
                 <CategoryChip
-                  href={catalogHref({
-                    category: category.id,
-                    q: params.q,
-                    campanha: params.campanha
-                  })}
+                  href={catalogHref(
+                    {
+                      category: category.id,
+                      q: params.q,
+                      campanha: params.campanha
+                    },
+                    base
+                  )}
                   active={params.category === category.id}
                 >
                   {category.name}
@@ -95,7 +106,7 @@ function Filters({
 
       {filtered && (
         <div>
-          <Button href="/catalogo" variant="ghost" size="sm">
+          <Button href={base} variant="ghost" size="sm">
             {t('clearFilters')}
           </Button>
         </div>
@@ -106,10 +117,12 @@ function Filters({
 
 function Pagination({
   params,
-  total
+  total,
+  base
 }: {
   params: CatalogParams
   total: number
+  base: string
 }) {
   const t = useTranslations('Catalog')
   const pages = totalPages(total, CATALOG_PAGE_SIZE)
@@ -123,7 +136,7 @@ function Pagination({
     >
       {current > 1 && (
         <Button
-          href={catalogHref({ ...params, page: current - 1 })}
+          href={catalogHref({ ...params, page: current - 1 }, base)}
           variant="secondary"
           rel="prev"
         >
@@ -135,7 +148,7 @@ function Pagination({
       </span>
       {current < pages && (
         <Button
-          href={catalogHref({ ...params, page: current + 1 })}
+          href={catalogHref({ ...params, page: current + 1 }, base)}
           variant="secondary"
           rel="next"
         >
@@ -150,12 +163,14 @@ function Notice({
   title,
   text,
   instagramUrl,
-  showClear
+  clearHref
 }: {
   title: string
   text: string
-  instagramUrl: string
-  showClear?: boolean
+  // Sem ele, não há botão do Instagram (link da revendedora).
+  instagramUrl?: string
+  // Com endereço, oferece limpar os filtros.
+  clearHref?: string
 }) {
   const t = useTranslations('Catalog')
   return (
@@ -166,12 +181,16 @@ function Notice({
       <h2 className="text-2xl font-semibold">{title}</h2>
       <p className="max-w-prose text-muted">{text}</p>
       <div className="flex flex-col gap-3 sm:flex-row">
-        {showClear && (
-          <Button href="/catalogo" variant="secondary">
+        {clearHref && (
+          <Button href={clearHref} variant="secondary">
             {t('clearFilters')}
           </Button>
         )}
-        <Button href={instagramUrl}>{t('instagramCta')}</Button>
+        {instagramUrl && (
+          <Button href={instagramUrl} data-general-only>
+            {t('instagramCta')}
+          </Button>
+        )}
       </div>
     </div>
   )
@@ -182,29 +201,41 @@ export function CatalogView({
   categories,
   result,
   instagramUrl,
-  campaign
+  campaign,
+  base = '/catalogo',
+  ownerName
 }: CatalogViewProps) {
   const t = useTranslations('Catalog')
+  const ownerTitle = ownerName && t('ownerTitle', { name: ownerName })
+  // No link da revendedora não se oferece o contato da administração.
+  const inLink = base !== '/catalogo'
 
   return (
     <>
-      <PageHeader title={t('title')} lead={t('lead')} campaign={campaign} />
+      <PageHeader
+        title={(!campaign && ownerTitle) || t('title')}
+        lead={t('lead')}
+        campaign={campaign}
+      />
       <Section className="pt-6 sm:pt-8 bg-white">
         <Container className="flex flex-col gap-6">
-          <Filters params={params} categories={categories} />
+          {campaign && ownerTitle && (
+            <p className="text-lg font-medium text-primary">{ownerTitle}</p>
+          )}
+          <Filters params={params} categories={categories} base={base} />
 
           {!result.ok ? (
             <Notice
               title={t('errorTitle')}
-              text={t('errorText')}
-              instagramUrl={instagramUrl}
+              text={t(inLink ? 'linkErrorText' : 'errorText')}
+              instagramUrl={inLink ? undefined : instagramUrl}
             />
           ) : result.data.items.length === 0 ? (
             <Notice
               title={t('emptyTitle')}
-              text={t('emptyText')}
-              instagramUrl={instagramUrl}
-              showClear
+              text={t(inLink ? 'linkEmptyText' : 'emptyText')}
+              instagramUrl={inLink ? undefined : instagramUrl}
+              clearHref={base}
             />
           ) : (
             <div>
@@ -223,7 +254,11 @@ export function CatalogView({
                   />
                 ))}
               </ul>
-              <Pagination params={params} total={result.data.total} />
+              <Pagination
+                params={params}
+                total={result.data.total}
+                base={base}
+              />
             </div>
           )}
         </Container>

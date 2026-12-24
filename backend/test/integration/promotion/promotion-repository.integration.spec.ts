@@ -54,16 +54,24 @@ d('PromotionTypeOrmRepository (Postgres real)', () => {
     targetId: string,
     status: string,
     quantity: number,
-    retired = 0
+    retired = 0,
+    by?: string
   ) => {
     const orderId = randomUUID()
+    // uma cliente por pedido (o saldo tem teto por cliente), salvo se informada
+    const buyer = by ?? randomUUID()
+    await ds.query(
+      `INSERT INTO customers (id, name, phone) VALUES ($1,'Cli','11912345678')
+       ON CONFLICT (id) DO NOTHING`,
+      [buyer]
+    )
     await ds.query(
       `INSERT INTO orders (id, code, customer_id, items_key, assigned_by, status)
        VALUES ($1,$2,$3,$4,'FALLBACK_ADMIN',$5)`,
       [
         orderId,
         orderId.slice(0, 6).toUpperCase(),
-        customerId,
+        buyer,
         orderId.replace(/-/g, ''),
         status
       ]
@@ -198,13 +206,42 @@ d('PromotionTypeOrmRepository (Postgres real)', () => {
     const t2 = await target(p, 20)
     await item(t1, 'NEW', 2)
     await item(t1, 'CONTACTED', 3) // outro pedido, mesmo alvo
-    await item(t2, 'NEW', 7)
+    await item(t2, 'NEW', 4)
     await item(t2, 'LOST', 9)
     const byTarget = new Map(
       (await find()).map((c) => [c.targetId, c.reserved])
     )
     expect(byTarget.get(t1)).toBe(5)
-    expect(byTarget.get(t2)).toBe(7)
+    expect(byTarget.get(t2)).toBe(4)
+  })
+
+  it('pedido NEW só reserva nas primeiras 48 horas; CONTACTED segue contando', async () => {
+    const p = await promo('2026-12-01T00:00:00Z', '2026-12-31T00:00:00Z')
+    const t = await target(p, 20)
+    const aged = async (status: string, quantity: number, hours: number) => {
+      await item(t, status, quantity)
+      await ds.query(
+        `UPDATE orders SET created_at = $1::timestamptz
+          WHERE id = (SELECT order_id FROM order_items WHERE quantity = $2)`,
+        [new Date(NOW.getTime() - hours * 3_600_000), quantity]
+      )
+    }
+    await aged('NEW', 1, 47)
+    await aged('NEW', 2, 48) // venceu exatamente agora
+    await aged('NEW', 3, 24 * 10)
+    await aged('CONTACTED', 4, 24 * 10)
+    expect((await find())[0].reserved).toBe(5)
+  })
+
+  it('uma cliente segura no máximo 5 unidades por alvo, somando os pedidos', async () => {
+    const t = await target(
+      await promo('2026-12-06T00:00:00Z', '2026-12-07T00:00:00Z'),
+      50
+    )
+    await item(t, 'NEW', 20, 0, customerId)
+    await item(t, 'CONTACTED', 20, 0, customerId)
+    await ds.query(`UPDATE orders SET created_at = $1`, [NOW])
+    expect((await find())[0].reserved).toBe(5)
   })
 
   it('alvo sem pedidos tem reserved 0', async () => {

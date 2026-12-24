@@ -38,7 +38,10 @@ import { AddCampaignLinks1789082700000 } from './1789082700000-AddCampaignLinks'
 import { RenameCampaignPalettes1789082800000 } from './1789082800000-RenameCampaignPalettes'
 import { AddCampaignImageHeights1789082900000 } from './1789082900000-AddCampaignImageHeights'
 import { AddCodes1789083000000 } from './1789083000000-AddCodes'
+import { AddUserTokenVersion1789083100000 } from './1789083100000-AddUserTokenVersion'
+import { AddResellerCatalogLink1789083200000 } from './1789083200000-AddResellerCatalogLink'
 import { CreateProductModelSlugHistory1789082500000 } from './1789082500000-CreateProductModelSlugHistory'
+import { AddAuditLog1789083300000 } from './1789083300000-AddAuditLog'
 
 export const migrations = [
   Init1749406833692,
@@ -81,5 +84,8 @@ export const migrations = [
   AddCampaignLinks1789082700000,
   RenameCampaignPalettes1789082800000,
   AddCampaignImageHeights1789082900000,
-  AddCodes1789083000000
+  AddCodes1789083000000,
+  AddUserTokenVersion1789083100000,
+  AddResellerCatalogLink1789083200000,
+  AddAuditLog1789083300000
 ]

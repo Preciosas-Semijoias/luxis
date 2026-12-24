@@ -8,6 +8,7 @@ import { CreatePromotions1789081900000 } from '@/shared/infra/database/migration
 import { CreateCartRules1789082000000 } from '@/shared/infra/database/migrations/1789082000000-CreateCartRules'
 import { AddConfirmedDiscount1789082100000 } from '@/shared/infra/database/migrations/1789082100000-AddConfirmedDiscount'
 import { AddCampaignLinks1789082700000 } from '@/shared/infra/database/migrations/1789082700000-AddCampaignLinks'
+import { AddResellerCatalogLink1789083200000 } from '@/shared/infra/database/migrations/1789083200000-AddResellerCatalogLink'
 import { HardenCartRules1789082200000 } from '@/shared/infra/database/migrations/1789082200000-HardenCartRules'
 import { RenameLeadsToOrders1789081500000 } from '@/shared/infra/database/migrations/1789081500000-RenameLeadsToOrders'
 import { MergeDuplicateProductModels1789080800000 } from '@/shared/infra/database/migrations/1789080800000-MergeDuplicateProductModels'
@@ -116,7 +117,9 @@ d('MergeDuplicateProductModels (Postgres real)', () => {
           mig !== AddConfirmedDiscount1789082100000 &&
           mig !== HardenCartRules1789082200000 &&
           // depende das tabelas de promoções e regras, que este teste não cria
-          mig !== AddCampaignLinks1789082700000
+          mig !== AddCampaignLinks1789082700000 &&
+          // altera a tabela orders
+          mig !== AddResellerCatalogLink1789083200000
       ),
       migrationsRun: false
     }).initialize()

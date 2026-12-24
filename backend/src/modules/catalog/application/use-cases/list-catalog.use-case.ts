@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
+import type { UUID } from 'crypto'
 import type { CatalogQueryDto } from '@/modules/catalog/application/dtos/catalog-query.dto'
 import type { PublicCatalogPageDto } from '@/modules/catalog/application/dtos/public-catalog.dto'
 import { resolveCatalogPromotions } from '@/modules/catalog/application/services/resolve-catalog-promotions'
@@ -21,13 +22,15 @@ export class ListCatalogUseCase {
 
   async execute(
     query: Pick<CatalogQueryDto, 'page' | 'limit'> &
-      Partial<Pick<CatalogQueryDto, 'category' | 'q' | 'campaign'>>
+      Partial<Pick<CatalogQueryDto, 'category' | 'q' | 'campaign'>>,
+    resellerId?: UUID
   ): Promise<PublicCatalogPageDto> {
     const { items, total } = await this.repository.list({
       categoryId: query.category,
       q: query.q?.trim() || undefined,
       campaignSlug: query.campaign?.trim() || undefined,
       campaignNow: new Date(),
+      resellerId,
       page: query.page,
       limit: query.limit
     })

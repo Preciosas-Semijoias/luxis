@@ -1,0 +1,39 @@
+{
+	admin off
+	servers {
+		# Sem HTTP/3: a porta 443/udp não está aberta no security group.
+		protocols h1 h2
+	}
+}
+
+# Vale para os três hosts. O teto do corpo vem antes dos serviços: o Next lê o corpo inteiro na memória (as
+# fotos vão direto ao S3, não passam por aqui). HSTS sem includeSubDomains nem preload; o navegador o
+# ignora no ensaio local em http.
+(comum) {
+	encode zstd gzip
+	request_body {
+		max_size 1MiB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+{$PRECIOSAS_ESQUEMA}api.{$PRECIOSAS_DOMAIN} {
+	import comum
+	reverse_proxy backend:3000
+}
+
+{$PRECIOSAS_ESQUEMA}app.{$PRECIOSAS_DOMAIN} {
+	import comum
+	# O site já manda os dele (site/next.config.ts).
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy admin:3000
+}
+
+{$PRECIOSAS_ESQUEMA}{$PRECIOSAS_DOMAIN}, {$PRECIOSAS_ESQUEMA}www.{$PRECIOSAS_DOMAIN} {
+	import comum
+	reverse_proxy site:3000
+}

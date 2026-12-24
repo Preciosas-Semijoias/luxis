@@ -23,7 +23,12 @@ output "app_client_id" {
   value       = aws_cognito_user_pool_client.app.id
 }
 
-output "backend_client_secret_parameter_arn" {
-  description = "ARN do parâmetro SSM com o segredo do cliente preciosas-backend."
-  value       = aws_ssm_parameter.backend_client_secret.arn
+output "backend_client_secret_parameter_name" {
+  description = "Nome do parâmetro SSM com o segredo do cliente preciosas-backend."
+  value       = aws_ssm_parameter.backend_client_secret.name
+}
+
+output "email_sending_account" {
+  description = "DEVELOPER = envia pelo SES; COGNITO_DEFAULT = remetente padrão do Cognito."
+  value       = one(aws_cognito_user_pool.customers.email_configuration).email_sending_account
 }

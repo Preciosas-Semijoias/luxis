@@ -181,16 +181,47 @@ describe('AwsCognitoAdapter', () => {
       UserStatus: 'CONFIRMED',
       UserAttributes: [
         { Name: 'sub', Value: 'sub-9' },
-        { Name: 'email', Value: 'a@b.com' }
+        { Name: 'email', Value: 'a@b.com' },
+        { Name: 'email_verified', Value: 'true' }
       ]
     }))
     await expect(adapter.adminGetUserBySub('sub-9')).resolves.toEqual({
       sub: 'sub-9',
       email: 'a@b.com',
+      emailVerified: true,
       confirmed: true
     })
     c.respond(() => awsError('UserNotFoundException'))
     await expect(adapter.adminGetUserBySub('sub-9')).resolves.toBeNull()
+  })
+
+  it('emailVerified só é verdadeiro com email_verified="true"; sem o atributo, só se o provedor for local', async () => {
+    const c = fakeClient()
+    const user = (verified?: string) => ({
+      Username: 'sub-9',
+      UserStatus: 'CONFIRMED',
+      UserAttributes: [
+        { Name: 'email', Value: 'a@b.com' },
+        ...(verified ? [{ Name: 'email_verified', Value: verified }] : [])
+      ]
+    })
+    const read = async (verified?: string, local?: boolean) => {
+      c.respond(() => user(verified))
+      const adapter = new AwsCognitoAdapter({
+        client: c,
+        clientId: 'cid',
+        userPoolId: 'us-east-2_POOL',
+        verifier,
+        assumeVerifiedWhenAbsent: local
+      })
+      return (await adapter.adminGetUserBySub('sub-9'))?.emailVerified
+    }
+    await expect(read('true')).resolves.toBe(true)
+    await expect(read('false')).resolves.toBe(false)
+    await expect(read()).resolves.toBe(false)
+    // O cognito-local não grava email_verified na confirmação do cadastro.
+    await expect(read(undefined, true)).resolves.toBe(true)
+    await expect(read('false', true)).resolves.toBe(false)
   })
 
   it('adminGetUserByEmail usa ListUsers com filtro de e-mail', async () => {
@@ -216,6 +247,7 @@ describe('AwsCognitoAdapter', () => {
     await expect(adapter.adminGetUserByEmail('a@b.com')).resolves.toEqual({
       sub: 'sub-1',
       email: 'a@b.com',
+      emailVerified: false,
       confirmed: false
     })
     expect(c.calls[0].input.Filter).toBe('email = "a@b.com"')

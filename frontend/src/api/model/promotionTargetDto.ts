@@ -25,7 +25,7 @@ export interface PromotionTargetDto {
   /** @nullable */
   unitLimit: number | null;
   consumed: number;
-  /** Unidades em pedidos abertos (NEW/CONTACTED) */
+  /** Unidades reservadas: pedidos CONTACTED e NEW com menos de 48 h */
   reserved: number;
   /**
      * limite - consumidas - reservadas (mínimo 0); null = sem limite

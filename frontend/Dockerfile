@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
-# Imagem de produção do painel administrativo (Next.js standalone), usada no modo `ecs` do perfil
-# standard do Terraform (infra/modules/frontends). O contexto de build é a RAIZ do monorepo:
+# Imagem de produção do painel administrativo (Next.js standalone), usada na instância do
+# perfil standard (infra/host/compose.yml). O contexto de build é a RAIZ do monorepo:
 #   docker build -f frontend/Dockerfile -t preciosas-admin:local \
 #     --build-arg NEXT_PUBLIC_API_URL=https://api.<dominio> \
 #     --build-arg NEXT_PUBLIC_SITE_URL=https://<dominio> .
@@ -9,10 +9,10 @@
 # Com BuildKit, `frontend/Dockerfile.dockerignore` é lido no lugar do `.dockerignore` da raiz.
 #
 # Variáveis NEXT_PUBLIC_* são EMBUTIDAS no bundle durante o build (inclusive nas rotas de servidor
-# do painel): precisam entrar como --build-arg; a variável de ambiente da tarefa ECS não as altera.
+# do painel): precisam entrar como --build-arg; a variável de ambiente do contêiner não as altera.
 
 # ---------- build ----------
-FROM node:26-bookworm-slim AS build
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -39,7 +39,7 @@ RUN grep -q "reactStrictMode: true," frontend/next.config.ts \
 RUN npm run build -w frontend
 
 # ---------- runtime ----------
-FROM node:26-bookworm-slim AS runtime
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

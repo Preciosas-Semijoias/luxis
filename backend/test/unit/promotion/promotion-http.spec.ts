@@ -26,15 +26,17 @@ import { PromotionCaslRule } from '@/shared/infra/auth/casl/rules/promotion.rule
 import { JwtStrategy } from '@/shared/infra/auth/jwt/jwt.strategy'
 import { GlobalExceptionFilter } from '@/shared/infra/filters/http-exceptions.filter'
 import { FakeAdminRepo, makeCatalog, makeView, MODEL } from './promotion-fakes'
+import { tokenAccounts } from '../helpers/token-accounts'
 
 describe('promotions: HTTP (guards, validação e formato dos erros)', () => {
   let app: NestFastifyApplication
   let jwt: JwtService
   const repo = new FakeAdminRepo()
 
+  const accounts = tokenAccounts()
   const token = (role: Role) =>
     jwt.sign({
-      sub: randomUUID(),
+      sub: accounts.add(role),
       email: `${role}@example.com`,
       role,
       status: 'ACTIVE',
@@ -63,6 +65,7 @@ describe('promotions: HTTP (guards, validação e formato dos erros)', () => {
       controllers: [PromotionController],
       providers: [
         JwtStrategy,
+        { provide: 'UserRepository', useValue: accounts },
         { provide: AppConfigService, useValue: config },
         CreatePromotionUseCase,
         UpdatePromotionUseCase,

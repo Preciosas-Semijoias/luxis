@@ -104,9 +104,9 @@ export const envSchema = z.object({
   CPF_VAULT_KEY: chave32Base64.optional(),
   // Adaptador do cofre de CPF; ausente = local fora de produção (em produção é erro no uso)
   CPF_VAULT_PROVIDER: z.enum(['local', 'kms']).optional(),
-  // Saltos de proxy confiáveis (ALB) para o IP do cliente; padrão 1 em produção, 0 fora dela
+  // Saltos de proxy confiáveis (Caddy) para o IP do cliente; padrão 1 em produção, 0 fora dela
   TRUST_PROXY_HOPS: z.string().regex(/^\d+$/).optional(),
-  // Segredo que o servidor do site envia em x-preciosas-proxy-secret para o backend aceitar x-preciosas-client-ip
+  // Segredo que os servidores do site e do painel enviam em x-preciosas-proxy-secret para o backend aceitar x-preciosas-client-ip
   SITE_PROXY_SECRET: z.string().min(16).optional(),
   // Limites diários por cliente (padrões em código): pedidos criados e trocas de CEP no PATCH /me
   LEADS_PER_CUSTOMER_PER_DAY: z.string().regex(/^\d+$/).optional(),

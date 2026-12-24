@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import { Button } from '@/components/ui/Button'
+import { ScopedButton } from '@/components/scope/ScopedButton'
 import { Container, Section } from '@/components/ui/Container'
 
 // 404 em pt-BR, dentro do layout (cabecalho e rodape).
@@ -11,10 +11,10 @@ export default function NotFound() {
         <h1 className="text-4xl font-semibold text-primary">{t('title')}</h1>
         <p className="max-w-prose">{t('text')}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button href="/">{t('backHome')}</Button>
-          <Button href="/catalogo" variant="secondary">
+          <ScopedButton href="/">{t('backHome')}</ScopedButton>
+          <ScopedButton href="/catalogo" variant="secondary">
             {t('seeCatalog')}
-          </Button>
+          </ScopedButton>
         </div>
       </Container>
     </Section>

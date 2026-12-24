@@ -88,3 +88,15 @@ export function remainingUnits(
   if (limit === null) return null
   return Math.max(0, limit - consumed - reserved)
 }
+
+/** Pedido NEW segura unidades ou usos de um limite só neste prazo. */
+export const NEW_ORDER_HOLD_HOURS = 48
+
+/**
+ * Pedido `o` que conta como reserva: CONTACTED, ou NEW criado há menos de 48 h
+ * em relação a `nowSql`. O pedido não expira; só deixa de segurar saldo.
+ */
+export const holdingOrderSql = (nowSql: string): string =>
+  `(o.status = 'CONTACTED'
+    OR (o.status = 'NEW'
+        AND o.created_at > ${nowSql} - interval '${NEW_ORDER_HOLD_HOURS} hours'))`

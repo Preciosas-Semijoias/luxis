@@ -1,4 +1,4 @@
-import { GetAllBatchUseCase } from '@/modules/batch/application/use-cases/get-all-batch.use-case'
+import { BatchEnricher } from '@/modules/batch/application/services/batch-enricher.service'
 import { GetOneBatchUseCase } from '@/modules/batch/application/use-cases/get-one-batch.use-case'
 import { Currency } from '@/shared/common/value-object/currency.vo'
 
@@ -28,7 +28,6 @@ describe('totais de compra do lote com peças nascidas de troca', () => {
     findExchangeBornIds: jest.fn().mockResolvedValue(new Set(['p3']))
   }
   const batchRepository = {
-    findAll: jest.fn().mockResolvedValue([batch]),
     findById: jest.fn().mockResolvedValue(batch)
   }
   const supplierRepository = {
@@ -41,14 +40,13 @@ describe('totais de compra do lote com peças nascidas de troca', () => {
   const modelRepository = { findManyByIds: jest.fn().mockResolvedValue(models) }
 
   it('lista: totalItems e totalCost ignoram a peça de troca, que segue na lista de itens', async () => {
-    const useCase = new GetAllBatchUseCase(
-      batchRepository as never,
+    const useCase = new BatchEnricher(
       productRepository as never,
       supplierRepository as never,
       modelRepository as never,
       measuredWeights as never
     )
-    const [dto] = await useCase.execute()
+    const [dto] = await useCase.enrich([batch] as never)
     expect(dto.totalItems).toBe(2)
     expect(dto.totalCost.getValue()).toBe('20.00')
     expect(dto.items).toHaveLength(3)
@@ -102,14 +100,13 @@ describe('totais de compra do lote com peças nascidas de troca', () => {
       ['p2', null],
       ['p3', null]
     ])
-    const all = new GetAllBatchUseCase(
-      batchRepository as never,
+    const all = new BatchEnricher(
       productRepository as never,
       supplierRepository as never,
       modelRepository as never,
       measuredWeights as never
     )
-    const [list] = await all.execute()
+    const [list] = await all.enrich([batch] as never)
     expect(list.items.find((i) => String(i.id) === 'p1')?.measuredWeightG).toBe(
       '2.500'
     )

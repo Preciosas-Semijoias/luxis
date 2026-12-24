@@ -26,16 +26,20 @@ const keyPattern = (folder: MediaFolder) =>
   new RegExp(`^${folder}/${UUID_RE}\\.(jpg|png|webp)$`, 'i')
 export const MEDIA_MAX_BYTES = 10 * 1024 * 1024
 export const MEDIA_THUMB_MAX_BYTES = 512 * 1024
-export const MEDIA_THUMB_CONTENT_TYPE = 'image/webp'
+export const MEDIA_MEDIUM_MAX_BYTES = 1536 * 1024
+export const MEDIA_VARIANT_CONTENT_TYPE = 'image/jpeg'
+/** A chave leva um uuid novo a cada envio: o objeto nunca muda. */
+export const MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 const ORIGINAL_KEY_ONLY = new RegExp(
   `^((?:${MEDIA_FOLDERS.join('|')})/${UUID_RE})\\.(jpg|png|webp)$`,
   'i'
 )
 
 /**
- * Convenção da miniatura (só exibição no admin, nunca gravada no banco nem
- * aceita como entrada): `<uuid>.<ext>` -> `<uuid>-thumb.webp`. URL fora da
- * convenção (legada, ou já miniatura) volta intacta.
+ * Convenção das variantes (derivadas, nunca gravadas no banco nem aceitas como
+ * entrada): `<uuid>.<ext>` -> `<uuid>-medium.jpg` e `<uuid>-thumb.jpg`.
+ * `thumbUrlFor` devolve a miniatura; URL fora da convenção (legada, ou já
+ * variante) volta intacta.
  */
 export function thumbUrlFor(publicUrl: string): string {
   return publicUrl.replace(
@@ -43,18 +47,18 @@ export function thumbUrlFor(publicUrl: string): string {
       `(\\/(?:${MEDIA_FOLDERS.join('|')})\\/${UUID_RE})\\.(jpg|png|webp)$`,
       'i'
     ),
-    '$1-thumb.webp'
+    '$1-thumb.jpg'
   )
 }
 
-/** Chave da miniatura derivada da chave do original (ou undefined). */
-function thumbKeyFor(key: string): string | undefined {
+/** Chaves das variantes derivadas da chave do original (vazio se não for). */
+function variantKeysFor(key: string): string[] {
   const m = ORIGINAL_KEY_ONLY.exec(key)
-  return m ? `${m[1]}-thumb.webp` : undefined
+  return m ? [`${m[1]}-medium.jpg`, `${m[1]}-thumb.jpg`] : []
 }
 export const MEDIA_UPLOAD_TTL_SECONDS = 300
 
-export interface MediaThumbPolicy {
+export interface MediaVariantPolicy {
   url: string
   fields: Record<string, string>
   key: string
@@ -67,7 +71,8 @@ export interface MediaUploadPolicy {
   key: string
   publicUrl: string
   expiresAt: number
-  thumb: MediaThumbPolicy
+  medium: MediaVariantPolicy
+  thumb: MediaVariantPolicy
 }
 
 @Injectable()
@@ -101,43 +106,56 @@ export class MediaService {
     const bucket = this.requireBucket()
     const baseUrl = this.requireBaseUrl()
     const id = randomUUID()
-    const key = `${folder}/${id}.${ext}`
-    const thumbKey = `${folder}/${id}-thumb.webp`
+    const [key, mediumKey, thumbKey] = [
+      `${id}.${ext}`,
+      `${id}-medium.jpg`,
+      `${id}-thumb.jpg`
+    ].map((name) => `${folder}/${name}`)
     const expiresAt = Math.floor(Date.now() / 1000) + MEDIA_UPLOAD_TTL_SECONDS
+    const target = { bucket, baseUrl }
 
+    const original = await this.createPost(
+      target,
+      key,
+      contentType,
+      MEDIA_MAX_BYTES
+    )
+    const medium = await this.createPost(
+      target,
+      mediumKey,
+      MEDIA_VARIANT_CONTENT_TYPE,
+      MEDIA_MEDIUM_MAX_BYTES
+    )
+    const thumb = await this.createPost(
+      target,
+      thumbKey,
+      MEDIA_VARIANT_CONTENT_TYPE,
+      MEDIA_THUMB_MAX_BYTES
+    )
+    return { ...original, expiresAt, medium, thumb }
+  }
+
+  /** POST pré-assinado de um objeto: tipo, tamanho máximo e cache fixos. */
+  private async createPost(
+    { bucket, baseUrl }: { bucket: string; baseUrl: string },
+    key: string,
+    contentType: MediaContentType,
+    maxBytes: number
+  ): Promise<MediaVariantPolicy> {
     const { url, fields } = await createPresignedPost(this.getClient(), {
       Bucket: bucket,
       Key: key,
       Conditions: [
-        ['content-length-range', 1, MEDIA_MAX_BYTES],
+        ['content-length-range', 1, maxBytes],
         ['eq', '$Content-Type', contentType]
       ],
-      Fields: { 'Content-Type': contentType },
+      Fields: {
+        'Content-Type': contentType,
+        'Cache-Control': MEDIA_CACHE_CONTROL
+      },
       Expires: MEDIA_UPLOAD_TTL_SECONDS
     })
-    const thumb = await createPresignedPost(this.getClient(), {
-      Bucket: bucket,
-      Key: thumbKey,
-      Conditions: [
-        ['content-length-range', 1, MEDIA_THUMB_MAX_BYTES],
-        ['eq', '$Content-Type', MEDIA_THUMB_CONTENT_TYPE]
-      ],
-      Fields: { 'Content-Type': MEDIA_THUMB_CONTENT_TYPE },
-      Expires: MEDIA_UPLOAD_TTL_SECONDS
-    })
-    return {
-      url,
-      fields,
-      key,
-      publicUrl: `${baseUrl}/${key}`,
-      expiresAt,
-      thumb: {
-        url: thumb.url,
-        fields: thumb.fields,
-        key: thumbKey,
-        publicUrl: `${baseUrl}/${thumbKey}`
-      }
-    }
+    return { url, fields, key, publicUrl: `${baseUrl}/${key}` }
   }
 
   /**
@@ -164,9 +182,8 @@ export class MediaService {
     const key = this.keyFromUrl(url)
     const bucket = this.config.getMediaBucket()
     if (!key || !bucket) return
-    // A miniatura é derivada por convenção; falha em um não impede o outro.
-    const keys = [key, thumbKeyFor(key)].filter((k): k is string => !!k)
-    for (const k of keys) {
+    // As variantes são derivadas por convenção; falha em um não impede os outros.
+    for (const k of [key, ...variantKeysFor(key)]) {
       try {
         await this.getServerClient().send(
           new DeleteObjectCommand({ Bucket: bucket, Key: k })

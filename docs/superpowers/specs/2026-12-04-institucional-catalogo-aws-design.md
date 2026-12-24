@@ -166,7 +166,7 @@ Convenções do repositório: entidades de domínio em `modules/<ctx>/domain`, p
 | `GET /me/export`, `DELETE /me` | cliente | LGPD: exportar e apagar os próprios dados. |
 | `POST /leads` | cliente | Cria o lead, roda o roteamento e devolve a URL `wa.me`. Idempotente por cliente + modelo em 10 minutos. |
 
-**A resposta pública nunca contém:** número de série, custo, quantidade em estoque, dono da peça, endereço, coordenadas, CPF ou dados de outra cliente. Existe teste de vazamento para isso.
+**A resposta pública nunca contém:** número de série, custo, quantidade em estoque, dono da peça, endereço, coordenadas, CPF ou dados de outra cliente. Existe teste de vazamento para isso. **Exceção (2026-12-23):** o link de catálogo da revendedora (`/r/<código>`) mostra o primeiro nome dela e quais peças estão com ela, porque ela mesma o ativa; os demais itens da lista continuam fora (ver `2026-12-23-catalogo-da-revendedora-design.md`).
 
 Rotas autenticadas novas (internas): `GET /leads/my`, `PATCH /leads/:id/status` (revendedora); `GET /leads/page` e KPIs (admin); configurações do site (admin).
 

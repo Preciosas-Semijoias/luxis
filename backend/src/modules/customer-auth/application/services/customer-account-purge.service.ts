@@ -1,3 +1,4 @@
+import { runAsJob } from '@/shared/infra/audit/audit-context'
 import {
   Inject,
   Injectable,
@@ -73,7 +74,7 @@ export class CustomerAccountPurgeService
 
   private async safeRun() {
     try {
-      await this.runOnce()
+      await runAsJob('customer-account-purge', () => this.runOnce())
     } catch {
       // Nunca derruba o processo nem registra detalhes (podem ter e-mail).
       this.logger.warn('Remoção de contas não confirmadas falhou')

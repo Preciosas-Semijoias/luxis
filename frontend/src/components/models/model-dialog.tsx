@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import imageCompression from 'browser-image-compression'
 import { Tag } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import {
@@ -69,14 +68,6 @@ const valuesOf = (model?: ProductModel): ModelFormValues => ({
   photoUrl: photoOf(model)
 })
 
-async function compressImage(file: File): Promise<File> {
-  return imageCompression(file, {
-    maxWidthOrHeight: 1600,
-    initialQuality: 0.8,
-    useWebWorker: true
-  })
-}
-
 export function ModelDialog({
   model,
   categories,
@@ -132,18 +123,12 @@ export function ModelDialog({
   const validName = (value: string) =>
     isModelName(toModelName(value)) || t('nameInvalid')
 
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    try {
-      setPhotoFile(await compressImage(file))
-      form.setValue('photoUrl', '')
-      setPhotoError(null)
-    } catch (err) {
-      setPhotoError(
-        `${t('compressImageError')}: ${err instanceof Error ? err.message : String(err)}`
-      )
-    }
+    setPhotoFile(file)
+    form.setValue('photoUrl', '')
+    setPhotoError(null)
   }
 
   async function submit(values: ModelFormValues) {

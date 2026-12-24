@@ -7,14 +7,13 @@ import { UserStatus } from '@/modules/user/domain/enums/user-status.enum'
 import { Address } from '@/modules/user/domain/value-objects/address.vo'
 import { Name } from '@/modules/user/domain/value-objects/name.vo'
 import { PasswordHash } from '@/modules/user/domain/value-objects/password-hash.vo'
-import { Password } from '@/modules/user/domain/value-objects/password.vo'
 import { PhoneNumber } from '@/modules/user/domain/value-objects/phone-number.vo'
 import { PostalCode } from '@/modules/user/domain/value-objects/postal-code.vo'
 import { Residence } from '@/modules/user/domain/value-objects/residence.vo'
 import { Email } from '@/shared/common/value-object/email.vo'
 
 let seq = 0
-const HASH = PasswordHash.generate(new Password('Password123*'))
+const HASH = new PasswordHash('0'.repeat(64))
 
 /** Usuário de domínio sintético (CEP fictício) para os testes. */
 export function makeDomainUser(

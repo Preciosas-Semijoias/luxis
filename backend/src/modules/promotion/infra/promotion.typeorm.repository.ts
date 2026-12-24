@@ -11,6 +11,7 @@ import type {
   ReservationExclusion,
   TargetUsage
 } from '@/modules/promotion/domain/repositories/promotion.repository'
+import { reservedUnitsSql } from '@/modules/promotion/infra/reserved-units.sql'
 import {
   consumeUsage,
   releaseUsage,
@@ -53,15 +54,16 @@ export class PromotionTypeOrmRepository implements PromotionRepository {
       `SELECT p.id AS promotion_id, t.id AS target_id, p.kind, t.value::text AS value,
               p.starts_at, p.ends_at, p.created_at,
               t.product_model_id, t.category_id, t.unit_limit, t.units_consumed,
-              COALESCE((
-                SELECT SUM(oi.quantity - oi.retired_quantity)
-                  FROM order_items oi
-                  JOIN orders o ON o.id = oi.order_id
-                 WHERE oi.promotion_target_id = t.id
-                   AND o.status IN ('NEW', 'CONTACTED')
-                   AND NOT ($4::uuid IS NOT NULL AND o.customer_id = $4::uuid
-                            AND o.created_at >= $5)
-              ), 0)::int AS reserved
+              ${reservedUnitsSql(
+                '$3',
+                `AND NOT ($4::uuid IS NOT NULL AND o.customer_id = $4::uuid
+                          AND o.created_at >= $5
+                          AND CASE WHEN $6::uuid IS NULL
+                                   THEN o.assigned_by <> 'CATALOG_LINK'
+                                   ELSE o.assigned_by = 'CATALOG_LINK'
+                                        AND o.reseller_id IS NOT DISTINCT FROM $6::uuid
+                              END)`
+              )} AS reserved
          FROM promotion_targets t
          JOIN promotions p ON p.id = t.promotion_id
         WHERE p.ended_at IS NULL
@@ -77,7 +79,8 @@ export class PromotionTypeOrmRepository implements PromotionRepository {
         categoryIds,
         now,
         exclude?.customerId ?? null,
-        exclude?.since ?? null
+        exclude?.since ?? null,
+        exclude?.catalogResellerId ?? null
       ]
     )) as Raw[]
     return rows.map((r) => ({

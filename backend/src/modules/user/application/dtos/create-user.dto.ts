@@ -4,6 +4,7 @@ import {
   Length,
   IsEnum,
   IsNumber,
+  MaxLength,
   IsOptional,
   IsNotEmpty
 } from 'class-validator'
@@ -45,6 +46,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(30, { message: 'Telefone deve ter no máximo 30 caracteres.' })
   @IsString({ message: 'Telefone deve ser texto.' })
   @IsBrazilianPhone()
   @IsNotEmpty({ message: 'Telefone é obrigatório.' })
@@ -56,6 +58,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(254, { message: 'Email deve ter no máximo 254 caracteres.' })
   @IsEmail({}, { message: 'Informe um email válido.' })
   @IsNotEmpty({ message: 'Email é obrigatório.' })
   email: string
@@ -67,6 +70,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(128, { message: 'Senha deve ter no máximo 128 caracteres.' })
   @IsString()
   @IsNotEmpty()
   password: string
@@ -77,6 +81,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(200, { message: 'Rua deve ter no máximo 200 caracteres.' })
   @IsString()
   @IsNotEmpty()
   street: string
@@ -98,6 +103,7 @@ export class CreateUserDto {
     type: String,
     nullable: true
   })
+  @MaxLength(100, { message: 'Complemento deve ter no máximo 100 caracteres.' })
   @IsString()
   @IsOptional()
   complement?: string
@@ -108,6 +114,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(100, { message: 'Bairro deve ter no máximo 100 caracteres.' })
   @IsString()
   @IsNotEmpty()
   neighborhood: string
@@ -118,6 +125,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(100, { message: 'Cidade deve ter no máximo 100 caracteres.' })
   @IsString()
   @IsNotEmpty()
   city: string
@@ -139,6 +147,7 @@ export class CreateUserDto {
     type: String,
     required: true
   })
+  @MaxLength(9, { message: 'CEP deve ter no máximo 9 caracteres.' })
   @IsString()
   @IsNotEmpty()
   postalCode: string
@@ -150,6 +159,7 @@ export class CreateUserDto {
     enumName: 'Country',
     required: true
   })
+  @MaxLength(50, { message: 'País deve ter no máximo 50 caracteres.' })
   @IsString()
   @IsNotEmpty()
   country: Country

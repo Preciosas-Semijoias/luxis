@@ -21,8 +21,13 @@ export const placeholders = {
     // rascunho
     heroTitle: 'Semijoias para o seu brilho de todo dia',
     // rascunho
-    heroText:
-      'Pulseiras, colares, anéis e brincos com acabamento cuidadoso. Escolha com calma e fale com a gente pelo WhatsApp.',
+    // `whatsapp` é o trecho que some no link da revendedora.
+    heroText: {
+      before:
+        'Pulseiras, colares, anéis e brincos com acabamento cuidadoso. Escolha com calma',
+      whatsapp: ' e fale com a gente pelo WhatsApp',
+      after: '.'
+    },
     // rascunho
     aboutSummary:
       'Somos uma marca de semijoias feita para acompanhar você em cada ocasião. Cada peça é escolhida pelo brilho e pelo acabamento.',
@@ -49,7 +54,11 @@ export const placeholders = {
       },
       {
         title: 'Atendimento acolhedor',
-        text: 'Conversa tranquila pelo WhatsApp, sem pressão.'
+        text: {
+          before: 'Conversa tranquila',
+          whatsapp: ' pelo WhatsApp',
+          after: ', sem pressão.'
+        }
       },
       {
         title: 'Para toda ocasião',
